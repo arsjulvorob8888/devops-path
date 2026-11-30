@@ -89,7 +89,9 @@
    "HTTPS и сертификаты",
    "Основы PostgreSQL: роли, бэкапы"
   ],
-  "milestone": "Конфиг Nginx для сайта, заголовки безопасности"
+  "milestone": "конфиг nginx с HTTPS и заголовками, бэкап PostgreSQL",
+  "status": "open",
+  "lessons": 6
  },
  {
   "id": "m6",

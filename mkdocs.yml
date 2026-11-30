@@ -117,9 +117,16 @@ nav:
       - "4. Отмена изменений и hooks": m4/04-otmena-i-hooks.md
       - "5. SemVer, релизы, GitLab": m4/05-semver-relizy-gitlab.md
       - "6. Квест-инцидент": m4/06-kvest-incident.md
-  - Модули M5–M13:
+  - "M5 · Nginx, HTTPS, PostgreSQL":
+      - "О модуле": m5/index.md
+      - "1. Nginx: server и location": m5/01-nginx-osnovy.md
+      - "2. Reverse proxy": m5/02-reverse-proxy.md
+      - "3. HTTPS в nginx": m5/03-https-v-nginx.md
+      - "4. PostgreSQL: роли и права": m5/04-postgresql-osnovy.md
+      - "5. PostgreSQL в эксплуатации": m5/05-postgresql-ekspluatatsiya.md
+      - "6. Квест-инцидент": m5/06-kvest-incident.md
+  - Модули M6–M13:
       - Все модули: modules.md
-      - "M5 · Nginx, HTTPS, PostgreSQL": m5/index.md
       - "M6 · Docker": m6/index.md
       - "M7 · CI/CD": m7/index.md
       - "M8 · Облака РФ и Terraform": m8/index.md
