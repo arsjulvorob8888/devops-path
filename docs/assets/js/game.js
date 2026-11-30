@@ -254,6 +254,40 @@
       function finish() { result(box, "chmod", score, R, 6, function () { round = 0; score = 0; next(); }); }
       next();
     },
+    predict: function (box) {
+      var set = box.dataset.set || "bash", R = 8, round = 0, score = 0, tasks = [];
+      var title = set === "python" ? "🐍 Что выведет Python?" : "💲 Что выведет Bash?";
+      function norm(v) { return v.trim().replace(/\s+/g, " ").replace(/\s*,\s*/g, ", ").replace(/"/g, "'"); }
+      function next() {
+        box.innerHTML = "";
+        if (round === R) return result(box, "predict-" + set, score, R, 6, function () { round = 0; score = 0; start(); });
+        var t = tasks[round];
+        box.appendChild(el("div", "dp-quiz__head", "<strong>" + title + "</strong><span>задача " + (round + 1) + " из " + R + " · счёт " + score + "</span>"));
+        var card = el("div", "dp-q"), out = el("div", "dp-q__expl"), pre = el("div", "dp-pred");
+        pre.textContent = t[0]; card.appendChild(el("p", "dp-q__text", "Что напечатает этот код? Введите вывод точно."));
+        card.appendChild(pre);
+        var inp = el("input", "dp-input dp-input--wide"); inp.placeholder = "вывод"; inp.spellcheck = false; inp.autocapitalize = "off";
+        var ok = el("button", "md-button md-button--primary", "Проверить");
+        var check = function () {
+          if (card.dataset.done) return; card.dataset.done = 1;
+          var right = norm(inp.value) === norm(t[1]); if (right) score++;
+          var code = el("code"); code.textContent = t[1];
+          out.innerHTML = (right ? "✅ Верно! " : "❌ Нет. Правильно: ") + code.outerHTML + " — " + t[2];
+          out.classList.add("dp-q__expl--show");
+          var n = el("button", "md-button", round + 1 === R ? "Итог" : "Дальше →"); n.onclick = function () { round++; next(); };
+          card.appendChild(n); setTimeout(function () { n.focus(); }, 50);
+        };
+        ok.onclick = check; inp.onkeydown = function (e) { if (e.key === "Enter") check(); };
+        var row = el("div", "dp-row"); row.appendChild(inp); row.appendChild(ok); card.appendChild(row); card.appendChild(out); box.appendChild(card);
+        setTimeout(function () { inp.focus(); }, 50);
+      }
+      function start() {
+        fetch(root() + "assets/data/predict.json").then(function (r) { return r.json(); }).then(function (d) {
+          tasks = shuffle(d[set].slice()).slice(0, R); next();
+        }).catch(function () { box.innerHTML = '<p class="dp-muted">Не удалось загрузить задачи игры.</p>'; });
+      }
+      start();
+    },
     cmd: function (box) {
       var T = [
         ["Показать, в какой папке вы находитесь", [/^pwd$/], "pwd"],

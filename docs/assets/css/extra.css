@@ -114,3 +114,4 @@
 .dp-trainer { display: flex; flex-direction: column; }
 .md-typeset .dp-trainer h3 a { color: var(--md-typeset-a-color); }
 .md-typeset .dp-trainer .dp-trainer__btn { margin-top: auto; align-self: flex-start; font-size: .65rem; padding: .3rem .8rem; }
+.dp-pred { background: #1e1b4b; color: #f1f5f9; border-radius: .6rem; padding: .7rem .9rem; font-family: var(--md-code-font-family); font-size: .72rem; white-space: pre; overflow-x: auto; margin: .3rem 0 .5rem; }
