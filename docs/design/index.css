@@ -1,0 +1,41 @@
+:root {
+  --bg: #F4F1EC;
+  --panel: #FFFDF8;
+  --sand: #D9C3A0;
+  --ink: #1A1814;
+  --muted: #4A453C;
+  --pine: #2F5A3A;
+  --teal: #0E6A88;
+  --line: #D0C4B0;
+}
+html, body { background: var(--bg); color: var(--ink); }
+body {
+  font-family: "Manrope", "Segoe UI", system-ui, sans-serif;
+  font-size: 17px; line-height: 1.55; min-height: 100vh;
+}
+h1, h2 { font-family: "Unbounded", "Manrope", sans-serif; letter-spacing: -.03em; line-height: 1.15; }
+h1 { font-size: clamp(1.8rem, 4vw, 2.8rem); font-weight: 800; margin: 0 0 12px; }
+h2 { font-size: 1.2rem; margin: 0 0 8px; font-weight: 700; }
+p { margin: 0 0 12px; }
+.muted { color: var(--muted); }
+.wrap { width: min(1040px, calc(100% - 32px)); margin: 0 auto; padding: 36px 0 56px; }
+.top { display: flex; justify-content: space-between; gap: 12px; flex-wrap: wrap; margin-bottom: 28px; }
+.brand { font-family: "Unbounded", sans-serif; font-weight: 800; text-decoration: none; }
+.brand span { color: var(--teal); }
+.back { color: var(--teal); }
+.grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; margin: 28px 0; }
+.card {
+  display: flex; flex-direction: column;
+  background: var(--panel); border: 1px solid var(--line);
+  border-radius: 20px; padding: 20px; text-decoration: none; color: inherit;
+  min-height: 280px; box-shadow: 0 8px 24px rgba(26,24,20,.06);
+}
+.card:hover { border-color: var(--teal); transform: translateY(-2px); }
+.swatch { display: flex; height: 14px; border-radius: 99px; overflow: hidden; margin-bottom: 16px; }
+.swatch i { flex: 1; display: block; }
+.letter { font-family: "Unbounded", sans-serif; font-size: 13px; letter-spacing: .12em; text-transform: uppercase; color: var(--teal); font-weight: 800; margin-bottom: 6px; }
+.card p { flex: 1; color: var(--muted); font-size: 15px; }
+.go { font-weight: 800; color: var(--teal); margin-top: 8px; }
+.note { background: var(--panel); border: 1px solid var(--line); border-radius: 16px; padding: 16px 18px; }
+.note a { color: var(--teal); }
+@media (max-width: 800px) { .grid { grid-template-columns: 1fr; } }
