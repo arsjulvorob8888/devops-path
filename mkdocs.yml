@@ -125,9 +125,18 @@ nav:
       - "4. PostgreSQL: роли и права": m5/04-postgresql-osnovy.md
       - "5. PostgreSQL в эксплуатации": m5/05-postgresql-ekspluatatsiya.md
       - "6. Квест-инцидент": m5/06-kvest-incident.md
-  - Модули M6–M13:
+  - "M6 · Docker и Compose":
+      - "О модуле": m6/index.md
+      - "1. Контейнеры": m6/01-konteynery.md
+      - "2. Образы и Dockerfile": m6/02-obrazy-i-dockerfile.md
+      - "3. Тома и данные": m6/03-toma-i-dannye.md
+      - "4. Сети Docker": m6/04-seti-docker.md
+      - "5. Docker Compose": m6/05-docker-compose.md
+      - "6. Multi-stage и безопасность": m6/06-multi-stage-i-bezopasnost.md
+      - "7. Реестры образов": m6/07-reestry-obrazov.md
+      - "8. Квест-инцидент": m6/08-kvest-incident.md
+  - Модули M7–M13:
       - Все модули: modules.md
-      - "M6 · Docker": m6/index.md
       - "M7 · CI/CD": m7/index.md
       - "M8 · Облака РФ и Terraform": m8/index.md
       - "M9 · Ansible": m9/index.md

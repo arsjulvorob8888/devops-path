@@ -104,7 +104,9 @@
    "Тома и сети",
    "Compose и multi-stage сборка"
   ],
-  "milestone": "Dockerfile сайта, образ в реестре"
+  "milestone": "Dockerfile сайта (multi-stage, non-root, < 50 МБ), образ в GHCR",
+  "status": "open",
+  "lessons": 8
  },
  {
   "id": "m7",
