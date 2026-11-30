@@ -1,0 +1,5 @@
+.git
+site
+.venv*
+**/__pycache__
+infra

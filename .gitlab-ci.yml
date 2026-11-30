@@ -1,0 +1,59 @@
+# Зеркало пайплайна для GitLab (M7, урок 5). Запускается на своём раннере с тегом docker.
+stages: [lint, test, build, deploy]
+
+default:
+  image: python:3.12-slim
+  tags: [docker]
+  interruptible: true
+
+variables:
+  PIP_CACHE_DIR: "$CI_PROJECT_DIR/.cache/pip"
+
+workflow:
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
+    - if: $CI_COMMIT_TAG
+
+.python:
+  cache:
+    key:
+      files: [requirements.txt]
+    paths: [.cache/pip]
+  before_script:
+    - pip install -r requirements.txt
+
+yamllint:
+  stage: lint
+  extends: .python
+  script:
+    - pip install yamllint==1.38.0
+    - yamllint -c .yamllint.yml .github render.yaml .gitlab-ci.yml
+    - python tools/check_headers.py
+
+content:
+  stage: test
+  extends: .python
+  script:
+    - python tools/check_content.py
+    - python tools/verify_predict.py
+
+site:
+  stage: build
+  extends: .python
+  script:
+    - python tools/gen_stubs.py
+    - mkdocs build --strict
+  artifacts:
+    paths: [site/]
+    expire_in: 1 week
+
+pages:
+  stage: deploy
+  needs: [site]
+  script:
+    - mv site public
+  artifacts:
+    paths: [public]
+  rules:
+    - if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH
