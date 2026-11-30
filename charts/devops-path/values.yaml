@@ -1,0 +1,53 @@
+# Сколько подов сайта держать
+replicaCount: 2
+
+image:
+  repository: devops-path
+  # Пусто — берём appVersion из Chart.yaml
+  tag: ""
+  pullPolicy: IfNotPresent
+
+service:
+  type: ClusterIP
+  port: 80
+
+# Порт nginx внутри контейнера (см. nginx/site.conf)
+containerPort: 8080
+
+ingress:
+  enabled: true
+  # Пусто — класс по умолчанию в кластере (в kind: cloud-provider-kind)
+  className: ""
+  host: ""
+
+# Gateway API — замена Ingress. Нужен готовый Gateway (см. k8s/gateway.yaml)
+httpRoute:
+  enabled: false
+  parentRefs:
+    - name: web
+  hostnames: []
+
+resources:
+  requests:
+    cpu: 50m
+    memory: 32Mi
+  limits:
+    memory: 64Mi
+
+podSecurityContext:
+  runAsNonRoot: true
+  # В образе USER nginx — имя, а не число; Kubernetes не может проверить runAsNonRoot без UID
+  runAsUser: 100
+  runAsGroup: 101
+  seccompProfile:
+    type: RuntimeDefault
+
+securityContext:
+  allowPrivilegeEscalation: false
+  readOnlyRootFilesystem: true
+  capabilities:
+    drop: [ALL]
+
+podDisruptionBudget:
+  enabled: true
+  minAvailable: 1

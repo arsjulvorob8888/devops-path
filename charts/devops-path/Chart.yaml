@@ -1,0 +1,8 @@
+apiVersion: v2
+name: devops-path
+description: Сайт курса devops-path (MkDocs + nginx) в Kubernetes
+type: application
+version: 0.1.0
+appVersion: "0.10.0"
+maintainers:
+  - name: arsjulvorob8888
