@@ -1,0 +1,61 @@
+{
+ "id": "m9-05",
+ "title": "Vault и секреты",
+ "questions": [
+  {
+   "q": "С чего начинается файл, зашифрованный Vault?",
+   "options": [
+    "$ANSIBLE_VAULT;1.1;AES256",
+    "-----BEGIN VAULT-----",
+    "#!vault",
+    "ENC["
+   ],
+   "answer": 0,
+   "explain": "С Vault ID — ;1.2;AES256;метка."
+  },
+  {
+   "q": "Где хранить пароль Vault?",
+   "options": [
+    "Вне репозитория: файл 600, секрет CI или менеджер паролей",
+    "В том же каталоге в Git",
+    "В README",
+    "В имени ветки"
+   ],
+   "answer": 0,
+   "explain": "Пароль рядом с файлом обнуляет шифрование."
+  },
+  {
+   "q": "Что делает no_log: true?",
+   "options": [
+    "Скрывает результат задачи в выводе, даже при ошибке",
+    "Шифрует переменную",
+    "Отключает логи сервера",
+    "Ускоряет задачу"
+   ],
+   "answer": 0,
+   "explain": "Вывод: censored."
+  },
+  {
+   "q": "Как зашифровать одно значение прямо в YAML?",
+   "options": [
+    "ansible-vault encrypt_string … --name имя",
+    "ansible-vault encrypt имя",
+    "ansible-vault view",
+    "ansible-galaxy encrypt"
+   ],
+   "answer": 0,
+   "explain": "Получится блок !vault |."
+  },
+  {
+   "q": "Как сменить пароль у зашифрованных файлов?",
+   "options": [
+    "ansible-vault rekey",
+    "ansible-vault encrypt повторно",
+    "Удалить файл",
+    "ansible-vault view"
+   ],
+   "answer": 0,
+   "explain": "После ухода сотрудника меняют и сами секреты."
+  }
+ ]
+}

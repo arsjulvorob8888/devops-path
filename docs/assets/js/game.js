@@ -480,6 +480,24 @@
           ["План, который только сверяет state с облаком, без изменений конфигурации", [/^terraform plan -refresh-only$/], "terraform plan -refresh-only"],
           ["Забыть terraform_data.vm[\"monitor\"] в state, не удаляя его в облаке", [/^terraform state rm '?terraform_data\.vm\["monitor"\]'?$/], "terraform state rm 'terraform_data.vm[\"monitor\"]'"],
           ["Удалить всё, что описано в конфигурации", [/^terraform destroy$/], "terraform destroy"]
+        ]],
+        ans: ["🅰️ Угадай команду Ansible", "cmd-ans", [
+          ["Проверить связь со всеми хостами группы web", [/^ansible web -m (ansible\.builtin\.)?ping$/], "ansible web -m ping"],
+          ["Показать дерево групп и хостов инвентаря", [/^ansible-inventory --graph$/], "ansible-inventory --graph"],
+          ["Запустить плейбук site.yml", [/^ansible-playbook site\.yml$/], "ansible-playbook site.yml"],
+          ["Прогнать site.yml без изменений и показать разницу в файлах", [/^ansible-playbook (site\.yml --check --diff|site\.yml --diff --check|--check --diff site\.yml|--diff --check site\.yml|-C -D site\.yml|site\.yml -C -D)$/], "ansible-playbook site.yml --check --diff"],
+          ["Запустить site.yml только на хосте web1", [/^ansible-playbook (site\.yml (--limit|-l) web1|(--limit|-l) web1 site\.yml)$/], "ansible-playbook site.yml --limit web1"],
+          ["Проверить синтаксис site.yml без запуска", [/^ansible-playbook (site\.yml --syntax-check|--syntax-check site\.yml)$/], "ansible-playbook site.yml --syntax-check"],
+          ["Показать задачи плейбука site.yml, не выполняя их", [/^ansible-playbook (site\.yml --list-tasks|--list-tasks site\.yml)$/], "ansible-playbook site.yml --list-tasks"],
+          ["Выполнить только задачи с тегом nginx из site.yml", [/^ansible-playbook (site\.yml (--tags|-t) nginx|(--tags|-t) nginx site\.yml)$/], "ansible-playbook site.yml --tags nginx"],
+          ["Собрать факты хоста web1 (модуль setup)", [/^ansible web1 -m (ansible\.builtin\.)?setup$/], "ansible web1 -m setup"],
+          ["Создать каркас роли web", [/^ansible-galaxy (role )?init web$/], "ansible-galaxy role init web"],
+          ["Установить коллекции из requirements.yml", [/^ansible-galaxy collection install -r requirements\.yml$/], "ansible-galaxy collection install -r requirements.yml"],
+          ["Зашифровать файл secrets.yml", [/^ansible-vault encrypt secrets\.yml$/], "ansible-vault encrypt secrets.yml"],
+          ["Открыть зашифрованный secrets.yml в редакторе", [/^ansible-vault edit secrets\.yml$/], "ansible-vault edit secrets.yml"],
+          ["Зашифровать одну строку и назвать переменную db_password", [/^ansible-vault encrypt_string .*--name '?db_password'?.*$/], "ansible-vault encrypt_string --name db_password"],
+          ["Проверить плейбук и роли линтером", [/^ansible-lint( site\.yml)?( roles)?$/], "ansible-lint"],
+          ["Найти описание модуля ansible.builtin.template в терминале", [/^ansible-doc (ansible\.builtin\.)?template$/], "ansible-doc ansible.builtin.template"]
         ]]
       };
       var S = SETS[box.dataset.set];
