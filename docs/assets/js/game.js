@@ -288,6 +288,45 @@
       }
       start();
     },
+    subnet: function (box) {
+      var R = 8, round = 0, score = 0;
+      function ip2n(a) { return a.split(".").reduce(function (n, o) { return n * 256 + +o; }, 0); }
+      function n2ip(n) { return [n >>> 24, (n >>> 16) & 255, (n >>> 8) & 255, n & 255].join("."); }
+      function rnd(a, b) { return a + Math.floor(Math.random() * (b - a + 1)); }
+      function task() {
+        var p = rnd(20, 30), ip = [[10, rnd(0, 255)], [172, rnd(16, 31)], [192, 168]][rnd(0, 2)];
+        var addr = ip.concat([rnd(0, 255), rnd(0, 255)]).slice(0, 4).join("."), n = ip2n(addr);
+        var size = Math.pow(2, 32 - p), net = n - (n % size), bc = net + size - 1, t = rnd(0, 3);
+        if (t === 0) return ["Сколько адресов можно выдать хостам в сети <code>/" + p + "</code>?", String(size - 2), "2^(32−" + p + ") = " + size + " адресов, минус адрес сети и broadcast."];
+        if (t === 1) return ["Адрес сети для <code>" + addr + "/" + p + "</code>?", n2ip(net), "Блок /" + p + " = " + size + " адресов. Сеть: " + n2ip(net) + " — " + n2ip(bc) + "."];
+        if (t === 2) return ["Broadcast (последний адрес) сети <code>" + addr + "/" + p + "</code>?", n2ip(bc), "Сеть " + n2ip(net) + "/" + p + " содержит " + size + " адресов, последний — " + n2ip(bc) + "."];
+        var other = rnd(0, 1) ? n2ip(net + rnd(1, size - 2)) : n2ip(bc + rnd(1, 300));
+        var inside = ip2n(other) >= net && ip2n(other) <= bc;
+        return ["Входит ли <code>" + other + "</code> в сеть <code>" + n2ip(net) + "/" + p + "</code>? Ответ: да или нет", inside ? "да" : "нет", "Диапазон сети: " + n2ip(net) + " — " + n2ip(bc) + "."];
+      }
+      function next() {
+        box.innerHTML = "";
+        if (round === R) return result(box, "subnet", score, R, 6, function () { round = 0; score = 0; next(); });
+        var t = task();
+        box.appendChild(el("div", "dp-quiz__head", "<strong>🧮 Подсети</strong><span>задача " + (round + 1) + " из " + R + " · счёт " + score + "</span>"));
+        var card = el("div", "dp-q"), out = el("div", "dp-q__expl");
+        card.appendChild(el("p", "dp-q__text", t[0]));
+        var inp = el("input", "dp-input dp-input--wide"); inp.placeholder = "ответ"; inp.spellcheck = false;
+        var ok = el("button", "md-button md-button--primary", "Проверить");
+        var check = function () {
+          if (card.dataset.done) return; card.dataset.done = 1;
+          var right = inp.value.trim().toLowerCase() === t[1]; if (right) score++;
+          out.innerHTML = (right ? "✅ Верно! " : "❌ Нет. Ответ: <code>" + t[1] + "</code>. ") + t[2];
+          out.classList.add("dp-q__expl--show");
+          var n = el("button", "md-button", round + 1 === R ? "Итог" : "Дальше →"); n.onclick = function () { round++; next(); };
+          card.appendChild(n); setTimeout(function () { n.focus(); }, 50);
+        };
+        ok.onclick = check; inp.onkeydown = function (e) { if (e.key === "Enter") check(); };
+        var row = el("div", "dp-row"); row.appendChild(inp); row.appendChild(ok); card.appendChild(row); card.appendChild(out); box.appendChild(card);
+        setTimeout(function () { inp.focus(); }, 50);
+      }
+      next();
+    },
     cmd: function (box) {
       var T = [
         ["Показать, в какой папке вы находитесь", [/^pwd$/], "pwd"],
@@ -306,13 +345,30 @@
         ["Добавить пользователя deploy в группу docker, не удаляя из других", [/^usermod (-aG|-a -G) docker deploy$/, /^gpasswd -a deploy docker$/], "sudo usermod -aG docker deploy"],
         ["Найти в / файлы больше 100 МБ", [/^find \/ (-type f )?-size \+100M( -type f)?( 2>\/dev\/null)?$/], "find / -type f -size +100M"]
       ];
+      if (box.dataset.set === "git") T = [
+        ["Посмотреть, какие файлы изменены и что готово к коммиту", [/^git status( -s| --short)?$/], "git status"],
+        ["Добавить в индекс все изменения в текущей папке", [/^git add (\.|-A|--all)$/], "git add ."],
+        ["Создать коммит с сообщением «fix: typo»", [/^git commit -m ["']fix: typo["']$/], "git commit -m \"fix: typo\""],
+        ["Создать ветку feature/login и сразу переключиться на неё", [/^git (switch -c|checkout -b) feature\/login$/], "git switch -c feature/login"],
+        ["Показать историю одной строкой на коммит с графом веток", [/^git log( --oneline| --graph| --all| --decorate)+$/], "git log --oneline --graph --all"],
+        ["Влить ветку feature/login в текущую", [/^git merge feature\/login$/], "git merge feature/login"],
+        ["Переписать текущую ветку поверх свежего main", [/^git rebase main$/], "git rebase main"],
+        ["Отменить запушенный коммит abc123 новым «обратным» коммитом", [/^git revert abc123$/], "git revert abc123"],
+        ["Перенести один коммит abc123 в текущую ветку", [/^git cherry-pick abc123$/], "git cherry-pick abc123"],
+        ["Исправить сообщение последнего (ещё не запушенного) коммита", [/^git commit --amend( -m .+)?$/], "git commit --amend"],
+        ["Вернуть файл app.py к состоянию последнего коммита", [/^git (restore|checkout --) app\.py$/], "git restore app.py"],
+        ["Показать журнал перемещений HEAD, чтобы найти «потерянный» коммит", [/^git reflog( show)?$/], "git reflog"],
+        ["Поставить аннотированный тег v1.0.0 с сообщением «Release 1.0.0»", [/^git tag -a v1\.0\.0 -m ["']Release 1\.0\.0["']$/], "git tag -a v1.0.0 -m \"Release 1.0.0\""],
+        ["Отправить ветку feature/login на origin и связать с ней локальную", [/^git push (-u|--set-upstream) origin feature\/login$/], "git push -u origin feature/login"],
+        ["Временно спрятать незакоммиченные изменения", [/^git stash( push)?$/], "git stash"]
+      ];
       var R = 10, round = 0, score = 0, tasks = shuffle(T.slice()).slice(0, R);
       function norm(v) { return v.trim().replace(/\s+/g, " ").replace(/^sudo /, ""); }
       function next() {
         box.innerHTML = "";
-        if (round === R) return result(box, "cmd", score, R, 7, function () { round = 0; score = 0; tasks = shuffle(T.slice()).slice(0, R); next(); });
+        if (round === R) return result(box, box.dataset.set === "git" ? "cmd-git" : "cmd", score, R, 7, function () { round = 0; score = 0; tasks = shuffle(T.slice()).slice(0, R); next(); });
         var t = tasks[round], tries = 0;
-        box.appendChild(el("div", "dp-quiz__head", "<strong>⌨️ Угадай команду</strong><span>задача " + (round + 1) + " из " + R + " · счёт " + score + "</span>"));
+        box.appendChild(el("div", "dp-quiz__head", "<strong>" + (box.dataset.set === "git" ? "🌿 Угадай git-команду" : "⌨️ Угадай команду") + "</strong><span>задача " + (round + 1) + " из " + R + " · счёт " + score + "</span>"));
         var card = el("div", "dp-q"), out = el("div", "dp-q__expl");
         card.appendChild(el("p", "dp-q__text", t[0]));
         var inp = el("input", "dp-input dp-input--wide"); inp.placeholder = "$ введите команду"; inp.spellcheck = false; inp.autocapitalize = "off";

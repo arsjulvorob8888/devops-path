@@ -59,7 +59,9 @@
    "Firewall и NAT",
    "Диагностика: ping, dig, ss, curl, tcpdump"
   ],
-  "milestone": "—"
+  "milestone": "notes/networks.md и scripts/netcheck.sh",
+  "status": "open",
+  "lessons": 8
  },
  {
   "id": "m4",
