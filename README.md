@@ -10,36 +10,26 @@
 
 ## Для работодателя: что здесь сделано
 
-| Слой | Что сделано | Статус |
+| Слой | Что сделано | Модуль |
 |---|---|---|
-| Сайт | MkDocs Material, русский интерфейс, тёмная/светлая тема, поиск, диаграммы mermaid | ✅ M0 |
-| Интерактив | Очки, ранги, карта навыков, квизы из JSON — чистый JS, прогресс в localStorage, без сервера | ✅ M0 |
-| Контент | M0 «Старт» (5 уроков) и M1 «Linux» (9 уроков: лаба в Cloud.ru, квест-инцидент), 69 вопросов в квизах | ✅ M0–M1 |
-| Мини-игры | «Угадай команду», «Права chmod» — чистый JS, XP за победу | ✅ M1 |
-| Тренажёры | 41 внешний интерактивный сервис по темам, блок «Потренируйся» в каждом модуле (`tools/trainers.json`) | ✅ |
-| Проверки | `tools/check_content.py`: валидация квизов, модулей и тренажёров; `mkdocs build --strict` | ✅ M0 |
-| CI | GitHub Actions: проверка контента → строгая сборка → артефакт | ✅ работает |
-| Хостинг | Render Static Site (бесплатно), автодеплой из `main`; `render.yaml` — описание для Blueprint (заголовки безопасности — в M7) | ✅ работает |
-| Тесты | pytest для инструментов сборки | ⏳ M2 |
-| Nginx / HTTPS | конфиг и заголовки безопасности | ⏳ M5 |
-| Docker | multi-stage образ (сборка → nginx), non-root | ⏳ M6 |
-| CI/CD | GitLab CI на своём раннере, автодеплой, Lighthouse | ⏳ M7 |
-| IaC | Terraform: сеть и ВМ в Cloud.ru Evolution, remote state | ⏳ M8 |
-| Конфигурация | Ansible-роли | ⏳ M9 |
-| Kubernetes | Helm-чарт, probes, Ingress | ⏳ M10 |
-| Мониторинг | `/healthz`, uptime, Prometheus + Grafana, алерты в Telegram | ⏳ M11 |
-| DevSecOps | gitleaks, trivy, Dependabot | ⏳ M12 |
+| Сайт | MkDocs Material, светлая тема «Сетка +» и тёмная, свои шрифты без CDN, поиск, схемы mermaid (грузятся только на страницах со схемами) | ✅ M0 |
+| Интерактив | XP, ранги, карта навыков, 102 квиза / 601 вопрос из JSON, мини-игры (chmod, подсети, «Угадай команду», «Что выведет?»), прогресс в localStorage | ✅ M0–M10 |
+| Контент | 14 модулей M0–M13: уроки, лабы, квесты-инциденты, вопросы собеседований с разбором | ✅ M0–M13 |
+| Тренажёры | 53 внешних интерактивных сервиса, в том числе российские (`tools/trainers.json`) | ✅ |
+| Проверки | `tools/check_content.py` (квизы, модули, тренажёры, шрифты и иконки), `tools/verify_predict.py`, `mkdocs build --strict` | ✅ M0–M2 |
+| Nginx / HTTPS | конфиг сайта и заголовки безопасности, совпадение с render.yaml проверяет CI | ✅ M5 |
+| Docker | multi-stage образ (сборка → nginx:alpine), `USER nginx`, smoke-тест, trivy | ✅ M6 |
+| CI/CD | GitHub Actions из 8 джоб, зеркало пайплайна для GitLab CI, автодеплой на Render, образ в GHCR по тегу | ✅ M7 |
+| IaC | Terraform: сеть и ВМ в Cloud.ru Evolution, тесты без облака в CI | ✅ M8 |
+| Конфигурация | Ansible-роль web, идемпотентность проверяется в CI | ✅ M9 |
+| Kubernetes | Helm-чарт, пробы, Ingress и Gateway API, проверка в kind | ✅ M10 |
+| Мониторинг | `/healthz`, blackbox, Prometheus, Grafana, Loki, алерты в Telegram с unit-тестами | ✅ M11 |
+| DevSecOps | джоба `security`: gitleaks по всей истории и trivy fs; Dependabot, pre-commit, SECURITY.md | ✅ M12 |
+| Документация | архитектура C4, ADR, runbook, постмортемы — [architecture/](architecture/) | ✅ M13 |
 
-## Архитектура (сейчас)
+## Архитектура
 
-```mermaid
-flowchart LR
-  Dev[Разработчик: VS Code + WSL2] -- git push --> GH[(GitHub)]
-  Dev -- git push --> GL[(GitLab: зеркало)]
-  GH -- Actions --> CI[check_content + mkdocs build --strict]
-  GH -- автодеплой --> R[Render Static Site]
-  R --> U[Студент: браузер, прогресс в localStorage]
-```
+Схемы, путь коммита до прода, окружения, решения и runbook — в [architecture/README.md](architecture/README.md).
 
 ## Запуск локально
 
@@ -56,8 +46,12 @@ make serve      # http://127.0.0.1:8000
 docs/                 уроки (Markdown), главная, прогресс
 docs/assets/js        игровой слой (game.js)
 docs/assets/data      квизы и модули (JSON)
-tools/                генератор заглушек и проверка контента
+tools/                проверки контента и данные курса
 .github/workflows/    CI
+architecture/         схемы, ADR, runbook, постмортемы
+infra/ ansible/       Terraform (Cloud.ru) и Ansible
+charts/ k8s/          Helm-чарт и манифесты Kubernetes
+monitoring/           Prometheus, Grafana, Loki, Alertmanager
 render.yaml           хостинг на Render
 ```
 

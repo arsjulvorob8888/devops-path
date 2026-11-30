@@ -74,6 +74,7 @@ nav:
   - Как устроен курс: about.md
   - Мой прогресс: progress.md
   - Тренажёры: trainers.md
+  - Все модули: modules.md
   - "M0 · Старт":
       - "О модуле": m0/index.md
       - "1. DevOps и рынок труда": m0/01-devops-i-rynok.md
@@ -195,6 +196,11 @@ nav:
       - "4. trivy": m12/04-trivy.md
       - "5. Цепочка поставок": m12/05-cepochka-postavok.md
       - "6. Квест «Токен в истории»": m12/06-kvest-utechka.md
-  - Модуль M13:
-      - Все модули: modules.md
-      - "M13 · Финал и собеседования": m13/index.md
+  - "M13 · Финал и собеседования":
+      - "О модуле": m13/index.md
+      - "1. Архитектура и ADR": m13/01-arhitektura-i-adr.md
+      - "2. Runbook и постмортем": m13/02-runbook-i-postmortem.md
+      - "3. Резюме и рассказ о проекте": m13/03-rezyume.md
+      - "4. Демо за 5 минут": m13/04-demo.md
+      - "5. Три мок-собеседования": m13/05-mok-sobesedovaniya.md
+      - "6. Финальный квест": m13/06-finalnyi-kvest.md
