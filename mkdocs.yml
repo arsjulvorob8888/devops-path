@@ -1,0 +1,95 @@
+site_name: devops-path
+site_description: Интерактивный курс DevOps с нуля до junior — с практикой в российских облаках
+site_author: arsjulvorob8888
+repo_name: devops-path
+repo_url: https://github.com/arsjulvorob8888/devops-path
+edit_uri: edit/main/docs/
+copyright: "© 2026 arsjulvorob8888 · контент CC BY-SA 4.0, код MIT"
+
+theme:
+  name: material
+  language: ru
+  custom_dir: overrides
+  font: false
+  icon:
+    logo: material/infinity
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: custom
+      accent: custom
+      toggle: {icon: material/weather-night, name: Тёмная тема}
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: custom
+      accent: custom
+      toggle: {icon: material/weather-sunny, name: Светлая тема}
+  features:
+    - navigation.sections
+    - navigation.top
+    - navigation.footer
+    - navigation.tracking
+    - search.suggest
+    - search.highlight
+    - content.code.copy
+    - content.code.annotate
+    - toc.follow
+
+plugins:
+  - search:
+      lang: [ru, en]
+
+extra_css: [assets/css/extra.css]
+extra_javascript:
+  - assets/vendor/mermaid.min.js
+  - assets/js/game.js
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - md_in_html
+  - tables
+  - toc:
+      permalink: "#"
+      toc_depth: 3
+      slugify: !!python/object/apply:pymdownx.slugs.slugify {kwds: {case: lower}}
+  - pymdownx.details
+  - pymdownx.highlight: {anchor_linenums: true}
+  - pymdownx.inlinehilite
+  - pymdownx.keys
+  - pymdownx.tabbed: {alternate_style: true}
+  - pymdownx.tasklist: {custom_checkbox: true}
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+
+nav:
+  - Главная: index.md
+  - Как устроен курс: about.md
+  - Мой прогресс: progress.md
+  - "M0 · Старт":
+      - "О модуле": m0/index.md
+      - "1. DevOps и рынок труда": m0/01-devops-i-rynok.md
+      - "2. Рабочее место на Windows": m0/02-rabochee-mesto.md
+      - "3. Git, GitHub и GitLab": m0/03-git-i-akkaunty.md
+      - "4. Как учиться и пользоваться ИИ": m0/04-kak-uchitsya.md
+      - "5. Веха 1: свой репозиторий": m0/05-veha-repozitoriy.md
+  - Модули M1–M13:
+      - Все модули: modules.md
+      - "M1 · Linux": m1/index.md
+      - "M2 · Bash и Python": m2/index.md
+      - "M3 · Сети": m3/index.md
+      - "M4 · Git в команде": m4/index.md
+      - "M5 · Nginx, HTTPS, PostgreSQL": m5/index.md
+      - "M6 · Docker": m6/index.md
+      - "M7 · CI/CD": m7/index.md
+      - "M8 · Облака РФ и Terraform": m8/index.md
+      - "M9 · Ansible": m9/index.md
+      - "M10 · Kubernetes и Helm": m10/index.md
+      - "M11 · Мониторинг": m11/index.md
+      - "M12 · Безопасность": m12/index.md
+      - "M13 · Финал и собеседования": m13/index.md
