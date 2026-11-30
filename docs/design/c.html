@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="ru" data-variant="c" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Демо дизайна devops-path: ИИ-лендинг с крупной типографикой, 3D-сферой и строкой цифр курса.">
+  <title>Вариант C · ИИ-лендинг — devops-path</title>
+  <link rel="stylesheet" href="fonts.css">
+  <link rel="stylesheet" href="c.css">
+</head>
+<body>
+  <a class="skip" href="#home">К содержанию</a>
+  <div class="wrap">
+    <header class="top">
+      <a class="brand" href="#home">devops-path</a>
+      <div class="hud"><span data-rank>🌱 Стажёр</span> · <b data-xp>180 XP</b></div>
+      <nav class="nav">
+        <a href="#home">Главная</a>
+        <a href="#lesson">Урок</a>
+        <button type="button" class="tog" data-theme-toggle aria-pressed="false" aria-label="Включить светлую тему">
+          <span data-theme-label>Светлая</span>
+        </button>
+      </nav>
+    </header>
+
+    <main>
+      <section id="home" class="hero">
+        <div class="hero-copy">
+          <p class="caps muted" style="font-size:12px;letter-spacing:.18em;margin-bottom:16px;">Курс · демо C</p>
+          <h1>DevOps с нуля до Junior+</h1>
+          <p class="lead">Интерактивный курс для старта с нуля. За 26 недель вы проходите путь от Linux до Kubernetes и сами строите инфраструктуру этого сайта в российском облаке. В конце — рабочий проект для резюме.</p>
+          <a class="cta" href="#lesson">Начать с M0</a>
+          <a class="cta cta--ghost" href="../about/">Как устроен курс</a>
+        </div>
+        <div class="sphere-wrap" aria-hidden="true">
+          <canvas id="sphere" width="420" height="420"></canvas>
+        </div>
+      </section>
+
+      <div class="stats" aria-label="Цифры курса">
+        <div><b>14</b><span>модулей</span></div>
+        <div><b>500 ч</b><span>за 26 недель</span></div>
+        <div><b>781</b><span>вопрос собеседований</span></div>
+      </div>
+
+      <section class="section" id="path">
+        <h2>Путь обучения</h2>
+        <p class="muted">Модуль открывается, когда квизы предыдущего сданы на 70 % и выше. Ранги: 🌱 Стажёр (0 XP) → 🔧 Младший инженер (300) → 🚀 Junior (1 500) → 🏆 Junior+ (3 000). <span data-xp-left>До ранга «Младший инженер»: 120 XP</span></p>
+        <div class="path">
+          <a href="#lesson"><span class="id">M0</span><span class="name">Старт</span><span class="hrs">15 ч</span></a>
+          <a href="#lesson"><span class="id">M1</span><span class="name">Linux</span><span class="hrs">50 ч</span></a>
+          <div class="item is-lock"><span class="id">M2</span><span class="name">Bash и Python</span><span class="hrs">30 ч</span></div>
+          <div class="item is-lock"><span class="id">M3</span><span class="name">Сети</span><span class="hrs">40 ч</span></div>
+          <div class="item is-lock"><span class="id">M4</span><span class="name">Git в команде</span><span class="hrs">20 ч</span></div>
+          <div class="item is-lock"><span class="id">M5</span><span class="name">Nginx, HTTPS, PostgreSQL</span><span class="hrs">30 ч</span></div>
+          <div class="item is-lock"><span class="id">M6</span><span class="name">Docker</span><span class="hrs">40 ч</span></div>
+          <div class="item is-lock"><span class="id">M7</span><span class="name">CI/CD</span><span class="hrs">40 ч</span></div>
+          <div class="item is-lock"><span class="id">M8</span><span class="name">Облака РФ и Terraform</span><span class="hrs">55 ч</span></div>
+          <div class="item is-lock"><span class="id">M9</span><span class="name">Ansible</span><span class="hrs">30 ч</span></div>
+          <div class="item is-lock"><span class="id">M10</span><span class="name">Kubernetes и Helm</span><span class="hrs">60 ч</span></div>
+          <div class="item is-lock"><span class="id">M11</span><span class="name">Мониторинг</span><span class="hrs">35 ч</span></div>
+          <div class="item is-lock"><span class="id">M12</span><span class="name">Безопасность</span><span class="hrs">20 ч</span></div>
+          <div class="item is-lock"><span class="id">M13</span><span class="name">Финал и собеседования</span><span class="hrs">35 ч</span></div>
+        </div>
+      </section>
+
+      <section class="section" id="lesson">
+        <h2>Фрагмент урока</h2>
+        <div class="lesson">
+          <div class="panel">
+            <div class="chips">
+              <span class="chip">M1 · урок 1</span>
+              <span class="chip">4 ч</span>
+              <span class="chip">ядро · FHS</span>
+            </div>
+            <h3>Как устроен Linux</h3>
+            <p><strong>Linux</strong> — это ядро операционной системы. Его в 1991 году начал писать Линус Торвальдс. Ядро управляет процессором, памятью, дисками и сетью и даёт программам системные вызовы (<code>open</code>, <code>read</code>, <code>fork</code>, <code>execve</code>).</p>
+            <p><strong>Дистрибутив</strong> — ядро вместе с утилитами, менеджером пакетов и настройками. Debian/Ubuntu — <code>apt</code>; RHEL, Rocky, AlmaLinux — <code>dnf</code>.</p>
+            <p class="analogy">Ядро — двигатель и коробка передач. Дистрибутив — готовая машина конкретной марки. Shell — руль и педали. Системный вызов — нажатие на педаль.</p>
+            <p class="muted">Эта модель слоёв понадобится в M6: контейнеры используют общее ядро хоста.</p>
+
+            <h3>Квиз урока</h3>
+            <div data-quiz></div>
+          </div>
+          <div>
+            <h3>Потренируйся</h3>
+            <p class="muted">В полном курсе тренажёры можно отметить и получить XP. Здесь — разминка к M1.</p>
+            <div class="train">
+              <a href="https://overthewire.org/wargames/bandit/" rel="noopener noreferrer" target="_blank"><strong>OverTheWire: Bandit</strong><small>Варгейм по SSH: файлы, права, потоки.</small></a>
+              <a href="https://web.mit.edu/mprat/Public/web/Terminus/Web/main.html" rel="noopener noreferrer" target="_blank"><strong>Terminus (MIT)</strong><small>Игра-квест: ls, cd, mv, cp.</small></a>
+              <a href="https://cmdchallenge.com/" rel="noopener noreferrer" target="_blank"><strong>Command Challenge</strong><small>Одна команда bash.</small></a>
+              <a href="https://explainshell.com/" rel="noopener noreferrer" target="_blank"><strong>explainshell</strong><small>Разбор команды по флагам из man.</small></a>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <footer class="foot">
+      <div>Демо дизайна, не текущая тема сайта · arsjulvorob8888</div>
+      <div>
+        <a href="./">Все варианты</a> ·
+        <a href="a.html">A</a> ·
+        <a href="b.html">B</a> ·
+        <a href="c.html">C</a> ·
+        <a href="../">К курсу</a>
+      </div>
+    </footer>
+  </div>
+  <script src="demo.js"></script>
+</body>
+</html>
