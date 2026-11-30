@@ -1,0 +1,94 @@
+{
+ "id": "m10-09",
+ "title": "M10: итог и квест",
+ "questions": [
+  {
+   "q": "Поды Running, но 0/1 READY. Что проверить первым?",
+   "options": [
+    "describe pod: Readiness probe failed — путь и порт пробы",
+    "Тег образа",
+    "Количество узлов",
+    "Версию Helm"
+   ],
+   "answer": 0,
+   "explain": "В квесте проба смотрела на порт 80, а nginx слушает 8080."
+  },
+  {
+   "q": "Service создан, а запросы не доходят, EndpointSlice пуст. Что не так?",
+   "options": [
+    "selector не совпадает с метками подов",
+    "Неверный namespace kubectl",
+    "Нет Ingress",
+    "Слишком много реплик"
+   ],
+   "answer": 0,
+   "explain": "Kubernetes не считает это ошибкой."
+  },
+  {
+   "q": "Под в ImagePullBackOff с адресом docker.io/library/... Почему?",
+   "options": [
+    "Тега нет на узле, и kubelet пошёл в Docker Hub",
+    "Сломан kube-proxy",
+    "Нет прав RBAC",
+    "Закончилось место в etcd"
+   ],
+   "answer": 0,
+   "explain": "Имя без реестра — это docker.io/library."
+  },
+  {
+   "q": "Что происходит после kubectl apply Deployment первым делом?",
+   "options": [
+    "API-сервер проверяет права и admission, сохраняет объект в etcd",
+    "kubelet скачивает образ",
+    "Scheduler удаляет старые поды",
+    "kube-proxy создаёт под"
+   ],
+   "answer": 0,
+   "explain": "Дальше контроллер создаёт ReplicaSet и поды."
+  },
+  {
+   "q": "Какой контроллер нужен для агентов логов на каждом узле?",
+   "options": [
+    "DaemonSet",
+    "StatefulSet",
+    "Job",
+    "ReplicaSet"
+   ],
+   "answer": 0,
+   "explain": "Один под на узел."
+  },
+  {
+   "q": "Как вернуть прошлую версию релиза Helm?",
+   "options": [
+    "helm history, затем helm rollback <релиз> <ревизия>",
+    "helm delete",
+    "helm template",
+    "kubectl apply старого чарта"
+   ],
+   "answer": 0,
+   "explain": "Откат — новая ревизия."
+  },
+  {
+   "q": "Чем Gateway API лучше Ingress для нового проекта?",
+   "options": [
+    "Разделение ролей и больше возможностей в стандарте, а Ingress NGINX не поддерживается",
+    "Он быстрее",
+    "Он не требует контроллера",
+    "Ingress удалён из Kubernetes"
+   ],
+   "answer": 0,
+   "explain": "Сам API Ingress в Kubernetes остаётся."
+  },
+  {
+   "q": "Где запускать Kubernetes для учёбы и CI бесплатно?",
+   "options": [
+    "kind или k3s",
+    "Только в облаке",
+    "Только на bare metal",
+    "В Docker Compose"
+   ],
+   "answer": 0,
+   "explain": "В проде — управляемый кластер."
+  }
+ ]
+}

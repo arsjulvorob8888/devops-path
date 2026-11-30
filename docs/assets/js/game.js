@@ -498,6 +498,25 @@
           ["Зашифровать одну строку и назвать переменную db_password", [/^ansible-vault encrypt_string .*--name '?db_password'?.*$/], "ansible-vault encrypt_string --name db_password"],
           ["Проверить плейбук и роли линтером", [/^ansible-lint( site\.yml)?( roles)?$/], "ansible-lint"],
           ["Найти описание модуля ansible.builtin.template в терминале", [/^ansible-doc (ansible\.builtin\.)?template$/], "ansible-doc ansible.builtin.template"]
+        ]],
+        k8s: ["☸️ Угадай команду kubectl и helm", "cmd-k8s", [
+          ["Показать узлы кластера", [/^kubectl get (nodes|node|no)$/], "kubectl get nodes"],
+          ["Показать поды во всех неймспейсах", [/^kubectl get (pods|pod|po) (-A|--all-namespaces)$/], "kubectl get pods -A"],
+          ["Подробности и события пода site-abc", [/^kubectl describe (pod|pods|po) site-abc$/, /^kubectl describe (pod|po)\/site-abc$/], "kubectl describe pod site-abc"],
+          ["Логи предыдущего (упавшего) контейнера пода site-abc", [/^kubectl logs site-abc (-p|--previous)$/, /^kubectl logs (-p|--previous) site-abc$/], "kubectl logs site-abc --previous"],
+          ["Применить манифест deploy.yaml", [/^kubectl apply -f deploy\.yaml$/], "kubectl apply -f deploy.yaml"],
+          ["Масштабировать deployment site до 3 реплик", [/^kubectl scale (deployment|deploy)[ \/]site --replicas[= ]3$/], "kubectl scale deployment site --replicas=3"],
+          ["Дождаться окончания выката deployment site", [/^kubectl rollout status (deployment|deploy)[ \/]site$/], "kubectl rollout status deployment/site"],
+          ["Откатить deployment site на прошлую ревизию", [/^kubectl rollout undo (deployment|deploy)[ \/]site$/], "kubectl rollout undo deployment/site"],
+          ["Пробросить порт 8080 к сервису site (порт 80)", [/^kubectl port-forward (svc|service)\/site 8080:80$/], "kubectl port-forward svc/site 8080:80"],
+          ["Открыть shell в поде site-abc", [/^kubectl exec (-it|-ti|-i -t|-t -i) site-abc -- (sh|\/bin\/sh|bash|\/bin\/bash)$/], "kubectl exec -it site-abc -- sh"],
+          ["События текущего неймспейса по времени", [/^kubectl (get )?events --sort-by[= ]'?\.(lastTimestamp|metadata\.creationTimestamp)'?$/, /^kubectl events$/], "kubectl events"],
+          ["Сделать неймспейс devops-path текущим", [/^kubectl config set-context --current --namespace[= ]devops-path$/], "kubectl config set-context --current --namespace=devops-path"],
+          ["Установить или обновить релиз site из чарта ./devops-path", [/^helm upgrade (--install|-i) site \.\/devops-path$/, /^helm upgrade site \.\/devops-path (--install|-i)$/], "helm upgrade --install site ./devops-path"],
+          ["Отрендерить шаблоны чарта ./devops-path без установки", [/^helm template site \.\/devops-path$/, /^helm template \.\/devops-path$/], "helm template site ./devops-path"],
+          ["История ревизий релиза site", [/^helm history site$/], "helm history site"],
+          ["Откатить релиз site на ревизию 1", [/^helm rollback site 1$/], "helm rollback site 1"],
+          ["Проверить чарт ./devops-path линтером", [/^helm lint \.\/devops-path$/], "helm lint ./devops-path"]
         ]]
       };
       var S = SETS[box.dataset.set];
