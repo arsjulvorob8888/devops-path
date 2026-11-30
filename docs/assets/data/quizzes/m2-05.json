@@ -1,0 +1,72 @@
+{
+ "id": "m2-05",
+ "title": "Python-автоматизация",
+ "questions": [
+  {
+   "q": "Как запустить команду и получить исключение при ненулевом коде?",
+   "options": [
+    "subprocess.run([...], check=True)",
+    "os.system(cmd)",
+    "subprocess.run(cmd, shell=True)",
+    "exec(cmd)"
+   ],
+   "answer": 0,
+   "explain": "check=True выбрасывает CalledProcessError."
+  },
+  {
+   "q": "Почему опасно `subprocess.run(f\"ls {name}\", shell=True)` со вводом пользователя?",
+   "options": [
+    "Shell-инъекция: name может содержать ; rm -rf ~",
+    "Медленно",
+    "Не работает на Linux",
+    "Не возвращает вывод"
+   ],
+   "answer": 0,
+   "explain": "Передавайте аргументы списком, без shell."
+  },
+  {
+   "q": "Какой загрузчик YAML безопасен для недоверенных данных?",
+   "options": [
+    "yaml.safe_load",
+    "yaml.load без Loader",
+    "eval(text)",
+    "json.loads"
+   ],
+   "answer": 0,
+   "explain": "safe_load создаёт только базовые типы."
+  },
+  {
+   "q": "Что будет с HTTP-запросом без timeout, если сервер не отвечает?",
+   "options": [
+    "Скрипт может зависнуть надолго",
+    "Python сам прервёт его через 1 секунду",
+    "Вернётся 404",
+    "Запрос повторится"
+   ],
+   "answer": 0,
+   "explain": "Requests прямо рекомендует всегда задавать timeout."
+  },
+  {
+   "q": "Где хранить токен API для скрипта?",
+   "options": [
+    "В переменной окружения или секретах CI",
+    "В коде скрипта",
+    "В аргументе командной строки",
+    "В README"
+   ],
+   "answer": 0,
+   "explain": "Аргументы видны в ps, код попадает в Git."
+  },
+  {
+   "q": "Что вернёт `json.dumps({\"ok\": True})`?",
+   "options": [
+    "{\"ok\": true}",
+    "{'ok': True}",
+    "{\"ok\": True}",
+    "ok=true"
+   ],
+   "answer": 0,
+   "explain": "JSON: двойные кавычки и true строчными."
+  }
+ ]
+}
