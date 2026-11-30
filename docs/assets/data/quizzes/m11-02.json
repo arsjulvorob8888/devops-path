@@ -1,0 +1,83 @@
+{
+ "id": "m11-02",
+ "title": "Prometheus и PromQL",
+ "questions": [
+  {
+   "q": "Какой тип у метрики числа запросов?",
+   "options": [
+    "Counter",
+    "Gauge",
+    "Summary",
+    "Info"
+   ],
+   "answer": 0,
+   "explain": "Только растёт; смотрят rate."
+  },
+  {
+   "q": "Как правильно посчитать суммарный RPS?",
+   "options": [
+    "sum(rate(x[5m]))",
+    "rate(sum(x)[5m])",
+    "avg(x)",
+    "sum(x)"
+   ],
+   "answer": 0,
+   "explain": "Сначала rate по сырым рядам, потом агрегация."
+  },
+  {
+   "q": "Как посчитать p95 по гистограмме?",
+   "options": [
+    "histogram_quantile(0.95, sum by (le) (rate(x_bucket[5m])))",
+    "quantile(0.95, x)",
+    "avg(x_bucket)",
+    "max(x_sum)"
+   ],
+   "answer": 0,
+   "explain": "Метку le сохранять обязательно."
+  },
+  {
+   "q": "Что такое кардинальность?",
+   "options": [
+    "Число уникальных временных рядов",
+    "Число целей",
+    "Частота сбора",
+    "Размер диска"
+   ],
+   "answer": 0,
+   "explain": "Метка user_id взрывает кардинальность."
+  },
+  {
+   "q": "Почему цель node-exporter нельзя указать как localhost:9100 в Compose?",
+   "options": [
+    "localhost внутри контейнера Prometheus — это он сам",
+    "Порт занят",
+    "Нужен https",
+    "Compose запрещает localhost"
+   ],
+   "answer": 0,
+   "explain": "Обращаемся по имени сервиса."
+  },
+  {
+   "q": "Чем histogram лучше summary для нескольких экземпляров?",
+   "options": [
+    "Бакеты можно складывать между экземплярами",
+    "Он точнее всегда",
+    "Он не требует меток",
+    "Он считается на клиенте"
+   ],
+   "answer": 0,
+   "explain": "Квантили summary не агрегируются."
+  },
+  {
+   "q": "Как Prometheus находит поды в Kubernetes?",
+   "options": [
+    "kubernetes_sd_configs (или ServiceMonitor в Operator)",
+    "static_configs только",
+    "Через DNS-трапы",
+    "Никак"
+   ],
+   "answer": 0,
+   "explain": "Это service discovery."
+  }
+ ]
+}
