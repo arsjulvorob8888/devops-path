@@ -548,5 +548,57 @@
   ],
   "lang": "en",
   "access": "бесплатно"
+ },
+ {
+  "id": "stepik-python",
+  "name": "Stepik: «Поколение Python» для начинающих",
+  "url": "https://stepik.org/course/58852/promo",
+  "topic": "Bash / Python",
+  "what": "Русскоязычный курс с сотнями задач и автопроверкой прямо в браузере: переменные, условия, циклы, строки, списки.",
+  "level": "новичок",
+  "modules": [
+   "m2"
+  ],
+  "lang": "ru",
+  "access": "бесплатно, нужна регистрация"
+ },
+ {
+  "id": "futurecoder",
+  "name": "futurecoder",
+  "url": "https://futurecoder.io/",
+  "topic": "Bash / Python",
+  "what": "Интерактивный курс Python с нуля: код выполняется в браузере, есть пошаговые подсказки и отладчик.",
+  "level": "новичок",
+  "modules": [
+   "m2"
+  ],
+  "lang": "en",
+  "access": "бесплатно, без регистрации"
+ },
+ {
+  "id": "exercism-python",
+  "name": "Exercism: Python",
+  "url": "https://exercism.org/tracks/python",
+  "topic": "Bash / Python",
+  "what": "Задачи с тестами: учит писать код, который проходит тесты, а с ментором — читаемо. Хорошо сочетается с уроком про pytest.",
+  "level": "новичок → средний",
+  "modules": [
+   "m2"
+  ],
+  "lang": "en",
+  "access": "бесплатно, нужна регистрация"
+ },
+ {
+  "id": "learnshell",
+  "name": "Learn Shell",
+  "url": "https://www.learnshell.org/",
+  "topic": "Bash / Python",
+  "what": "Короткие уроки Bash с интерактивным терминалом в браузере: переменные, массивы, условия, циклы, функции.",
+  "level": "новичок",
+  "modules": [
+   "m2"
+  ],
+  "lang": "en",
+  "access": "бесплатно, без регистрации"
  }
 ]

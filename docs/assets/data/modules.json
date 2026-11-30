@@ -43,7 +43,9 @@
    "Python для автоматизации: файлы, JSON, HTTP",
    "Тесты pytest"
   ],
-  "milestone": "Скрипт проверки контента сайта + тесты"
+  "milestone": "tools/quizlib.py, тесты pytest, make test и pytest в CI",
+  "status": "open",
+  "lessons": 7
  },
  {
   "id": "m3",
