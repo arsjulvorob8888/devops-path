@@ -1,0 +1,8 @@
+apiVersion: 1
+providers:
+  - name: devops-path
+    folder: devops-path
+    type: file
+    allowUiUpdates: false
+    options:
+      path: /var/lib/grafana/dashboards
