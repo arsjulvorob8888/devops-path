@@ -11,3 +11,9 @@
 - [ ] DNS, HTTP, TLS, SSH
 - [ ] Firewall и NAT
 - [ ] Диагностика: ping, dig, ss, curl, tcpdump
+
+## 🎮 Потренируйся
+
+Внешние тренажёры и игры по теме модуля. Отмечайте пройденные и получайте XP. Полный список — в разделе [«Тренажёры»](../trainers.md).
+
+<div class="dp-train" data-module="m3"></div>
