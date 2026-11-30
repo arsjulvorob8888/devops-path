@@ -454,6 +454,11 @@
       var title = S ? S[0] : "⌨️ Угадай команду", gid = S ? S[1] : "cmd";
       var R = 10, round = 0, score = 0, tasks = shuffle(T.slice()).slice(0, R);
       function norm(v) { return v.trim().replace(/\s+/g, " ").replace(/^sudo /, ""); }
+      function hint(a) {
+        var w = a.replace(/^sudo /, "").split(" "), n = S ? 2 : 1;
+        if (w.length > n) return w.slice(0, n).join(" ");
+        return w.length > 1 ? w[0] : w[0].slice(0, Math.max(1, w[0].length - 2)) + "…";
+      }
       function next() {
         box.innerHTML = "";
         if (round === R) return result(box, gid, score, R, 7, function () { round = 0; score = 0; tasks = shuffle(T.slice()).slice(0, R); next(); });
@@ -472,7 +477,7 @@
             out.innerHTML = (right ? (tries === 1 ? "✅ Верно! " : "✅ Верно со второй попытки (без очка). ") : "❌ Ответ: ") + "<code>" + t[2] + "</code>";
             var n = el("button", "md-button", round + 1 === R ? "Итог" : "Дальше →"); n.onclick = function () { round++; next(); };
             card.appendChild(n); setTimeout(function () { n.focus(); }, 50);
-          } else out.innerHTML = "🤔 Не совсем. Подсказка: команда начинается с <code>" + t[2].replace(/^sudo /, "").split(" ")[0] + "</code>.";
+          } else out.innerHTML = "🤔 Не совсем. Подсказка: команда начинается с <code>" + hint(t[2]) + "</code>.";
           out.classList.add("dp-q__expl--show");
         };
         ok.onclick = check; inp.onkeydown = function (e) { if (e.key === "Enter") check(); };
