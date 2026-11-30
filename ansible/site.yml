@@ -1,0 +1,6 @@
+---
+- name: Веб-серверы devops-path
+  hosts: web
+  become: true
+  roles:
+    - web
