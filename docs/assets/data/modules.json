@@ -150,7 +150,9 @@
    "Роли и идемпотентность",
    "Ansible Vault"
   ],
-  "milestone": "Роль: Nginx + firewall + деплой"
+  "milestone": "Роль: Nginx + firewall + деплой",
+  "status": "open",
+  "lessons": 7
  },
  {
   "id": "m10",

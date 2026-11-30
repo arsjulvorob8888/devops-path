@@ -20,6 +20,7 @@
 | 🐳 Угадай docker-команду | run, logs, exec, build, тома, сети, compose, tag | [M6 · урок 1](m6/01-konteynery.md) |
 | ⚙️ Угадай строку CI | GitHub Actions и GitLab CI: rules, when, extends, needs, permissions | [M7 · урок 5](m7/05-gitlab-ci.md) |
 | 🏗 Угадай команду Terraform | init, plan, apply -replace, state, import, fmt, test, workspaces | [M8 · урок 5](m8/05-peremennye-i-cikly.md) |
+| 🅰️ Угадай команду Ansible | ping, playbook --check --diff, --limit, теги, galaxy, vault, lint | [M9 · урок 4](m9/04-roli.md) |
 
 ## Linux
 
@@ -110,6 +111,12 @@
 |---|---|---|---|---|
 | [YAML Lint](https://www.yamllint.com/){target=_blank} | Проверка и форматирование YAML: удобно для пайплайнов, Ansible и манифестов. | все уровни | [M7](m7/index.md), [M9](m9/index.md), [M10](m10/index.md) | EN · бесплатно |
 | [JSONPath Finder](https://jsonpathfinder.com/){target=_blank} | Кликаете по JSON и получаете путь к значению. Пригодится для jq и kubectl -o jsonpath. | новичок | [M2](m2/index.md), [M10](m10/index.md) | EN · бесплатно |
+
+## Ansible
+
+| Тренажёр | Что тренирует | Уровень | Модуль | Язык и доступ |
+|---|---|---|---|---|
+| [Killercoda: Ansible Labs](https://killercoda.com/het-tanis/course/Ansible-Labs){target=_blank} | Лабы ProLUG в браузере: готовые машины для плейбуков и ролей, ничего ставить не нужно. | новичок → средний | [M9](m9/index.md) | EN · бесплатно, нужен аккаунт |
 
 ## Terraform
 
