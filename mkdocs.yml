@@ -148,9 +148,19 @@ nav:
       - "6. Свой GitLab Runner": m7/06-svoy-gitlab-runner.md
       - "7. Деплой и заголовки": m7/07-deploy-i-zagolovki.md
       - "8. Квест-инцидент": m7/08-kvest-incident.md
-  - Модули M8–M13:
+  - "M8 · Облака РФ и Terraform":
+      - "О модуле": m8/index.md
+      - "1. Облачная сеть": m8/01-oblachnaya-set.md
+      - "2. Cloud.ru Evolution": m8/02-cloudru-evolution.md
+      - "3. Terraform: основы": m8/03-terraform-osnovy.md
+      - "4. State и backend": m8/04-state-i-backend.md
+      - "5. Переменные и циклы": m8/05-peremennye-i-cikly.md
+      - "6. Модули": m8/06-moduli.md
+      - "7. Лаба в Cloud.ru": m8/07-laba-terraform-cloudru.md
+      - "8. Импорт, дрейф, OpenTofu": m8/08-import-dreyf-i-praktiki.md
+      - "9. Квест-инцидент": m8/09-kvest-incident.md
+  - Модули M9–M13:
       - Все модули: modules.md
-      - "M8 · Облака РФ и Terraform": m8/index.md
       - "M9 · Ansible": m9/index.md
       - "M10 · Kubernetes и Helm": m10/index.md
       - "M11 · Мониторинг": m11/index.md
