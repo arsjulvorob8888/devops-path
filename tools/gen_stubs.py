@@ -34,6 +34,7 @@ for topic, items in topics.items():
 | 🚦 Какой код ответа? | Коды HTTP по симптомам: 403, 502, 504, 413… | [M5 · урок 1](m5/01-nginx-osnovy.md) |
 | 🐘 Угадай команду psql/SQL | Метакоманды psql, роли, GRANT, индексы, pg_dump | [M5 · урок 4](m5/04-postgresql-osnovy.md) |
 | 🐳 Угадай docker-команду | run, logs, exec, build, тома, сети, compose, tag | [M6 · урок 1](m6/01-konteynery.md) |
+| ⚙️ Угадай строку CI | GitHub Actions и GitLab CI: rules, when, extends, needs, permissions | [M7 · урок 5](m7/05-gitlab-ci.md) |
 
 """ + "\n".join(parts), encoding="utf-8")
 for m in mods:

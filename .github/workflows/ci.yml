@@ -3,18 +3,35 @@ name: CI
 on:
   push:
     branches: [main]
+    tags: ["v*"]
   pull_request:
 
 permissions:
   contents: read
 
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
+  lint:
+    name: Линтеры (workflow, YAML, заголовки)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: actionlint
+        run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
+      - name: yamllint
+        run: pipx run yamllint==1.38.0 -c .yamllint.yml .github render.yaml .yamllint.yml
+      - name: Заголовки render.yaml и nginx совпадают
+        run: pip install pyyaml && python tools/check_headers.py
+
   build:
     name: Проверка контента и сборка сайта
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-python@v5
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
         with:
           python-version: "3.12"
           cache: pip
@@ -25,8 +42,51 @@ jobs:
         run: python tools/verify_predict.py
       - name: Сборка (strict — любые предупреждения валят сборку)
         run: mkdocs build --strict
-      - uses: actions/upload-artifact@v4
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
           path: site/
           retention-days: 7
+
+  image:
+    name: Docker-образ сайта (сборка, smoke-тест, trivy)
+    needs: [lint, build]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    env:
+      IMAGE: ghcr.io/${{ github.repository }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: docker/setup-buildx-action@f87e5991a6d7451dcb8d9637bfbc97413f497069 # v4.4.1
+      - name: Сборка с кэшем GitHub Actions
+        uses: docker/build-push-action@c3c9e263c25d99ce0380d002d59b67737d91b0dc # v7.4.0
+        with:
+          context: .
+          load: true
+          tags: devops-path:ci
+          cache-from: type=gha
+          cache-to: type=gha,mode=max
+      - name: Smoke-тест контейнера
+        run: |
+          docker run -d --name site -p 127.0.0.1:8080:8080 devops-path:ci
+          for _ in $(seq 1 20); do curl -fsS http://127.0.0.1:8080/healthz && break; sleep 1; done
+          curl -fsSI http://127.0.0.1:8080/ | tee headers.txt
+          grep -qi '^content-security-policy:' headers.txt
+          docker image inspect devops-path:ci --format 'Размер: {{.Size}} байт'
+      - name: trivy (HIGH/CRITICAL валят сборку)
+        run: >
+          docker run --rm -v /var/run/docker.sock:/var/run/docker.sock
+          aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb image --severity HIGH,CRITICAL --ignore-unfixed --exit-code 1 --no-progress devops-path:ci
+      - name: Публикация в GHCR (только тег v*)
+        if: startsWith(github.ref, 'refs/tags/v')
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          ACTOR: ${{ github.actor }}
+          VERSION: ${{ github.ref_name }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$ACTOR" --password-stdin
+          for t in "${VERSION#v}" "sha-${GITHUB_SHA::7}"; do
+            docker tag devops-path:ci "${IMAGE,,}:$t" && docker push "${IMAGE,,}:$t"
+          done
