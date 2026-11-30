@@ -1,0 +1,56 @@
+# promtool test rules prometheus/tests/site_test.yml
+rule_files:
+  - ../rules/site.yml
+
+evaluation_interval: 15s
+
+tests:
+  - interval: 15s
+    input_series:
+      - series: 'probe_success{job="blackbox-http", instance="http://site:8080/healthz", env="local"}'
+        values: "1 1 1 1 0 0 0 0 0 0"
+    alert_rule_test:
+      # Сайт упал на 60-й секунде: через 30 с алерт ещё ждёт (for: 1m)
+      - eval_time: 90s
+        alertname: SiteDown
+        exp_alerts: []
+      - eval_time: 2m
+        alertname: SiteDown
+        exp_alerts:
+          - exp_labels:
+              severity: critical
+              job: blackbox-http
+              instance: http://site:8080/healthz
+              env: local
+            exp_annotations:
+              summary: "Сайт http://site:8080/healthz недоступен"
+              description: "blackbox не получает 2xx уже больше минуты (среда local)."
+              runbook_url: "https://devops-path-f3e3.onrender.com/m11/07-kvest-incident/"
+    promql_expr_test:
+      - expr: site:probe_success:avg5m
+        eval_time: 2m15s
+        exp_samples:
+          - labels: 'site:probe_success:avg5m{job="blackbox-http", instance="http://site:8080/healthz", env="local"}'
+            value: 0.4
+
+  # Медленный, но живой сайт — SiteSlow; упавший — нет (его покрывает SiteDown)
+  - interval: 1m
+    input_series:
+      - series: 'probe_duration_seconds{job="blackbox-http", instance="slow"}'
+        values: "3x10"
+      - series: 'probe_success{job="blackbox-http", instance="slow"}'
+        values: "1x10"
+      - series: 'probe_duration_seconds{job="blackbox-http", instance="down"}'
+        values: "5x10"
+      - series: 'probe_success{job="blackbox-http", instance="down"}'
+        values: "0x10"
+    alert_rule_test:
+      - eval_time: 7m
+        alertname: SiteSlow
+        exp_alerts:
+          - exp_labels:
+              severity: warning
+              job: blackbox-http
+              instance: slow
+            exp_annotations:
+              summary: "Сайт slow отвечает дольше 2 с"

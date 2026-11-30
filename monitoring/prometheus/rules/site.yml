@@ -1,0 +1,43 @@
+groups:
+  - name: site-sli
+    rules:
+      # SLI доступности: доля успешных проверок за 5 минут (0..1)
+      - record: site:probe_success:avg5m
+        expr: avg_over_time(probe_success{job="blackbox-http"}[5m])
+
+  - name: site-alerts
+    rules:
+      - alert: SiteDown
+        expr: probe_success{job="blackbox-http"} == 0
+        for: 1m
+        labels:
+          severity: critical
+        annotations:
+          summary: "Сайт {{ $labels.instance }} недоступен"
+          description: "blackbox не получает 2xx уже больше минуты (среда {{ $labels.env }})."
+          runbook_url: "https://devops-path-f3e3.onrender.com/m11/07-kvest-incident/"
+
+      - alert: SiteSlow
+        # and probe_success == 1: упавший сайт «медленным» не считаем
+        expr: probe_duration_seconds{job="blackbox-http"} > 2 and probe_success{job="blackbox-http"} == 1
+        for: 5m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Сайт {{ $labels.instance }} отвечает дольше 2 с"
+
+      - alert: CertExpiresSoon
+        expr: probe_ssl_earliest_cert_expiry{job="blackbox-http"} - time() < 14 * 24 * 3600
+        for: 10m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Сертификат {{ $labels.instance }} истекает меньше чем через 14 дней"
+
+      - alert: TargetDown
+        expr: up == 0
+        for: 2m
+        labels:
+          severity: warning
+        annotations:
+          summary: "Prometheus не может забрать метрики {{ $labels.job }} ({{ $labels.instance }})"
