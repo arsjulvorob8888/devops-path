@@ -471,6 +471,19 @@
   "access": "бесплатно"
  },
  {
+  "id": "killercoda-ansible",
+  "name": "Killercoda: Ansible Labs",
+  "url": "https://killercoda.com/het-tanis/course/Ansible-Labs",
+  "topic": "Ansible",
+  "what": "Лабы ProLUG в браузере: готовые машины для плейбуков и ролей, ничего ставить не нужно.",
+  "level": "новичок → средний",
+  "modules": [
+   "m9"
+  ],
+  "lang": "en",
+  "access": "бесплатно, нужен аккаунт"
+ },
+ {
   "id": "jsonpath",
   "name": "JSONPath Finder",
   "url": "https://jsonpathfinder.com/",
