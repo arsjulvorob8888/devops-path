@@ -288,6 +288,51 @@
       }
       start();
     },
+    http: function (box) {
+      var P = [
+        ["Страница есть, всё работает", "200", "OK — успешный ответ."],
+        ["Запрос на http:// — сервер навсегда отправляет на https://", "301", "301 Moved Permanently: постоянный редирект, браузер и поисковики запомнят новый адрес."],
+        ["Файл на месте, но у nginx нет прав его прочитать (Permission denied в error.log)", "403", "403 Forbidden: доступ запрещён. Проверьте права на файл и на все каталоги по пути (x на каталогах)."],
+        ["Такого пути нет, try_files дошёл до =404", "404", "404 Not Found."],
+        ["nginx не смог подключиться к бэкенду: connect() failed (111: Connection refused)", "502", "502 Bad Gateway: прокси не получил корректный ответ от upstream — бэкенд не запущен, не тот порт или он упал."],
+        ["Бэкенд принял запрос, но не ответил за proxy_read_timeout", "504", "504 Gateway Timeout: upstream слишком долго молчит. Ищите медленный запрос в приложении или базе."],
+        ["Приложение упало с исключением при обращении к базе", "500", "500 Internal Server Error: ошибка в самом приложении. nginx просто передал его ответ."],
+        ["Пользователь загружает файл 20 МБ, а client_max_body_size 1m", "413", "413 Content Too Large: тело запроса больше лимита. Поднимите client_max_body_size."],
+        ["API требует токен, а клиент его не прислал", "401", "401 Unauthorized: нужна аутентификация. 403 — когда вы известны, но прав нет."],
+        ["Сработал limit_req: клиент шлёт слишком много запросов", "503", "По умолчанию limit_req отвечает 503; через limit_req_status обычно ставят 429 Too Many Requests."],
+        ["Бэкенд на обслуживании, nginx отдаёт заглушку «Сервис временно недоступен»", "503", "503 Service Unavailable: временно недоступен. Можно добавить заголовок Retry-After."],
+        ["Браузер прислал If-None-Match, файл не изменился", "304", "304 Not Modified: тело не передаётся, браузер берёт копию из кэша."],
+        ["Метод DELETE на статический файл", "405", "405 Method Not Allowed: метод не поддерживается для ресурса."],
+        ["Временный редирект на страницу входа", "302", "302 Found: временный редирект (или 307, если метод должен сохраниться)."]
+      ];
+      var CODES = ["200", "301", "302", "304", "401", "403", "404", "405", "413", "500", "502", "503", "504"];
+      var R = 8, round = 0, score = 0, tasks = shuffle(P.slice()).slice(0, R);
+      function next() {
+        box.innerHTML = "";
+        if (round === R) return result(box, "http", score, R, 6, function () { round = 0; score = 0; tasks = shuffle(P.slice()).slice(0, R); next(); });
+        var t = tasks[round];
+        box.appendChild(el("div", "dp-quiz__head", "<strong>🚦 Какой код ответа?</strong><span>ситуация " + (round + 1) + " из " + R + " · счёт " + score + "</span>"));
+        var card = el("div", "dp-q"), out = el("div", "dp-q__expl"), list = el("div", "dp-q__opts");
+        card.appendChild(el("p", "dp-q__text", t[0]));
+        var opts = shuffle(CODES.filter(function (c) { return c !== t[1]; })).slice(0, 3).concat([t[1]]);
+        shuffle(opts).forEach(function (c) {
+          var b = el("button", "dp-opt", c);
+          b.onclick = function () {
+            if (card.dataset.done) return; card.dataset.done = 1;
+            var right = c === t[1]; if (right) score++;
+            list.querySelectorAll(".dp-opt").forEach(function (x) { x.disabled = true; if (x.textContent === t[1]) x.classList.add("dp-opt--ok"); });
+            if (!right) b.classList.add("dp-opt--bad");
+            out.innerHTML = (right ? "✅ Верно! " : "❌ Правильно: <code>" + t[1] + "</code>. ") + t[2];
+            out.classList.add("dp-q__expl--show");
+            var n = el("button", "md-button", round + 1 === R ? "Итог" : "Дальше →"); n.onclick = function () { round++; next(); };
+            card.appendChild(n); setTimeout(function () { n.focus(); }, 50);
+          };
+          list.appendChild(b);
+        });
+        card.appendChild(list); card.appendChild(out); box.appendChild(card);
+      }
+      next();
+    },
     subnet: function (box) {
       var R = 8, round = 0, score = 0;
       function ip2n(a) { return a.split(".").reduce(function (n, o) { return n * 256 + +o; }, 0); }
@@ -345,7 +390,8 @@
         ["Добавить пользователя deploy в группу docker, не удаляя из других", [/^usermod (-aG|-a -G) docker deploy$/, /^gpasswd -a deploy docker$/], "sudo usermod -aG docker deploy"],
         ["Найти в / файлы больше 100 МБ", [/^find \/ (-type f )?-size \+100M( -type f)?( 2>\/dev\/null)?$/], "find / -type f -size +100M"]
       ];
-      if (box.dataset.set === "git") T = [
+      var SETS = {
+        git: ["🌿 Угадай git-команду", "cmd-git", [
         ["Посмотреть, какие файлы изменены и что готово к коммиту", [/^git status( -s| --short)?$/], "git status"],
         ["Добавить в индекс все изменения в текущей папке", [/^git add (\.|-A|--all)$/], "git add ."],
         ["Создать коммит с сообщением «fix: typo»", [/^git commit -m ["']fix: typo["']$/], "git commit -m \"fix: typo\""],
@@ -361,14 +407,52 @@
         ["Поставить аннотированный тег v1.0.0 с сообщением «Release 1.0.0»", [/^git tag -a v1\.0\.0 -m ["']Release 1\.0\.0["']$/], "git tag -a v1.0.0 -m \"Release 1.0.0\""],
         ["Отправить ветку feature/login на origin и связать с ней локальную", [/^git push (-u|--set-upstream) origin feature\/login$/], "git push -u origin feature/login"],
         ["Временно спрятать незакоммиченные изменения", [/^git stash( push)?$/], "git stash"]
-      ];
+      ]],
+        docker: ["🐳 Угадай docker-команду", "cmd-docker", [
+          ["Скачать образ nginx:1.28-alpine", [/^docker (image )?pull nginx:1\.28-alpine$/], "docker pull nginx:1.28-alpine"],
+          ["Запустить nginx в фоне с именем web и пробросить порт 8080 хоста на 80 контейнера", [/^docker (container )?run (-d --name web -p 8080:80|-d -p 8080:80 --name web|--name web -d -p 8080:80|--name web -p 8080:80 -d|-p 8080:80 -d --name web|-p 8080:80 --name web -d) nginx(:\S+)?$/], "docker run -d --name web -p 8080:80 nginx"],
+          ["Показать все контейнеры, включая остановленные", [/^docker (ps -a|ps --all|container ls -a|container ls --all)$/], "docker ps -a"],
+          ["Следить за логами контейнера web", [/^docker (container )?logs (-f|--follow) web$/], "docker logs -f web"],
+          ["Открыть shell внутри работающего контейнера web", [/^docker (container )?exec -it web (sh|bash|\/bin\/sh|\/bin\/bash)$/], "docker exec -it web sh"],
+          ["Собрать образ из Dockerfile в текущей папке с тегом app:1.0", [/^docker (image )?build (-t|--tag) app:1\.0 \.$/, /^docker buildx build (-t|--tag) app:1\.0 \.$/], "docker build -t app:1.0 ."],
+          ["Показать слои образа app:1.0 и их размер", [/^docker (image )?history app:1\.0$/], "docker history app:1.0"],
+          ["Остановить и удалить контейнер web одной командой", [/^docker (container )?rm (-f|--force) web$/], "docker rm -f web"],
+          ["Создать именованный том pgdata", [/^docker volume create pgdata$/], "docker volume create pgdata"],
+          ["Создать пользовательскую сеть backend", [/^docker network create backend$/], "docker network create backend"],
+          ["Посмотреть, сколько CPU и памяти едят контейнеры прямо сейчас", [/^docker (container )?stats( --no-stream)?$/], "docker stats"],
+          ["Поднять все сервисы из compose.yaml в фоне", [/^docker compose up -d$/, /^docker-compose up -d$/], "docker compose up -d"],
+          ["Остановить compose-проект и удалить его тома", [/^docker compose down (-v|--volumes)$/, /^docker-compose down (-v|--volumes)$/], "docker compose down -v"],
+          ["Добавить образу app:1.0 тег ghcr.io/user/app:1.0", [/^docker (image )?tag app:1\.0 ghcr\.io\/user\/app:1\.0$/], "docker tag app:1.0 ghcr.io/user/app:1.0"],
+          ["Удалить все неиспользуемые образы, контейнеры и сети", [/^docker system prune( -a| -f| --all| --force)*$/], "docker system prune"]
+        ]],
+        psql: ["🐘 Угадай команду psql/SQL", "cmd-psql", [
+          ["В psql: показать список баз данных", [/^\\l\+?$/, /^\\list$/], "\\l"],
+          ["В psql: подключиться к базе shop", [/^\\c(onnect)? shop$/], "\\c shop"],
+          ["В psql: показать таблицы текущей базы", [/^\\dt\+?$/], "\\dt"],
+          ["В psql: показать роли (пользователей)", [/^\\du\+?$/, /^\\dg\+?$/], "\\du"],
+          ["В psql: описать структуру таблицы orders", [/^\\d\+? orders$/], "\\d orders"],
+          ["В psql: выйти", [/^\\q$/, /^exit$/, /^quit$/], "\\q"],
+          ["SQL: создать роль app с правом входа и паролем secret", [/^create (role app (with )?login password 'secret'|user app (with )?password 'secret');?$/i], "CREATE ROLE app LOGIN PASSWORD 'secret';"],
+          ["SQL: создать базу shop с владельцем app", [/^create database shop (with )?owner (=)?app;?$/i], "CREATE DATABASE shop OWNER app;"],
+          ["SQL: выдать роли ro право читать все таблицы схемы public", [/^grant select on all tables in schema public to ro;?$/i], "GRANT SELECT ON ALL TABLES IN SCHEMA public TO ro;"],
+          ["SQL: посчитать строки в таблице orders", [/^select count\((\*|1|id)\) from orders;?$/i], "SELECT count(*) FROM orders;"],
+          ["SQL: создать индекс orders_customer_idx по колонке customer таблицы orders", [/^create index orders_customer_idx on orders ?\(customer\);?$/i], "CREATE INDEX orders_customer_idx ON orders (customer);"],
+          ["SQL: показать план запроса SELECT * FROM orders WHERE id = 1", [/^explain (analyze )?select \* from orders where id ?= ?1;?$/i], "EXPLAIN SELECT * FROM orders WHERE id = 1;"],
+          ["Shell: сделать дамп базы shop в custom-формате в файл shop.dump", [/^pg_dump (-Fc -f shop\.dump shop|-Fc shop -f shop\.dump|-Fc shop > ?shop\.dump|-Fc -f shop\.dump -d shop|-d shop -Fc -f shop\.dump|--format=custom -f shop\.dump shop)$/], "pg_dump -Fc -f shop.dump shop"],
+          ["Shell: восстановить shop.dump в базу shop_restore", [/^pg_restore (-d|--dbname=?) ?shop_restore shop\.dump$/], "pg_restore -d shop_restore shop.dump"],
+          ["Shell: перечитать конфиг PostgreSQL без рестарта (через SQL-функцию)", [/^select pg_reload_conf\(\);?$/i], "SELECT pg_reload_conf();"]
+        ]]
+      };
+      var S = SETS[box.dataset.set];
+      if (S) T = S[2];
+      var title = S ? S[0] : "⌨️ Угадай команду", gid = S ? S[1] : "cmd";
       var R = 10, round = 0, score = 0, tasks = shuffle(T.slice()).slice(0, R);
       function norm(v) { return v.trim().replace(/\s+/g, " ").replace(/^sudo /, ""); }
       function next() {
         box.innerHTML = "";
-        if (round === R) return result(box, box.dataset.set === "git" ? "cmd-git" : "cmd", score, R, 7, function () { round = 0; score = 0; tasks = shuffle(T.slice()).slice(0, R); next(); });
+        if (round === R) return result(box, gid, score, R, 7, function () { round = 0; score = 0; tasks = shuffle(T.slice()).slice(0, R); next(); });
         var t = tasks[round], tries = 0;
-        box.appendChild(el("div", "dp-quiz__head", "<strong>" + (box.dataset.set === "git" ? "🌿 Угадай git-команду" : "⌨️ Угадай команду") + "</strong><span>задача " + (round + 1) + " из " + R + " · счёт " + score + "</span>"));
+        box.appendChild(el("div", "dp-quiz__head", "<strong>" + title + "</strong><span>задача " + (round + 1) + " из " + R + " · счёт " + score + "</span>"));
         var card = el("div", "dp-q"), out = el("div", "dp-q__expl");
         card.appendChild(el("p", "dp-q__text", t[0]));
         var inp = el("input", "dp-input dp-input--wide"); inp.placeholder = "$ введите команду"; inp.spellcheck = false; inp.autocapitalize = "off";

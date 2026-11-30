@@ -338,6 +338,19 @@
   "access": "бесплатно, нужен GitHub"
  },
  {
+  "id": "nginxpg",
+  "name": "nginx playground",
+  "url": "https://nginx-playground.wizardzines.com/",
+  "topic": "Nginx",
+  "what": "Песочница Джулии Эванс: пишете конфиг nginx и сразу отправляете к нему curl-запросы в браузере.",
+  "level": "новичок → средний",
+  "modules": [
+   "m5"
+  ],
+  "lang": "en",
+  "access": "бесплатно, без регистрации"
+ },
+ {
   "id": "sqlacademy",
   "name": "SQL Academy",
   "url": "https://sql-academy.org/ru",
