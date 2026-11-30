@@ -1,0 +1,72 @@
+{
+ "id": "m8-04",
+ "title": "State и backend",
+ "questions": [
+  {
+   "q": "Зачем Terraform нужен state?",
+   "options": [
+    "Сопоставлять ресурсы кода реальным объектам и считать план",
+    "Хранить логи",
+    "Хранить код",
+    "Только для красоты"
+   ],
+   "answer": 0,
+   "explain": "Без state Terraform создаст всё заново."
+  },
+  {
+   "q": "Как включить блокировку state в S3 backend?",
+   "options": [
+    "use_lockfile = true",
+    "dynamodb_table обязательно",
+    "lock = on",
+    "Блокировки нет"
+   ],
+   "answer": 0,
+   "explain": "DynamoDB-способ устарел."
+  },
+  {
+   "q": "Почему state нельзя коммитить в Git?",
+   "options": [
+    "В нём бывают пароли и ключи открытым текстом",
+    "Он слишком маленький",
+    "Git не принимает JSON",
+    "Он меняется редко"
+   ],
+   "answer": 0,
+   "explain": "sensitive скрывает только вывод."
+  },
+  {
+   "q": "Что спасёт после порчи state в бакете?",
+   "options": [
+    "Версионирование бакета",
+    "Перезапуск ВМ",
+    "terraform fmt",
+    "Удаление .terraform"
+   ],
+   "answer": 0,
+   "explain": "Включайте при создании бакета."
+  },
+  {
+   "q": "Как перенести локальный state в новый backend?",
+   "options": [
+    "terraform init -migrate-state",
+    "terraform apply -backend",
+    "terraform state push вручную всегда",
+    "Скопировать папку .terraform"
+   ],
+   "answer": 0,
+   "explain": "Terraform сам предложит перенос."
+  },
+  {
+   "q": "Что значит Error acquiring the state lock?",
+   "options": [
+    "Другой запуск держит блокировку state",
+    "Нет интернета",
+    "Ошибка синтаксиса",
+    "Провайдер устарел"
+   ],
+   "answer": 0,
+   "explain": "force-unlock — только если тот запуск точно умер."
+  }
+ ]
+}
