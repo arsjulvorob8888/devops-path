@@ -1,0 +1,9 @@
+# ВМ из лабы M8 (infra/): бастион и зеркало. Подставьте адреса из terraform output.
+# Порт 80 в группе безопасности web закрыт: проверяйте через туннель ssh -L 8081:localhost:80 или откройте 80 для admin_cidr в infra/.
+[web]
+mirror ansible_host=10.10.1.10
+
+[web:vars]
+ansible_user=ubuntu
+ansible_ssh_common_args=-o ProxyJump=ubuntu@<bastion_public_ip>
+ansible_python_interpreter=/usr/bin/python3
