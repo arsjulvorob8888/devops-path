@@ -8,7 +8,7 @@
 | 🐧 [M1 · Linux](m1/index.md) | 50 | 1–3 | notes/linux.md и runbook «как подключиться к ВМ и удалить её» |
 | 🐍 [M2 · Bash и Python](m2/index.md) | 30 | 4–5 | tools/quizlib.py, тесты pytest, make test и pytest в CI |
 | 🌐 [M3 · Сети](m3/index.md) | 40 | 5–7 | notes/networks.md и scripts/netcheck.sh |
-| 🌿 [M4 · Git в команде](m4/index.md) | 20 | 7–8 | Защита main, PR-процесс, релизы |
+| 🌿 [M4 · Git в команде](m4/index.md) | 20 | 7–8 | защита main, шаблон PR, CHANGELOG, релиз v0.4.0 |
 | 🛡️ [M5 · Nginx, HTTPS, PostgreSQL](m5/index.md) | 30 | 8–9 | Конфиг Nginx для сайта, заголовки безопасности |
 | 🐳 [M6 · Docker](m6/index.md) | 40 | 10–11 | Dockerfile сайта, образ в реестре |
 | ⚙️ [M7 · CI/CD](m7/index.md) | 40 | 12–13 | Пайплайн lint → тесты → сборка → деплой |
