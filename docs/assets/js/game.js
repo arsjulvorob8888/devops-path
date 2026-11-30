@@ -447,6 +447,39 @@
           ["Shell: сделать дамп базы shop в custom-формате в файл shop.dump", [/^pg_dump (-Fc -f shop\.dump shop|-Fc shop -f shop\.dump|-Fc shop > ?shop\.dump|-Fc -f shop\.dump -d shop|-d shop -Fc -f shop\.dump|--format=custom -f shop\.dump shop)$/], "pg_dump -Fc -f shop.dump shop"],
           ["Shell: восстановить shop.dump в базу shop_restore", [/^pg_restore (-d|--dbname=?) ?shop_restore shop\.dump$/], "pg_restore -d shop_restore shop.dump"],
           ["Shell: перечитать конфиг PostgreSQL без рестарта (через SQL-функцию)", [/^select pg_reload_conf\(\);?$/i], "SELECT pg_reload_conf();"]
+        ]],
+        ci: ["⚙️ Угадай строку CI (GitHub Actions и GitLab CI)", "cmd-ci", [
+          ["GitLab: джоба запускается только по кнопке", [/^when: ?manual$/], "when: manual"],
+          ["GitLab: джоба выполняется, даже если предыдущие упали", [/^when: ?always$/], "when: always"],
+          ["GitLab: взять настройки из скрытого шаблона .python", [/^extends: ?(\.python|\[ ?\.python ?\]|"\.python"|'\.python')$/], "extends: .python"],
+          ["GitLab: стартовать сразу после джобы build, не дожидаясь конца стадии", [/^needs: ?(\[ ?"?build"? ?\]|build|"build")$/], "needs: [build]"],
+          ["GitLab: хранить артефакты одну неделю", [/^expire_in: ?"?1 ?(week|weeks|w)"?$/], "expire_in: 1 week"],
+          ["GitLab: встроенная переменная с именем ветки коммита", [/^\$?\{?CI_COMMIT_BRANCH\}?$/], "$CI_COMMIT_BRANCH"],
+          ["GitLab: правило «только ветка по умолчанию» (строка с if)", [/^(- )?if: ?\$CI_COMMIT_BRANCH ?== ?\$CI_DEFAULT_BRANCH$/, /^(- )?if: ?\$CI_DEFAULT_BRANCH ?== ?\$CI_COMMIT_BRANCH$/], "- if: $CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH"],
+          ["GitHub: условие шага «только для тегов v*»", [/^if: ?\$?\{?\{? ?startsWith\(github\.ref, ?'refs\/tags\/v'\) ?\}?\}?$/], "if: startsWith(github.ref, 'refs/tags/v')"],
+          ["GitHub: условие «только ветка main» (полное имя ref)", [/^if: ?github\.ref ?== ?'refs\/heads\/main'$/, /^if: ?\$\{\{ ?github\.ref ?== ?'refs\/heads\/main' ?\}\}$/], "if: github.ref == 'refs/heads/main'"],
+          ["GitHub: право токена на публикацию в GHCR (строка внутри permissions)", [/^packages: ?write$/], "packages: write"],
+          ["GitHub: джоб ждёт окончания lint и build", [/^needs: ?\[ ?lint, ?build ?\]$/, /^needs: ?\[ ?build, ?lint ?\]$/], "needs: [lint, build]"],
+          ["GitHub: отменять старый запуск той же ветки (строка внутри concurrency)", [/^cancel-in-progress: ?true$/], "cancel-in-progress: true"],
+          ["GitHub: триггер для кнопки Run workflow", [/^workflow_dispatch:?$/, /^on: ?workflow_dispatch$/], "workflow_dispatch:"],
+          ["GitHub: разрешить джобу получить OIDC-токен (строка внутри permissions)", [/^id-token: ?write$/], "id-token: write"]
+        ]],
+        tf: ["🏗 Угадай команду Terraform", "cmd-tf", [
+          ["Скачать провайдеры и подключить backend", [/^terraform init$/], "terraform init"],
+          ["Проверить синтаксис и ссылки без обращения к облаку", [/^terraform validate$/], "terraform validate"],
+          ["Отформатировать все .tf файлы, включая модули", [/^terraform fmt (-recursive|--recursive)$/], "terraform fmt -recursive"],
+          ["Показать план и сохранить его в файл tfplan", [/^terraform plan -out[= ]?tfplan$/], "terraform plan -out=tfplan"],
+          ["Применить ранее сохранённый план tfplan", [/^terraform apply tfplan$/], "terraform apply tfplan"],
+          ["Показать все ресурсы в state", [/^terraform state list$/], "terraform state list"],
+          ["Показать атрибуты ресурса cloudru_evolution_vpc_vpc.lab из state", [/^terraform state show '?cloudru_evolution_vpc_vpc\.lab'?$/], "terraform state show cloudru_evolution_vpc_vpc.lab"],
+          ["Переименовать адрес в state: terraform_data.vm[0] → terraform_data.vm[\"bastion\"]", [/^terraform state mv '?terraform_data\.vm\[0\]'? '?terraform_data\.vm\["bastion"\]'?$/], "terraform state mv 'terraform_data.vm[0]' 'terraform_data.vm[\"bastion\"]'"],
+          ["Пересоздать одну ВМ module.vm[\"mirror\"] при следующем apply (вместо taint)", [/^terraform (apply|plan) -replace[= ]'?module\.vm\["mirror"\]\.cloudru_evolution_compute_vm\.this'?$/, /^terraform (apply|plan) -replace[= ]'?module\.vm\["mirror"\]'?$/], "terraform apply -replace='module.vm[\"mirror\"].cloudru_evolution_compute_vm.this'"],
+          ["Показать значения outputs в JSON", [/^terraform output -json$/], "terraform output -json"],
+          ["Создать workspace stage", [/^terraform workspace new stage$/], "terraform workspace new stage"],
+          ["Подключить новый backend и перенести в него state", [/^terraform init -migrate-state$/], "terraform init -migrate-state"],
+          ["План, который только сверяет state с облаком, без изменений конфигурации", [/^terraform plan -refresh-only$/], "terraform plan -refresh-only"],
+          ["Забыть terraform_data.vm[\"monitor\"] в state, не удаляя его в облаке", [/^terraform state rm '?terraform_data\.vm\["monitor"\]'?$/], "terraform state rm 'terraform_data.vm[\"monitor\"]'"],
+          ["Удалить всё, что описано в конфигурации", [/^terraform destroy$/], "terraform destroy"]
         ]]
       };
       var S = SETS[box.dataset.set];
