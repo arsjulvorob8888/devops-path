@@ -1,0 +1,72 @@
+{
+ "id": "m5-01",
+ "title": "Nginx: server и location",
+ "questions": [
+  {
+   "q": "Какой server обработает запрос, если Host не совпал ни с одним server_name?",
+   "options": [
+    "default_server для этого listen (или первый в конфиге)",
+    "Случайный",
+    "Никакой, nginx вернёт 500",
+    "Последний в конфиге"
+   ],
+   "answer": 0,
+   "explain": "Лучше задать default_server явно."
+  },
+  {
+   "q": "Что сделать перед reload после правки конфига?",
+   "options": [
+    "sudo nginx -t",
+    "sudo nginx -s stop",
+    "Удалить логи",
+    "Перезагрузить сервер"
+   ],
+   "answer": 0,
+   "explain": "Проверка синтаксиса спасает от падения."
+  },
+  {
+   "q": "`location /img/ { alias /data/pics/; }` — куда пойдёт /img/a.png?",
+   "options": [
+    "/data/pics/a.png",
+    "/data/pics/img/a.png",
+    "/var/www/img/a.png",
+    "/img/a.png"
+   ],
+   "answer": 0,
+   "explain": "alias подменяет совпавшую часть пути, root — дописывает весь путь."
+  },
+  {
+   "q": "Файлы с правами 755, но nginx отдаёт 403. Что проверить в первую очередь?",
+   "options": [
+    "error.log и права x на все каталоги пути",
+    "Открыт ли порт 443",
+    "Версию Python",
+    "DNS"
+   ],
+   "answer": 0,
+   "explain": "namei -l покажет права по всему пути."
+  },
+  {
+   "q": "Что делает `try_files $uri $uri/ =404;`?",
+   "options": [
+    "Ищет файл, затем каталог, иначе 404",
+    "Всегда отдаёт 404",
+    "Проксирует на бэкенд",
+    "Перезапускает nginx"
+   ],
+   "answer": 0,
+   "explain": "Для SPA пишут try_files $uri /index.html."
+  },
+  {
+   "q": "Чем reload лучше restart?",
+   "options": [
+    "Перечитывает конфиг без обрыва текущих соединений",
+    "Ничем",
+    "Очищает кэш DNS",
+    "Обновляет nginx"
+   ],
+   "answer": 0,
+   "explain": "Старые воркеры доделывают запросы."
+  }
+ ]
+}

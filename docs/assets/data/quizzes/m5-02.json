@@ -1,0 +1,72 @@
+{
+ "id": "m5-02",
+ "title": "Reverse proxy",
+ "questions": [
+  {
+   "q": "nginx пишет `connect() failed (111: Connection refused)`. Какой код получит клиент?",
+   "options": [
+    "502",
+    "504",
+    "404",
+    "403"
+   ],
+   "answer": 0,
+   "explain": "Бэкенд не слушает порт."
+  },
+  {
+   "q": "Бэкенд не ответил за proxy_read_timeout. Какой код?",
+   "options": [
+    "504",
+    "502",
+    "500",
+    "401"
+   ],
+   "answer": 0,
+   "explain": "Gateway Timeout."
+  },
+  {
+   "q": "Какой алгоритм балансировки в upstream по умолчанию?",
+   "options": [
+    "Round-robin (с учётом weight)",
+    "least_conn",
+    "ip_hash",
+    "random"
+   ],
+   "answer": 0,
+   "explain": "Остальные включаются директивами."
+  },
+  {
+   "q": "Зачем передавать X-Forwarded-Proto?",
+   "options": [
+    "Приложение узнаёт, что клиент пришёл по HTTPS",
+    "Для сжатия",
+    "Для DNS",
+    "Это ускоряет TLS"
+   ],
+   "answer": 0,
+   "explain": "Иначе бывают бесконечные редиректы на https."
+  },
+  {
+   "q": "Чем L7-балансировщик отличается от L4?",
+   "options": [
+    "Понимает HTTP: маршрутизирует по Host, пути, заголовкам",
+    "Работает только с UDP",
+    "Не умеет TLS",
+    "Ничем"
+   ],
+   "answer": 0,
+   "explain": "L4 видит только IP и порт."
+  },
+  {
+   "q": "Как обратиться к конкретному бэкенду за балансировщиком по HTTPS с правильным SNI?",
+   "options": [
+    "curl --resolve site.ru:443:10.0.1.5 https://site.ru/",
+    "curl -k http://site.ru",
+    "ping 10.0.1.5",
+    "dig site.ru"
+   ],
+   "answer": 0,
+   "explain": "--resolve подменяет IP, не меняя имени."
+  }
+ ]
+}
