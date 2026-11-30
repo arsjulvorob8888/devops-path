@@ -1,0 +1,38 @@
+name: Materialize font files
+
+on:
+  push:
+    paths:
+      - "docs/assets/fonts/*.woff2.b64"
+      - "tools/materialize_fonts.py"
+      - ".github/workflows/materialize-fonts.yml"
+
+permissions:
+  contents: write
+
+jobs:
+  commit:
+    name: Записать woff2 в репозиторий
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/materialize_fonts.py
+      - name: Commit and push woff2
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/assets/fonts/*.woff2
+          if git diff --cached --quiet; then
+            echo "no font changes"
+            exit 0
+          fi
+          git commit -m "feat(theme): файлы шрифтов woff2"
+          for i in 1 2 3 4; do
+            if git pull --rebase origin main && git push origin HEAD:main; then
+              exit 0
+            fi
+            echo "retry $i"
+            sleep 8
+          done
+          exit 1
