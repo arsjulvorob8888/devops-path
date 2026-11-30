@@ -1,0 +1,72 @@
+{
+ "id": "m8-08",
+ "title": "Импорт, дрейф, OpenTofu",
+ "questions": [
+  {
+   "q": "Чем заменили terraform taint?",
+   "options": [
+    "terraform apply -replace=адрес",
+    "terraform destroy",
+    "terraform state rm",
+    "terraform refresh"
+   ],
+   "answer": 0,
+   "explain": "Пересоздание видно в плане сразу."
+  },
+  {
+   "q": "Как увидеть дрейф без изменений?",
+   "options": [
+    "terraform plan -refresh-only",
+    "terraform fmt",
+    "terraform output",
+    "terraform graph"
+   ],
+   "answer": 0,
+   "explain": "Можно запускать по расписанию в CI."
+  },
+  {
+   "q": "Что делает блок import?",
+   "options": [
+    "Берёт существующий объект под управление по ID",
+    "Создаёт копию ресурса",
+    "Импортирует модуль",
+    "Скачивает провайдер"
+   ],
+   "answer": 0,
+   "explain": "После импорта plan должен быть пустым."
+  },
+  {
+   "q": "Зачем блок moved?",
+   "options": [
+    "Переименовать адрес в state без пересоздания",
+    "Переместить ВМ в другую зону",
+    "Перенести state в S3",
+    "Переименовать провайдер"
+   ],
+   "answer": 0,
+   "explain": "Пример — переход с count на for_each."
+  },
+  {
+   "q": "Чем рискованны workspaces для dev и prod?",
+   "options": [
+    "Один код и ключи — легко применить не туда",
+    "Они платные",
+    "Нельзя хранить state",
+    "Они удалены из Terraform"
+   ],
+   "answer": 0,
+   "explain": "Для постоянных окружений чаще отдельные каталоги."
+  },
+  {
+   "q": "Для чего terragrunt?",
+   "options": [
+    "Убрать повторение backend и переменных во многих каталогах и задать зависимости",
+    "Заменить провайдер",
+    "Шифровать state",
+    "Ставить Terraform"
+   ],
+   "answer": 0,
+   "explain": "Обёртка над Terraform/OpenTofu."
+  }
+ ]
+}
