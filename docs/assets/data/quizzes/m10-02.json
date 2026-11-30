@@ -1,0 +1,72 @@
+{
+ "id": "m10-02",
+ "title": "Pod, ReplicaSet, Deployment",
+ "questions": [
+  {
+   "q": "Что общее у контейнеров одного пода?",
+   "options": [
+    "Сеть (IP и localhost) и тома",
+    "Только образ",
+    "Ничего",
+    "Файловая система образа"
+   ],
+   "answer": 0,
+   "explain": "Поэтому sidecar ходит к основному контейнеру по localhost."
+  },
+  {
+   "q": "Что делает Deployment при смене образа?",
+   "options": [
+    "Создаёт новый ReplicaSet и постепенно переносит на него поды",
+    "Удаляет все поды сразу",
+    "Меняет образ в работающих контейнерах",
+    "Создаёт новый неймспейс"
+   ],
+   "answer": 0,
+   "explain": "Это rolling update; старый ReplicaSet остаётся для отката."
+  },
+  {
+   "q": "Как откатить Deployment на предыдущую версию?",
+   "options": [
+    "kubectl rollout undo deployment/site",
+    "kubectl rollback site",
+    "kubectl delete deployment site",
+    "kubectl apply --undo"
+   ],
+   "answer": 0,
+   "explain": "История — kubectl rollout history."
+  },
+  {
+   "q": "По чему Deployment находит свои поды?",
+   "options": [
+    "По меткам через selector",
+    "По имени пода",
+    "По IP",
+    "По узлу"
+   ],
+   "answer": 0,
+   "explain": "selector должен совпадать с метками шаблона."
+  },
+  {
+   "q": "Почему не стоит использовать тег latest?",
+   "options": [
+    "Непонятно, какая версия запущена, и откат ничего не откатит",
+    "Он медленнее",
+    "Kubernetes его запрещает",
+    "Он занимает больше места"
+   ],
+   "answer": 0,
+   "explain": "Тег — номер версии или SHA коммита."
+  },
+  {
+   "q": "Как загрузить локальный образ в кластер kind без реестра?",
+   "options": [
+    "kind load docker-image <образ> --name <кластер>",
+    "docker push kind",
+    "kubectl import image",
+    "Никак, нужен Docker Hub"
+   ],
+   "answer": 0,
+   "explain": "Образ попадёт прямо на узлы."
+  }
+ ]
+}

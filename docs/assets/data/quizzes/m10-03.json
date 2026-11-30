@@ -1,0 +1,83 @@
+{
+ "id": "m10-03",
+ "title": "Service, Ingress, Gateway API",
+ "questions": [
+  {
+   "q": "Тип Service по умолчанию?",
+   "options": [
+    "ClusterIP",
+    "NodePort",
+    "LoadBalancer",
+    "ExternalName"
+   ],
+   "answer": 0,
+   "explain": "Адрес доступен только внутри кластера."
+  },
+  {
+   "q": "У Service пустой EndpointSlice. Вероятная причина?",
+   "options": [
+    "selector не совпадает с метками подов или поды не прошли readiness",
+    "Неверный тип Service",
+    "Не установлен Helm",
+    "Мало узлов"
+   ],
+   "answer": 0,
+   "explain": "Сравните selector и kubectl get pods --show-labels."
+  },
+  {
+   "q": "Что делает kube-proxy?",
+   "options": [
+    "Превращает Service в правила iptables, nftables или IPVS на каждом узле",
+    "Принимает HTTP-запросы снаружи",
+    "Хранит DNS-записи",
+    "Запускает поды"
+   ],
+   "answer": 0,
+   "explain": "Пакет на ClusterIP подменяется на IP пода."
+  },
+  {
+   "q": "Что нужно, чтобы объект Ingress заработал?",
+   "options": [
+    "Ingress-контроллер",
+    "Только сам объект Ingress",
+    "NodePort",
+    "StatefulSet"
+   ],
+   "answer": 0,
+   "explain": "Без контроллера правила никто не исполняет."
+  },
+  {
+   "q": "Какой объект Gateway API описывает маршруты приложения?",
+   "options": [
+    "HTTPRoute",
+    "GatewayClass",
+    "Gateway",
+    "IngressClass"
+   ],
+   "answer": 0,
+   "explain": "Gateway — точка входа, зона администратора."
+  },
+  {
+   "q": "Что случилось с Ingress NGINX в марте 2026 года?",
+   "options": [
+    "Проект выведен из поддержки — нет релизов и исправлений",
+    "Стал частью ядра Kubernetes",
+    "Переименован в Gateway",
+    "Стал платным"
+   ],
+   "answer": 0,
+   "explain": "Для новых проектов — Gateway API."
+  },
+  {
+   "q": "В каком диапазоне порты NodePort по умолчанию?",
+   "options": [
+    "30000–32767",
+    "1–1024",
+    "8000–9000",
+    "49152–65535"
+   ],
+   "answer": 0,
+   "explain": "Порт открывается на каждом узле."
+  }
+ ]
+}

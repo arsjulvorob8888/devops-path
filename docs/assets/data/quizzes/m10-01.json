@@ -1,0 +1,72 @@
+{
+ "id": "m10-01",
+ "title": "Kubernetes: архитектура и kind",
+ "questions": [
+  {
+   "q": "Какой компонент — единственная точка входа в кластер?",
+   "options": [
+    "kube-apiserver",
+    "etcd",
+    "kubelet",
+    "kube-proxy"
+   ],
+   "answer": 0,
+   "explain": "Все — kubectl, контроллеры, kubelet — общаются через API-сервер."
+  },
+  {
+   "q": "Где хранится состояние кластера?",
+   "options": [
+    "В etcd",
+    "В kubelet",
+    "В Docker на узлах",
+    "В kube-proxy"
+   ],
+   "answer": 0,
+   "explain": "etcd — распределённое хранилище ключ-значение."
+  },
+  {
+   "q": "Кто решает, на каком узле запустить под?",
+   "options": [
+    "kube-scheduler",
+    "kubelet",
+    "kube-controller-manager",
+    "CNI-плагин"
+   ],
+   "answer": 0,
+   "explain": "Scheduler выбирает узел по ресурсам, taints и affinity."
+  },
+  {
+   "q": "Что такое узел в kind?",
+   "options": [
+    "Docker-контейнер",
+    "Виртуальная машина",
+    "Отдельный компьютер",
+    "Процесс kubectl"
+   ],
+   "answer": 0,
+   "explain": "Поэтому кластер создаётся за минуту и бесплатно."
+  },
+  {
+   "q": "kubectl пишет connection to the server localhost:8080 was refused. Что вероятнее всего?",
+   "options": [
+    "Нет kubeconfig: кластер не создан или KUBECONFIG указывает не туда",
+    "Кончилась память",
+    "Сломан DNS в поде",
+    "Нет прав RBAC"
+   ],
+   "answer": 0,
+   "explain": "Проверьте kind get clusters и kubectl config get-contexts."
+  },
+  {
+   "q": "Чем spec отличается от status?",
+   "options": [
+    "spec — желаемое состояние, status — текущее, его пишут контроллеры",
+    "Ничем",
+    "status задаёт пользователь",
+    "spec заполняет kubelet"
+   ],
+   "answer": 0,
+   "explain": "Декларативный подход, как в Terraform."
+  }
+ ]
+}
