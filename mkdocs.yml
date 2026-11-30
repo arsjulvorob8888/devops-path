@@ -99,9 +99,18 @@ nav:
       - "5. Python-автоматизация": m2/05-python-avtomatizaciya.md
       - "6. pytest и веха": m2/06-pytest-i-veha.md
       - "7. Квест-инцидент": m2/07-kvest-incident.md
-  - Модули M3–M13:
+  - "M3 · Сети":
+      - "О модуле": m3/index.md
+      - "1. Модель TCP/IP": m3/01-model-tcp-ip.md
+      - "2. Подсети и CIDR": m3/02-podseti-i-cidr.md
+      - "3. TCP и UDP": m3/03-tcp-i-udp.md
+      - "4. DNS": m3/04-dns.md
+      - "5. HTTP и TLS": m3/05-http-i-tls.md
+      - "6. SSH глубже": m3/06-ssh-glubzhe.md
+      - "7. Firewall и NAT": m3/07-firewall-i-nat.md
+      - "8. Квест-инцидент": m3/08-kvest-incident.md
+  - Модули M4–M13:
       - Все модули: modules.md
-      - "M3 · Сети": m3/index.md
       - "M4 · Git в команде": m4/index.md
       - "M5 · Nginx, HTTPS, PostgreSQL": m5/index.md
       - "M6 · Docker": m6/index.md
