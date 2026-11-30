@@ -1,0 +1,72 @@
+{
+ "id": "m1-06",
+ "title": "systemd и журналы",
+ "questions": [
+  {
+   "q": "Какой PID у systemd?",
+   "options": [
+    "0",
+    "1",
+    "2",
+    "100"
+   ],
+   "answer": 1,
+   "explain": "Это первый процесс в пространстве пользователя, init."
+  },
+  {
+   "q": "Что выполнить после правки unit-файла?",
+   "options": [
+    "reboot",
+    "systemctl daemon-reload",
+    "journalctl --vacuum",
+    "apt update"
+   ],
+   "answer": 1,
+   "explain": "Иначе systemd продолжит работать со старой версией."
+  },
+  {
+   "q": "Как включить сервис в автозапуск и сразу запустить?",
+   "options": [
+    "systemctl start",
+    "systemctl enable --now имя",
+    "systemctl reload",
+    "service on"
+   ],
+   "answer": 1,
+   "explain": "enable — автозапуск, --now — запуск сейчас."
+  },
+  {
+   "q": "Как посмотреть ошибки сервиса за последний час?",
+   "options": [
+    "cat /var/log/имя",
+    "journalctl -u имя --since \"1 hour ago\" -p err",
+    "systemctl log",
+    "dmesg имя"
+   ],
+   "answer": 1,
+   "explain": "-u — юнит, --since — время, -p — приоритет."
+  },
+  {
+   "q": "Какой target соответствует runlevel 3?",
+   "options": [
+    "graphical.target",
+    "multi-user.target",
+    "rescue.target",
+    "default.target"
+   ],
+   "answer": 1,
+   "explain": "multi-user — без GUI, graphical — с GUI (runlevel 5)."
+  },
+  {
+   "q": "Когда нужен Type=notify?",
+   "options": [
+    "Программа уходит в фон",
+    "Сервис сам сообщает о готовности через sd_notify",
+    "Разовая задача",
+    "Всегда"
+   ],
+   "answer": 1,
+   "explain": "Зависимые юниты стартуют только после READY=1."
+  }
+ ]
+}
