@@ -15,13 +15,11 @@ theme:
     logo: material/infinity
     repo: fontawesome/brands/github
   palette:
-    - media: "(prefers-color-scheme: light)"
-      scheme: default
+    - scheme: default
       primary: custom
       accent: custom
       toggle: {icon: material/weather-night, name: Тёмная тема}
-    - media: "(prefers-color-scheme: dark)"
-      scheme: slate
+    - scheme: slate
       primary: custom
       accent: custom
       toggle: {icon: material/weather-sunny, name: Светлая тема}
@@ -40,8 +38,11 @@ plugins:
   - search:
       lang: [ru, en]
 
-extra_css: [assets/css/extra.css]
+extra_css:
+  - assets/css/fonts.css
+  - assets/css/extra.css
 extra_javascript:
+  - assets/js/theme.js
   - assets/vendor/mermaid.min.js
   - assets/js/game.js
 
