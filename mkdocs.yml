@@ -159,9 +159,17 @@ nav:
       - "7. Лаба в Cloud.ru": m8/07-laba-terraform-cloudru.md
       - "8. Импорт, дрейф, OpenTofu": m8/08-import-dreyf-i-praktiki.md
       - "9. Квест-инцидент": m8/09-kvest-incident.md
-  - Модули M9–M13:
+  - "M9 · Ansible":
+      - "О модуле": m9/index.md
+      - "1. Основы и инвентарь": m9/01-osnovy-i-inventory.md
+      - "2. Плейбуки": m9/02-pleybuki.md
+      - "3. Переменные, шаблоны, handlers": m9/03-peremennye-shablony-handlers.md
+      - "4. Роли и идемпотентность": m9/04-roli.md
+      - "5. Vault и секреты": m9/05-vault.md
+      - "6. Лаба: роль web": m9/06-laba-rol-web.md
+      - "7. Квест-инцидент": m9/07-kvest-incident.md
+  - Модули M10–M13:
       - Все модули: modules.md
-      - "M9 · Ansible": m9/index.md
       - "M10 · Kubernetes и Helm": m10/index.md
       - "M11 · Мониторинг": m11/index.md
       - "M12 · Безопасность": m12/index.md
