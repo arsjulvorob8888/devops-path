@@ -1,0 +1,61 @@
+{
+ "id": "m8-09",
+ "title": "Итог M8",
+ "questions": [
+  {
+   "q": "Вставили имя в начало списка при count. Что будет?",
+   "options": [
+    "Индексы сдвинутся — Terraform пересоздаст соседние ресурсы",
+    "Ничего",
+    "Добавится один ресурс",
+    "Ошибка синтаксиса"
+   ],
+   "answer": 0,
+   "explain": "Решение — for_each и moved."
+  },
+  {
+   "q": "Как перейти с count на for_each без пересоздания?",
+   "options": [
+    "Блоки moved со старых индексов на новые ключи",
+    "terraform destroy и apply",
+    "Удалить state",
+    "Переименовать ресурс"
+   ],
+   "answer": 0,
+   "explain": "Или terraform state mv, но moved проходит ревью."
+  },
+  {
+   "q": "Что точно должно быть в .gitignore каталога Terraform?",
+   "options": [
+    ".terraform/, *.tfstate, *.tfstate.*, *.tfvars с секретами",
+    ".terraform.lock.hcl",
+    "*.tf",
+    "README.md"
+   ],
+   "answer": 0,
+   "explain": "lock-файл как раз коммитят."
+  },
+  {
+   "q": "Как убрать ресурс из Terraform, не удаляя в облаке?",
+   "options": [
+    "Блок removed с destroy = false или terraform state rm",
+    "terraform destroy -target",
+    "Удалить код ресурса",
+    "terraform taint"
+   ],
+   "answer": 0,
+   "explain": "Удаление кода приведёт к destroy."
+  },
+  {
+   "q": "Что показывает «-/+» в плане?",
+   "options": [
+    "Ресурс будет удалён и создан заново",
+    "Ресурс изменится на месте",
+    "Ресурс импортируют",
+    "Ничего"
+   ],
+   "answer": 0,
+   "explain": "Красный флаг на ревью."
+  }
+ ]
+}
