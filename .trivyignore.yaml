@@ -1,0 +1,7 @@
+# Осознанные исключения trivy. Каждое — с путём, причиной и датой пересмотра.
+misconfigurations:
+  - id: DS-0002
+    paths:
+      - "ansible/lab/Dockerfile"
+    statement: "Учебная мишень Ansible (M9): sshd и systemd внутри требуют root; контейнер живёт только в CI и локально."
+    expired_at: 2027-06-01

@@ -22,7 +22,7 @@ jobs:
       - name: actionlint
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
       - name: yamllint
-        run: pipx run yamllint==1.38.0 -c .yamllint.yml .github render.yaml .yamllint.yml monitoring
+        run: pipx run yamllint==1.38.0 -c .yamllint.yml .github render.yaml .yamllint.yml monitoring .trivyignore.yaml .pre-commit-config.yaml
       - name: Заголовки render.yaml и nginx совпадают
         run: pip install pyyaml && python tools/check_headers.py
 
@@ -226,9 +226,27 @@ jobs:
           docker compose ps -a || true
           docker compose logs --tail 40 || true
 
+  security:
+    name: Безопасность (gitleaks по всей истории, trivy fs)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0  # вся история: секрет мог быть удалён, но остаться в старом коммите
+      - name: gitleaks — секреты во всей истории Git
+        run: >
+          docker run --rm -v "$PWD:/repo"
+          zricethezav/gitleaks:v8.28.0@sha256:cdbb7c955abce02001a9f6c9f602fb195b7fadc1e812065883f695d1eeaba854 git /repo --redact --no-banner --verbose
+      - name: trivy fs — зависимости, секреты, IaC (HIGH/CRITICAL валят сборку)
+        run: >
+          docker run --rm -v "$PWD:/repo" -w /repo
+          aquasec/trivy:0.76.2@sha256:8f6bb947dbc528902e11f2f5be52f7b519f6a39d5d148f41166f2040499768fb
+          fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed
+          --ignorefile .trivyignore.yaml --exit-code 1 --no-progress .
+
   image:
     name: Docker-образ сайта (сборка, smoke-тест, trivy)
-    needs: [lint, build]
+    needs: [lint, build, security]
     runs-on: ubuntu-latest
     permissions:
       contents: read
