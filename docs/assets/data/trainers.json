@@ -626,5 +626,83 @@
   ],
   "lang": "en",
   "access": "бесплатно, без регистрации"
+ },
+ {
+  "id": "wrongsecrets",
+  "name": "OWASP WrongSecrets",
+  "url": "https://github.com/OWASP/wrongsecrets",
+  "topic": "Безопасность",
+  "what": "Учебное приложение с десятками «спрятанных» секретов: в коде, образах, Kubernetes, CI. Найдите их и поймёте, как нельзя хранить секреты.",
+  "level": "новичок → средний",
+  "modules": [
+   "m12"
+  ],
+  "lang": "en",
+  "access": "бесплатно, запуск в Docker"
+ },
+ {
+  "id": "codeby-games",
+  "name": "Codeby Games",
+  "url": "https://codeby.games/",
+  "topic": "Безопасность",
+  "what": "Российская CTF-платформа: задания по вебу, Linux, форензике и криптографии на русском языке.",
+  "level": "новичок → средний",
+  "modules": [
+   "m12"
+  ],
+  "lang": "ru",
+  "access": "бесплатно, нужна регистрация"
+ },
+ {
+  "id": "hackerlab",
+  "name": "HackerLab",
+  "url": "https://hackerlab.pro/",
+  "topic": "Безопасность",
+  "what": "Российская платформа с CTF-задачами и обучающими курсами по информационной безопасности.",
+  "level": "новичок → средний",
+  "modules": [
+   "m12"
+  ],
+  "lang": "ru",
+  "access": "бесплатно, нужна регистрация"
+ },
+ {
+  "id": "standoff365",
+  "name": "Standoff 365",
+  "url": "https://standoff365.com/",
+  "topic": "Безопасность",
+  "what": "Киберполигон и bug bounty Positive Technologies: посмотрите, как атакуют инфраструктуру, похожую на настоящую.",
+  "level": "средний → продвинутый",
+  "modules": [
+   "m12"
+  ],
+  "lang": "ru",
+  "access": "бесплатно, нужна регистрация"
+ },
+ {
+  "id": "mock-interviews-ru",
+  "name": "DevOps Фабрика: мок-собеседования",
+  "url": "https://github.com/devopsfabric/mock_interviews",
+  "topic": "Собеседования",
+  "what": "Разборы реальных мок-собеседований DevOps на русском: вопросы, ответы и ошибки кандидатов.",
+  "level": "новичок → средний",
+  "modules": [
+   "m13"
+  ],
+  "lang": "ru",
+  "access": "бесплатно"
+ },
+ {
+  "id": "devops-interview-2026",
+  "name": "Вопросы с собеседований DevOps 2026",
+  "url": "https://github.com/justxor/devops-interview-2026",
+  "topic": "Собеседования",
+  "what": "Свежий русскоязычный сборник вопросов DevOps-собеседований по темам — прогоните себя по таймеру.",
+  "level": "новичок → средний",
+  "modules": [
+   "m13"
+  ],
+  "lang": "ru",
+  "access": "бесплатно"
  }
 ]
