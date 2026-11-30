@@ -28,7 +28,9 @@
    "Диски, файловые системы, пакеты",
    "Первая ВМ в Cloud.ru и вход по SSH"
   ],
-  "milestone": "—"
+  "milestone": "notes/linux.md и runbook «как подключиться к ВМ и удалить её»",
+  "status": "open",
+  "lessons": 8
  },
  {
   "id": "m2",
