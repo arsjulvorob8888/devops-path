@@ -45,7 +45,6 @@ extra_css:
   - assets/css/extra.css
 extra_javascript:
   - assets/js/theme.js
-  - assets/vendor/mermaid.min.js
   - assets/js/game.js
 
 markdown_extensions:
@@ -188,7 +187,14 @@ nav:
       - "5. Логи: Loki и Alloy": m11/05-logi-loki.md
       - "6. Алерты и Telegram": m11/06-alerty-telegram.md
       - "7. Квест-инцидент": m11/07-kvest-incident.md
-  - Модули M12–M13:
+  - "M12 · Безопасность":
+      - "О модуле": m12/index.md
+      - "1. Модель угроз и права": m12/01-ugrozy-i-prava.md
+      - "2. Секреты": m12/02-sekrety.md
+      - "3. gitleaks и pre-commit": m12/03-gitleaks.md
+      - "4. trivy": m12/04-trivy.md
+      - "5. Цепочка поставок": m12/05-cepochka-postavok.md
+      - "6. Квест «Токен в истории»": m12/06-kvest-utechka.md
+  - Модуль M13:
       - Все модули: modules.md
-      - "M12 · Безопасность": m12/index.md
       - "M13 · Финал и собеседования": m13/index.md

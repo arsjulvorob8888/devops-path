@@ -21,3 +21,10 @@
   <meta name="theme-color" content="#F4F3EE">
   <meta name="color-scheme" content="light dark">
 {% endblock %}
+{% block scripts %}
+  {{ super() }}
+  {#- mermaid (~3,5 МБ) грузим только там, где в странице есть схема -#}
+  {% if page and page.markdown and "```mermaid" in page.markdown %}
+  <script src="{{ 'assets/vendor/mermaid.min.js' | url }}"></script>
+  {% endif %}
+{% endblock %}

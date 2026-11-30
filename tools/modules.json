@@ -195,7 +195,9 @@
    "Сканеры: gitleaks, trivy",
    "DevSecOps в пайплайне"
   ],
-  "milestone": "Security-джоба в CI"
+  "milestone": "Security-джоба в CI",
+  "status": "open",
+  "lessons": 6
  },
  {
   "id": "m13",
