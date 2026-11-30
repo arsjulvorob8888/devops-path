@@ -21,6 +21,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Проверка квизов и модулей
         run: python tools/check_content.py
+      - name: Ответы мини-игр сверены с реальным bash и python
+        run: python tools/verify_predict.py
       - name: Сборка (strict — любые предупреждения валят сборку)
         run: mkdocs build --strict
       - uses: actions/upload-artifact@v4
