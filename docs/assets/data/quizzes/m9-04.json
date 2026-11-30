@@ -1,0 +1,72 @@
+{
+ "id": "m9-04",
+ "title": "Роли и идемпотентность",
+ "questions": [
+  {
+   "q": "Где хранить настраиваемые значения роли?",
+   "options": [
+    "defaults/main.yml",
+    "vars/main.yml",
+    "tasks/main.yml",
+    "meta/main.yml"
+   ],
+   "answer": 0,
+   "explain": "У vars/ приоритет выше group_vars — их не переопределить из инвентаря."
+  },
+  {
+   "q": "Чем templates отличается от files?",
+   "options": [
+    "templates — Jinja2 с переменными, files копируются как есть",
+    "Ничем",
+    "files шифруются",
+    "templates только для nginx"
+   ],
+   "answer": 0,
+   "explain": "Модули template и copy."
+  },
+  {
+   "q": "Как проверить идемпотентность роли?",
+   "options": [
+    "Второй прогон должен дать changed=0",
+    "Запустить с -vvv",
+    "ansible-lint",
+    "--syntax-check"
+   ],
+   "answer": 0,
+   "explain": "В CI это отдельный шаг."
+  },
+  {
+   "q": "Что такое FQCN?",
+   "options": [
+    "Полное имя модуля: ansible.builtin.copy",
+    "Формат инвентаря",
+    "Ключ Vault",
+    "Тип хоста"
+   ],
+   "answer": 0,
+   "explain": "ansible-lint требует FQCN."
+  },
+  {
+   "q": "Плейбук падает с couldn't resolve module 'community.general.ufw'. Что сделать?",
+   "options": [
+    "Установить коллекцию: ansible-galaxy collection install -r requirements.yml",
+    "Обновить Python",
+    "Добавить become",
+    "Перезапустить сервер"
+   ],
+   "answer": 0,
+   "explain": "Пакет ansible включает коллекции, ansible-core — нет."
+  },
+  {
+   "q": "Чем коллекция отличается от роли?",
+   "options": [
+    "Коллекция — пакет с модулями, плагинами и ролями; роль — один блок автоматизации",
+    "Ничем",
+    "Роль больше коллекции",
+    "Коллекция — это плейбук"
+   ],
+   "answer": 0,
+   "explain": "Например, community.general."
+  }
+ ]
+}
