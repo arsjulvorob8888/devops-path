@@ -15,6 +15,8 @@
 | 🐍 Что выведет Python? | Типы, ссылки, срезы, JSON, исключения | [M2 · урок 4](m2/04-python-osnovy.md) |
 | 🧮 Подсети | CIDR: размер сети, адрес сети, broadcast, «входит ли адрес» | [M3 · урок 2](m3/02-podseti-i-cidr.md) |
 | 🌿 Угадай git-команду | Ветки, merge, rebase, revert, reflog, теги | [M4 · урок 2](m4/02-vetki-merge-rebase.md) |
+| 🚦 Какой код ответа? | Коды HTTP по симптомам: 403, 502, 504, 413… | [M5 · урок 1](m5/01-nginx-osnovy.md) |
+| 🐘 Угадай команду psql/SQL | Метакоманды psql, роли, GRANT, индексы, pg_dump | [M5 · урок 4](m5/04-postgresql-osnovy.md) |
 
 ## Linux
 
@@ -74,6 +76,12 @@
 | [Oh My Git!](https://ohmygit.org/){target=_blank} | Карточная игра о Git с живым репозиторием внутри. Скачивается, работает на Windows. | новичок | [M0](m0/index.md), [M4](m4/index.md) | EN · бесплатно, open source |
 | [Visualizing Git](https://git-school.github.io/visualizing-git/){target=_blank} | Вводите команды Git и видите, как меняется граф коммитов. | новичок | [M0](m0/index.md), [M4](m4/index.md) | EN · бесплатно |
 | [GitHub Skills](https://skills.github.com/){target=_blank} | Курсы-репозитории: бот проверяет ваши PR и Actions прямо на GitHub. | новичок → средний | [M4](m4/index.md), [M7](m7/index.md) | EN · бесплатно, нужен GitHub |
+
+## Nginx
+
+| Тренажёр | Что тренирует | Уровень | Модуль | Язык и доступ |
+|---|---|---|---|---|
+| [nginx playground](https://nginx-playground.wizardzines.com/){target=_blank} | Песочница Джулии Эванс: пишете конфиг nginx и сразу отправляете к нему curl-запросы в браузере. | новичок → средний | [M5](m5/index.md) | EN · бесплатно, без регистрации |
 
 ## SQL
 

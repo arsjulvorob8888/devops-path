@@ -31,6 +31,8 @@ for topic, items in topics.items():
 | 🐍 Что выведет Python? | Типы, ссылки, срезы, JSON, исключения | [M2 · урок 4](m2/04-python-osnovy.md) |
 | 🧮 Подсети | CIDR: размер сети, адрес сети, broadcast, «входит ли адрес» | [M3 · урок 2](m3/02-podseti-i-cidr.md) |
 | 🌿 Угадай git-команду | Ветки, merge, rebase, revert, reflog, теги | [M4 · урок 2](m4/02-vetki-merge-rebase.md) |
+| 🚦 Какой код ответа? | Коды HTTP по симптомам: 403, 502, 504, 413… | [M5 · урок 1](m5/01-nginx-osnovy.md) |
+| 🐘 Угадай команду psql/SQL | Метакоманды psql, роли, GRANT, индексы, pg_dump | [M5 · урок 4](m5/04-postgresql-osnovy.md) |
 
 """ + "\n".join(parts), encoding="utf-8")
 for m in mods:
