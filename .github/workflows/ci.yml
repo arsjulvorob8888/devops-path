@@ -88,6 +88,49 @@ jobs:
       - name: terraform test (mock_provider — облако и ключи не нужны)
         run: terraform test
 
+  ansible:
+    name: Ansible (lint, роль на двух контейнерах, идемпотентность)
+    needs: [build]
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: ansible
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: site
+          path: site
+      - run: pip install ansible-core==2.21.7 ansible-lint==26.11.1
+      - run: ansible-galaxy collection install -r requirements.yml
+      - run: ansible-lint
+      - name: Стенд — два контейнера с SSH
+        run: |
+          ssh-keygen -q -t ed25519 -N '' -f ~/.ssh/ansible_lab
+          cp ~/.ssh/ansible_lab.pub lab/id_ed25519.pub
+          docker build -q -t ansible-lab:24.04 lab/
+          for i in 1 2; do
+            docker run -d --name "web$i" --hostname "web$i" -p "127.0.0.1:222$i:22" -p "127.0.0.1:1808$i:80" ansible-lab:24.04
+          done
+          tar -czf /tmp/site.tar.gz -C "$GITHUB_WORKSPACE/site" .
+          for _ in $(seq 1 20); do ansible web -m ping && break; sleep 1; done
+      - name: Первый прогон
+        run: ansible-playbook site.yml -e web_site_archive=/tmp/site.tar.gz
+      - name: Второй прогон — changed=0 (идемпотентность)
+        run: |
+          ansible-playbook site.yml -e web_site_archive=/tmp/site.tar.gz | tee second.log
+          test "$(grep -cE '^web[12] .*changed=0 ' second.log)" -eq 2
+      - name: Сайт отвечает на обоих хостах
+        run: |
+          for p in 18081 18082; do
+            curl -fsS "http://127.0.0.1:$p/healthz"
+            curl -fsS "http://127.0.0.1:$p/m9/" | grep -q '<title>'
+            curl -fsSI "http://127.0.0.1:$p/" | grep -qi '^x-frame-options: DENY'
+          done
+
   image:
     name: Docker-образ сайта (сборка, smoke-тест, trivy)
     needs: [lint, build]

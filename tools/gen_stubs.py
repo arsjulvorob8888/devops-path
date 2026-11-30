@@ -36,6 +36,7 @@ for topic, items in topics.items():
 | 🐳 Угадай docker-команду | run, logs, exec, build, тома, сети, compose, tag | [M6 · урок 1](m6/01-konteynery.md) |
 | ⚙️ Угадай строку CI | GitHub Actions и GitLab CI: rules, when, extends, needs, permissions | [M7 · урок 5](m7/05-gitlab-ci.md) |
 | 🏗 Угадай команду Terraform | init, plan, apply -replace, state, import, fmt, test, workspaces | [M8 · урок 5](m8/05-peremennye-i-cikly.md) |
+| 🅰️ Угадай команду Ansible | ping, playbook --check --diff, --limit, теги, galaxy, vault, lint | [M9 · урок 4](m9/04-roli.md) |
 
 """ + "\n".join(parts), encoding="utf-8")
 for m in mods:

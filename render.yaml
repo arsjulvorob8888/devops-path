@@ -12,6 +12,7 @@ services:
         - README.md
         - "*.md.bak"
         - infra/**
+        - ansible/**
     headers:
       - path: /*
         name: Content-Security-Policy
