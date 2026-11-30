@@ -138,9 +138,18 @@ nav:
       - "6. Multi-stage и безопасность": m6/06-multi-stage-i-bezopasnost.md
       - "7. Реестры образов": m6/07-reestry-obrazov.md
       - "8. Квест-инцидент": m6/08-kvest-incident.md
-  - Модули M7–M13:
+  - "M7 · CI/CD":
+      - "О модуле": m7/index.md
+      - "1. CI/CD и пайплайн": m7/01-osnovy-ci-cd.md
+      - "2. GitHub Actions": m7/02-github-actions.md
+      - "3. Образ в CI и GHCR": m7/03-obraz-v-ci.md
+      - "4. Секреты и безопасность CI": m7/04-sekrety-i-bezopasnost-ci.md
+      - "5. GitLab CI": m7/05-gitlab-ci.md
+      - "6. Свой GitLab Runner": m7/06-svoy-gitlab-runner.md
+      - "7. Деплой и заголовки": m7/07-deploy-i-zagolovki.md
+      - "8. Квест-инцидент": m7/08-kvest-incident.md
+  - Модули M8–M13:
       - Все модули: modules.md
-      - "M7 · CI/CD": m7/index.md
       - "M8 · Облака РФ и Terraform": m8/index.md
       - "M9 · Ansible": m9/index.md
       - "M10 · Kubernetes и Helm": m10/index.md
