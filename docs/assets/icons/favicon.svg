@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16" width="512" height="512" role="img" aria-label="devops-path">
+  <title>devops-path</title>
+  <rect width="16" height="16" fill="#F5E600"/>
+  <rect x="0.5" y="0.5" width="15" height="15" fill="none" stroke="#111111" stroke-width="1"/>
+  <path d="M13 2 v2.25 M11.875 3.125 h2.25" stroke="#111111" stroke-width="1.05" stroke-linecap="square"/>
+  <path d="M3.15 4.15 L7.7 7.9 L3.15 11.65" fill="none" stroke="#111111" stroke-width="1.7" stroke-linecap="square" stroke-linejoin="miter"/>
+  <rect x="9" y="10.15" width="3.7" height="1.7" fill="#111111"/>
+</svg>

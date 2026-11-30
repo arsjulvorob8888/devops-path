@@ -4,6 +4,7 @@ on:
   push:
     paths:
       - "docs/assets/fonts/*.woff2.b64"
+      - "docs/assets/icons/*.b64"
       - "tools/materialize_fonts.py"
       - ".github/workflows/materialize-fonts.yml"
 
@@ -12,22 +13,28 @@ permissions:
 
 jobs:
   commit:
-    name: Записать woff2 в репозиторий
+    name: Записать бинарники в репозиторий
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
       - run: python3 tools/materialize_fonts.py
-      - name: Commit and push woff2
+      - name: Commit and push binaries
         run: |
           set -euo pipefail
+          shopt -s nullglob
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          git add docs/assets/fonts/*.woff2
-          if git diff --cached --quiet; then
-            echo "no font changes"
+          files=(docs/assets/fonts/*.woff2 docs/assets/icons/*.ico docs/assets/icons/*.png)
+          if (( ${#files[@]} == 0 )); then
+            echo "no binary candidates"
             exit 0
           fi
-          git commit -m "feat(theme): файлы шрифтов woff2"
+          git add "${files[@]}"
+          if git diff --cached --quiet; then
+            echo "no binary changes"
+            exit 0
+          fi
+          git commit -m "feat(theme): бинарные файлы темы"
           for i in 1 2 3 4; do
             if git pull --rebase origin main && git push origin HEAD:main; then
               exit 0
