@@ -1,0 +1,15 @@
+# Скопируйте в ~/.terraformrc (Windows: %APPDATA%\terraform.rc).
+# Провайдер Cloud.ru — из его зеркала, провайдеры HashiCorp — из зеркала Yandex Cloud.
+provider_installation {
+  network_mirror {
+    url     = "https://evo-tf-provider-generic.ar.cloud.ru/"
+    include = ["registry.terraform.io/cloudru/*"]
+  }
+  network_mirror {
+    url     = "https://terraform-mirror.yandexcloud.net/"
+    include = ["registry.terraform.io/hashicorp/*"]
+  }
+  direct {
+    exclude = ["registry.terraform.io/cloudru/*", "registry.terraform.io/hashicorp/*"]
+  }
+}

@@ -1,0 +1,6 @@
+# Скопируйте в terraform.tfvars (он в .gitignore) и заполните.
+project_id     = "<ID проекта из личного кабинета>"
+admin_cidr     = "<ваш внешний IP>/32" # curl -s https://ifconfig.me
+flavor_name    = "<имя конфигурации 1 vCPU / 1 ГБ>"
+image_id       = "<ID образа Ubuntu 24.04>"
+ssh_public_key = "ssh-ed25519 AAAA... arsenii@wsl"
