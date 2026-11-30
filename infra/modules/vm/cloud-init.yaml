@@ -1,0 +1,15 @@
+#cloud-config
+users:
+  - name: ubuntu
+    shell: /bin/bash
+    sudo: "ALL=(ALL) NOPASSWD:ALL"
+    ssh_authorized_keys:
+      - ${ssh_public_key}
+ssh_pwauth: false
+package_update: true
+%{ if run_image != "" ~}
+packages: [docker.io]
+runcmd:
+  - systemctl enable --now docker
+  - docker run -d --name site --restart unless-stopped -p 8080:8080 ${run_image}
+%{ endif ~}
