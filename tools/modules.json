@@ -180,7 +180,9 @@
    "Grafana и Loki",
    "Алерты, SLI/SLO"
   ],
-  "milestone": "Healthcheck, uptime, алерт в Telegram"
+  "milestone": "Healthcheck, uptime, алерт в Telegram",
+  "status": "open",
+  "lessons": 7
  },
  {
   "id": "m12",

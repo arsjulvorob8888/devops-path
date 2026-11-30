@@ -179,8 +179,16 @@ nav:
       - "7. Лаба: Helm-чарт сайта": m10/07-laba-helm-chart-saita.md
       - "8. Отладка и RBAC": m10/08-otladka-i-praktiki.md
       - "9. Квест-инцидент": m10/09-kvest-incident.md
-  - Модули M11–M13:
+  - "M11 · Мониторинг":
+      - "О модуле": m11/index.md
+      - "1. Наблюдаемость, SLI и SLO": m11/01-nablyudaemost-i-slo.md
+      - "2. Prometheus и PromQL": m11/02-prometheus-i-promql.md
+      - "3. blackbox и uptime": m11/03-blackbox-i-uptime.md
+      - "4. Grafana": m11/04-grafana.md
+      - "5. Логи: Loki и Alloy": m11/05-logi-loki.md
+      - "6. Алерты и Telegram": m11/06-alerty-telegram.md
+      - "7. Квест-инцидент": m11/07-kvest-incident.md
+  - Модули M12–M13:
       - Все модули: modules.md
-      - "M11 · Мониторинг": m11/index.md
       - "M12 · Безопасность": m12/index.md
       - "M13 · Финал и собеседования": m13/index.md
