@@ -33,6 +33,7 @@ for topic, items in topics.items():
 | 🌿 Угадай git-команду | Ветки, merge, rebase, revert, reflog, теги | [M4 · урок 2](m4/02-vetki-merge-rebase.md) |
 | 🚦 Какой код ответа? | Коды HTTP по симптомам: 403, 502, 504, 413… | [M5 · урок 1](m5/01-nginx-osnovy.md) |
 | 🐘 Угадай команду psql/SQL | Метакоманды psql, роли, GRANT, индексы, pg_dump | [M5 · урок 4](m5/04-postgresql-osnovy.md) |
+| 🐳 Угадай docker-команду | run, logs, exec, build, тома, сети, compose, tag | [M6 · урок 1](m6/01-konteynery.md) |
 
 """ + "\n".join(parts), encoding="utf-8")
 for m in mods:

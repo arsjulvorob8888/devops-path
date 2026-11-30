@@ -10,7 +10,7 @@
 | 🌐 [M3 · Сети](m3/index.md) | 40 | 5–7 | notes/networks.md и scripts/netcheck.sh |
 | 🌿 [M4 · Git в команде](m4/index.md) | 20 | 7–8 | защита main, шаблон PR, CHANGELOG, релиз v0.4.0 |
 | 🛡️ [M5 · Nginx, HTTPS, PostgreSQL](m5/index.md) | 30 | 8–9 | конфиг nginx с HTTPS и заголовками, бэкап PostgreSQL |
-| 🐳 [M6 · Docker](m6/index.md) | 40 | 10–11 | Dockerfile сайта, образ в реестре |
+| 🐳 [M6 · Docker](m6/index.md) | 40 | 10–11 | Dockerfile сайта (multi-stage, non-root, < 50 МБ), образ в GHCR |
 | ⚙️ [M7 · CI/CD](m7/index.md) | 40 | 12–13 | Пайплайн lint → тесты → сборка → деплой |
 | ☁️ [M8 · Облака РФ и Terraform](m8/index.md) | 55 | 14–16 | Каталог infra/ и зеркало сайта в Cloud.ru |
 | 📜 [M9 · Ansible](m9/index.md) | 30 | 17–18 | Роль: Nginx + firewall + деплой |
