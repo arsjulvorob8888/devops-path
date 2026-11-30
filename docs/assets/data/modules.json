@@ -74,7 +74,9 @@
    "Pull/Merge Request и ревью",
    "SemVer, теги, CHANGELOG"
   ],
-  "milestone": "Защита main, PR-процесс, релизы"
+  "milestone": "защита main, шаблон PR, CHANGELOG, релиз v0.4.0",
+  "status": "open",
+  "lessons": 6
  },
  {
   "id": "m5",

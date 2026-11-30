@@ -109,9 +109,16 @@ nav:
       - "6. SSH глубже": m3/06-ssh-glubzhe.md
       - "7. Firewall и NAT": m3/07-firewall-i-nat.md
       - "8. Квест-инцидент": m3/08-kvest-incident.md
-  - Модули M4–M13:
+  - "M4 · Git в команде":
+      - "О модуле": m4/index.md
+      - "1. Как устроен Git": m4/01-kak-ustroen-git.md
+      - "2. Ветки, merge, rebase": m4/02-vetki-merge-rebase.md
+      - "3. PR, ревью, ветвление": m4/03-pr-i-revyu.md
+      - "4. Отмена изменений и hooks": m4/04-otmena-i-hooks.md
+      - "5. SemVer, релизы, GitLab": m4/05-semver-relizy-gitlab.md
+      - "6. Квест-инцидент": m4/06-kvest-incident.md
+  - Модули M5–M13:
       - Все модули: modules.md
-      - "M4 · Git в команде": m4/index.md
       - "M5 · Nginx, HTTPS, PostgreSQL": m5/index.md
       - "M6 · Docker": m6/index.md
       - "M7 · CI/CD": m7/index.md
