@@ -1,0 +1,83 @@
+{
+ "id": "m11-06",
+ "title": "Алерты и Telegram",
+ "questions": [
+  {
+   "q": "Зачем for: 1m в правиле алерта?",
+   "options": [
+    "Чтобы одиночный сбой не будил человека",
+    "Чтобы алерт шёл раз в минуту",
+    "Чтобы ускорить отправку",
+    "Это тайм-аут проверки"
+   ],
+   "answer": 0,
+   "explain": "Pending → Firing через минуту."
+  },
+  {
+   "q": "Что делает inhibit_rules?",
+   "options": [
+    "Подавляет зависимые алерты, пока горит основной",
+    "Удаляет алерты",
+    "Шлёт повторно",
+    "Меняет severity"
+   ],
+   "answer": 0,
+   "explain": "SiteDown глушит SiteSlow."
+  },
+  {
+   "q": "Как проверить, в какой receiver уйдёт алерт?",
+   "options": [
+    "amtool config routes test",
+    "promtool check config",
+    "curl Telegram",
+    "docker logs"
+   ],
+   "answer": 0,
+   "explain": "Без реальной отправки."
+  },
+  {
+   "q": "Где хранить токен бота Telegram?",
+   "options": [
+    "В файле вне Git (bot_token_file) или секрете",
+    "В alertmanager.yml в Git",
+    "В описании алерта",
+    "В README"
+   ],
+   "answer": 0,
+   "explain": "Утёк — /revoke у BotFather."
+  },
+  {
+   "q": "Что такое silence?",
+   "options": [
+    "Временное отключение уведомлений по матчеру",
+    "Удаление правила",
+    "Выключение Prometheus",
+    "Режим без звука в Telegram"
+   ],
+   "answer": 0,
+   "explain": "Всегда с комментарием и сроком."
+  },
+  {
+   "q": "Чем проверить, что алерт срабатывает вовремя, без настоящего сайта?",
+   "options": [
+    "promtool test rules",
+    "amtool silence",
+    "grafana-cli",
+    "kubectl logs"
+   ],
+   "answer": 0,
+   "explain": "Unit-тесты правил."
+  },
+  {
+   "q": "Что такое хороший алерт?",
+   "options": [
+    "Срочный, действенный, по симптому и с runbook",
+    "Любое превышение порога",
+    "Алерт на каждую метрику",
+    "Только по CPU"
+   ],
+   "answer": 0,
+   "explain": "Остальное — дашборды и тикеты."
+  }
+ ]
+}
