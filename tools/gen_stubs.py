@@ -5,6 +5,7 @@ mods = json.loads((root / "tools/modules.json").read_text(encoding="utf-8"))
 (root / "docs/assets/data/modules.json").write_text(json.dumps(mods, ensure_ascii=False, indent=1), encoding="utf-8")
 trainers = json.loads((root / "tools/trainers.json").read_text(encoding="utf-8"))
 (root / "docs/assets/data/trainers.json").write_text(json.dumps(trainers, ensure_ascii=False, indent=1), encoding="utf-8")
+(root / "docs/assets/data/predict.json").write_text((root / "tools/predict.json").read_text(encoding="utf-8"), encoding="utf-8")
 TRAIN = '\n## 🎮 Потренируйся\n\nВнешние тренажёры и игры по теме модуля. Отмечайте пройденные и получайте XP. Полный список — в разделе [«Тренажёры»](../trainers.md).\n\n<div class="dp-train" data-module="{mid}"></div>\n'
 names = {m["id"]: f"{m['id'].upper()} · {m['title']}" for m in mods}
 topics = {}
@@ -26,6 +27,8 @@ for topic, items in topics.items():
 |---|---|---|
 | ⌨️ Угадай команду | Команды Linux по описанию задачи | [M1 · урок 3](m1/03-teksty-i-potoki.md) |
 | 🔐 Права chmod | Перевод прав rwx ↔ восьмеричные числа | [M1 · урок 4](m1/04-polzovateli-i-prava.md) |
+| 💲 Что выведет Bash? | Кавычки, коды возврата, подстановки, pipefail | [M2 · урок 1](m2/01-pervyi-skript.md) |
+| 🐍 Что выведет Python? | Типы, ссылки, срезы, JSON, исключения | [M2 · урок 4](m2/04-python-osnovy.md) |
 
 """ + "\n".join(parts), encoding="utf-8")
 for m in mods:

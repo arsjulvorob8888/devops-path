@@ -90,9 +90,17 @@ nav:
       - "7. Диски и пакеты": m1/07-diski-i-pakety.md
       - "8. Лаба: ВМ в Cloud.ru": m1/08-laba-vm-cloudru.md
       - "9. Квест-инцидент": m1/09-kvest-incident.md
-  - Модули M2–M13:
+  - "M2 · Bash и Python":
+      - "О модуле": m2/index.md
+      - "1. Первый скрипт Bash": m2/01-pervyi-skript.md
+      - "2. Условия, циклы и функции": m2/02-usloviya-cikly-funkcii.md
+      - "3. Bash в бою": m2/03-bash-v-boyu.md
+      - "4. Python: основы": m2/04-python-osnovy.md
+      - "5. Python-автоматизация": m2/05-python-avtomatizaciya.md
+      - "6. pytest и веха": m2/06-pytest-i-veha.md
+      - "7. Квест-инцидент": m2/07-kvest-incident.md
+  - Модули M3–M13:
       - Все модули: modules.md
-      - "M2 · Bash и Python": m2/index.md
       - "M3 · Сети": m3/index.md
       - "M4 · Git в команде": m4/index.md
       - "M5 · Nginx, HTTPS, PostgreSQL": m5/index.md
