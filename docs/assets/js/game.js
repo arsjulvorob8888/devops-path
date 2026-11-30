@@ -180,7 +180,146 @@
     tools.appendChild(exp); tools.appendChild(imp); tools.appendChild(rst); box.appendChild(tools);
   }
 
-  function init() { renderHud(); initDone(); initQuizzes(); initSkillMap(); initProgress(); }
+
+  /* Блок «Потренируйся»: внешние тренажёры модуля */
+  function initTrainers() {
+    document.querySelectorAll(".dp-train").forEach(function (box) {
+      if (box.dataset.ready) return; box.dataset.ready = 1;
+      var mid = box.dataset.module;
+      fetch(root() + "assets/data/trainers.json").then(function (r) { return r.json(); }).then(function (list) {
+        var items = list.filter(function (t) { return t.modules.indexOf(mid) >= 0; });
+        if (!items.length) { box.innerHTML = '<p class="dp-muted">Тренажёры для модуля появятся позже.</p>'; return; }
+        var grid = el("div", "dp-grid");
+        items.forEach(function (t) {
+          var id = "train:" + mid + ":" + t.id, c = el("div", "dp-card dp-trainer");
+          c.innerHTML = '<h3><a href="' + t.url + '" target="_blank" rel="noopener">' + t.name + " ↗</a></h3><p>" + t.what + '</p><p class="dp-muted">' +
+            t.level + " · " + (t.lang === "ru" ? "🇷🇺 рус." : "англ.") + " · " + t.access + "</p>";
+          var b = el("button", "md-button dp-trainer__btn");
+          var paint = function () { var ok = !!load().done[id]; b.textContent = ok ? "✓ Пройдено" : "Отметить пройденным · +10 XP"; b.disabled = ok; };
+          b.onclick = function () { award(load(), id, 10, t.name); paint(); };
+          c.appendChild(b); paint(); grid.appendChild(c);
+        });
+        box.appendChild(grid);
+      });
+    });
+  }
+
+  /* Мини-игры */
+  var GAMES = {
+    chmod: function (box) {
+      var R = 8, round = 0, score = 0;
+      var bits = ["r", "w", "x"], who = ["владелец", "группа", "остальные"];
+      function toSym(o) { return o.split("").map(function (d) { d = +d; return (d & 4 ? "r" : "-") + (d & 2 ? "w" : "-") + (d & 1 ? "x" : "-"); }).join(""); }
+      var pool = ["755", "644", "600", "700", "750", "640", "775", "664", "711", "444", "400", "550"];
+      function next() {
+        box.innerHTML = "";
+        if (round === R) return finish();
+        var oct = pool[Math.floor(Math.random() * pool.length)], mode = round % 2;
+        box.appendChild(el("div", "dp-quiz__head", "<strong>🔐 Права chmod</strong><span>раунд " + (round + 1) + " из " + R + " · счёт " + score + "</span>"));
+        var card = el("div", "dp-q"), out = el("div", "dp-q__expl");
+        if (mode === 0) {
+          card.appendChild(el("p", "dp-q__text", "Какое восьмеричное число соответствует правам <code>" + toSym(oct) + "</code>?"));
+          var inp = el("input", "dp-input"); inp.maxLength = 3; inp.inputMode = "numeric"; inp.placeholder = "например 644";
+          var ok = el("button", "md-button md-button--primary", "Проверить");
+          var check = function () { done(inp.value.trim() === oct); };
+          ok.onclick = check; inp.onkeydown = function (e) { if (e.key === "Enter") check(); };
+          var row = el("div", "dp-row"); row.appendChild(inp); row.appendChild(ok); card.appendChild(row);
+          setTimeout(function () { inp.focus(); }, 50);
+        } else {
+          card.appendChild(el("p", "dp-q__text", "Отметьте права для <code>chmod " + oct + "</code>:"));
+          var grid = el("div", "dp-perm");
+          who.forEach(function (w, i) {
+            var r = el("div", "dp-perm__row", "<span>" + w + "</span>");
+            bits.forEach(function (b) { var l = el("label", "dp-perm__bit"); l.innerHTML = '<input type="checkbox" data-i="' + i + '" data-b="' + b + '"> ' + b; r.appendChild(l); });
+            grid.appendChild(r);
+          });
+          card.appendChild(grid);
+          var ok2 = el("button", "md-button md-button--primary", "Проверить");
+          ok2.onclick = function () {
+            var d = [0, 0, 0];
+            grid.querySelectorAll("input").forEach(function (c) { if (c.checked) d[+c.dataset.i] += { r: 4, w: 2, x: 1 }[c.dataset.b]; });
+            done(d.join("") === oct);
+          };
+          card.appendChild(ok2);
+        }
+        function done(right) {
+          if (card.dataset.done) return; card.dataset.done = 1; if (right) score++;
+          out.innerHTML = (right ? "✅ Верно! " : "❌ Нет. ") + "<code>" + oct + "</code> = <code>" + toSym(oct) + "</code>: r=4, w=2, x=1, цифры по порядку — владелец, группа, остальные.";
+          out.classList.add("dp-q__expl--show");
+          var n = el("button", "md-button", round + 1 === R ? "Итог" : "Дальше →"); n.onclick = function () { round++; next(); };
+          card.appendChild(n); setTimeout(function () { n.focus(); }, 50);
+        }
+        card.appendChild(out); box.appendChild(card);
+      }
+      function finish() { result(box, "chmod", score, R, 6, function () { round = 0; score = 0; next(); }); }
+      next();
+    },
+    cmd: function (box) {
+      var T = [
+        ["Показать, в какой папке вы находитесь", [/^pwd$/], "pwd"],
+        ["Показать все файлы, включая скрытые, в подробном виде", [/^ls (-la|-al|-l -a|-a -l|-lah|-alh)( \.)?$/], "ls -la"],
+        ["Создать вложенные папки a/b/c одной командой", [/^mkdir (-p|--parents) a\/b\/c\/?$/], "mkdir -p a/b/c"],
+        ["Найти строку error во всех файлах /var/log рекурсивно", [/^grep (-[a-z]*r[a-z]*|-[a-z]*R[a-z]*)( -[a-z]+)* ["']?error["']? \/var\/log\/?$/], "grep -r error /var/log"],
+        ["Показать последние 20 строк файла app.log", [/^tail (-n ?20|-20) app\.log$/], "tail -n 20 app.log"],
+        ["Следить за app.log в реальном времени", [/^tail (-f|-F|--follow) app\.log$/], "tail -f app.log"],
+        ["Сделать script.sh исполняемым", [/^chmod (\+x|u\+x|a\+x|755|744|700) script\.sh$/], "chmod +x script.sh"],
+        ["Показать свободное место на дисках в «человеческих» единицах", [/^df -h$/, /^df -hT$/, /^df -Th$/], "df -h"],
+        ["Узнать, сколько места занимает папка /var/log целиком", [/^du -sh \/var\/log\/?$/, /^du -hs \/var\/log\/?$/], "du -sh /var/log"],
+        ["Найти процессы nginx", [/^pgrep( -a| -l)? nginx$/, /^ps (aux|-ef) ?\| ?grep nginx$/], "pgrep -a nginx"],
+        ["Вежливо попросить процесс с PID 1234 завершиться (SIGTERM)", [/^kill( -15| -TERM| -SIGTERM| -s TERM)? 1234$/], "kill 1234"],
+        ["Посмотреть журнал сервиса nginx через systemd", [/^journalctl (-u|--unit)[ =]nginx(\.service)?( -[a-z]+)*$/], "journalctl -u nginx"],
+        ["Перезапустить сервис nginx", [/^systemctl restart nginx(\.service)?$/], "sudo systemctl restart nginx"],
+        ["Добавить пользователя deploy в группу docker, не удаляя из других", [/^usermod (-aG|-a -G) docker deploy$/, /^gpasswd -a deploy docker$/], "sudo usermod -aG docker deploy"],
+        ["Найти в / файлы больше 100 МБ", [/^find \/ (-type f )?-size \+100M( -type f)?( 2>\/dev\/null)?$/], "find / -type f -size +100M"]
+      ];
+      var R = 10, round = 0, score = 0, tasks = shuffle(T.slice()).slice(0, R);
+      function norm(v) { return v.trim().replace(/\s+/g, " ").replace(/^sudo /, ""); }
+      function next() {
+        box.innerHTML = "";
+        if (round === R) return result(box, "cmd", score, R, 7, function () { round = 0; score = 0; tasks = shuffle(T.slice()).slice(0, R); next(); });
+        var t = tasks[round], tries = 0;
+        box.appendChild(el("div", "dp-quiz__head", "<strong>⌨️ Угадай команду</strong><span>задача " + (round + 1) + " из " + R + " · счёт " + score + "</span>"));
+        var card = el("div", "dp-q"), out = el("div", "dp-q__expl");
+        card.appendChild(el("p", "dp-q__text", t[0]));
+        var inp = el("input", "dp-input dp-input--wide"); inp.placeholder = "$ введите команду"; inp.spellcheck = false; inp.autocapitalize = "off";
+        var ok = el("button", "md-button md-button--primary", "Enter");
+        var check = function () {
+          if (card.dataset.done) return;
+          var v = norm(inp.value), right = t[1].some(function (re) { return re.test(v); });
+          tries++;
+          if (right || tries >= 2) {
+            card.dataset.done = 1; if (right && tries === 1) score++;
+            out.innerHTML = (right ? (tries === 1 ? "✅ Верно! " : "✅ Верно со второй попытки (без очка). ") : "❌ Ответ: ") + "<code>" + t[2] + "</code>";
+            var n = el("button", "md-button", round + 1 === R ? "Итог" : "Дальше →"); n.onclick = function () { round++; next(); };
+            card.appendChild(n); setTimeout(function () { n.focus(); }, 50);
+          } else out.innerHTML = "🤔 Не совсем. Подсказка: команда начинается с <code>" + t[2].replace(/^sudo /, "").split(" ")[0] + "</code>.";
+          out.classList.add("dp-q__expl--show");
+        };
+        ok.onclick = check; inp.onkeydown = function (e) { if (e.key === "Enter") check(); };
+        var row = el("div", "dp-row"); row.appendChild(inp); row.appendChild(ok); card.appendChild(row); card.appendChild(out); box.appendChild(card);
+        setTimeout(function () { inp.focus(); }, 50);
+      }
+      next();
+    }
+  };
+  function result(box, id, score, total, need, again) {
+    box.innerHTML = "";
+    var pass = score >= need, s = load();
+    s.quiz["game-" + id] = Math.max(s.quiz["game-" + id] || 0, score / total); touchDay(s); save(s);
+    var res = el("div", "dp-quiz__res " + (pass ? "dp-quiz__res--ok" : "dp-quiz__res--bad"), "Счёт: " + score + " из " + total + ". " + (pass ? "Отлично!" : "Нужно " + need + " — попробуйте ещё."));
+    var b = el("button", "md-button", "Сыграть ещё"); b.onclick = again; res.appendChild(b); box.appendChild(res);
+    if (pass) award(load(), "game:" + id, 30, "Мини-игра пройдена");
+  }
+  function initGames() {
+    document.querySelectorAll(".dp-game").forEach(function (box) {
+      if (box.dataset.ready || !GAMES[box.dataset.game]) return; box.dataset.ready = 1;
+      var start = el("button", "md-button md-button--primary", "▶ Играть · +30 XP за победу");
+      start.onclick = function () { GAMES[box.dataset.game](box); };
+      box.appendChild(start);
+    });
+  }
+
+  function init() { renderHud(); initDone(); initQuizzes(); initSkillMap(); initProgress(); initTrainers(); initGames(); }
   if (window.document$ && window.document$.subscribe) window.document$.subscribe(init);
   else document.addEventListener("DOMContentLoaded", init);
 })();
