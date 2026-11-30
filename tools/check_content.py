@@ -25,6 +25,23 @@ for t in tr:
         if x not in {m["id"] for m in mods}: errors.append(f"тренажёр {t['id']}: нет модуля {x}")
 for m in mods:
     if not any(m["id"] in t["modules"] for t in tr) and m["id"] not in ("m13",): errors.append(f"{m['id']}: нет ни одного тренажёра")
+# Шрифты: каждый url(...) в CSS (не data:/http:) должен существовать в репозитории
+for css in sorted(docs.rglob("*.css")):
+    text = css.read_text(encoding="utf-8")
+    for quote, raw in re.findall(r"url\((['\"]?)([^)'\"]+)\1\)", text):
+        url = raw.strip()
+        if url.startswith(("data:", "http://", "https://", "//", "#")):
+            continue
+        rel = url.split("?", 1)[0].split("#", 1)[0]
+        dest = (css.parent / rel).resolve()
+        try:
+            dest.relative_to(root.resolve())
+        except ValueError:
+            errors.append(f"{css.relative_to(root)}: url вне репозитория: {url}")
+            continue
+        if not dest.is_file():
+            errors.append(f"{css.relative_to(root)}: нет файла для url({url})")
+
 print(f"тренажёров: {len(tr)}")
 print(f"квизов: {len(quizzes)}, вопросов: {sum(len(q['questions']) for q in quizzes.values())}, модулей: {len(mods)}")
 if errors:
