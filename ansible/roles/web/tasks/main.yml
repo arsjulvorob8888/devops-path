@@ -1,0 +1,62 @@
+---
+- name: Пакеты nginx и ufw
+  ansible.builtin.apt:
+    name: [nginx, ufw]
+    state: present
+    update_cache: true
+    cache_valid_time: 3600
+
+- name: Каталог сайта
+  ansible.builtin.file:
+    path: "{{ web_root }}"
+    state: directory
+    owner: www-data
+    group: www-data
+    mode: "0755"
+
+- name: Сайт из архива сборки (mkdocs build)
+  ansible.builtin.unarchive:
+    src: "{{ web_site_archive }}"
+    dest: "{{ web_root }}"
+    owner: www-data
+    group: www-data
+  when: web_site_archive | length > 0
+
+- name: Страница-заглушка, если архива нет
+  ansible.builtin.template:
+    src: index.html.j2
+    dest: "{{ web_root }}/index.html"
+    owner: www-data
+    group: www-data
+    mode: "0644"
+  when: web_site_archive | length == 0
+
+- name: Конфиг виртуального хоста
+  ansible.builtin.template:
+    src: site.conf.j2
+    dest: /etc/nginx/sites-available/devops-path
+    mode: "0644"
+  notify: Перезагрузить nginx
+
+- name: Включить сайт
+  ansible.builtin.file:
+    src: /etc/nginx/sites-available/devops-path
+    dest: /etc/nginx/sites-enabled/devops-path
+    state: link
+  notify: Перезагрузить nginx
+
+- name: Выключить сайт default
+  ansible.builtin.file:
+    path: /etc/nginx/sites-enabled/default
+    state: absent
+  notify: Перезагрузить nginx
+
+- name: Nginx запущен
+  ansible.builtin.service:
+    name: nginx
+    state: started
+    enabled: true
+
+- name: Firewall
+  ansible.builtin.import_tasks: firewall.yml
+  when: web_firewall_enabled | bool

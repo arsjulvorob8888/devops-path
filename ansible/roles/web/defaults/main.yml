@@ -1,0 +1,9 @@
+---
+web_port: 80
+web_server_name: "_"
+web_root: /var/www/devops-path
+web_site_version: "0.9.0"
+# Путь на машине управления к site.tar.gz; пусто — ставим страницу-заглушку
+web_site_archive: ""
+web_allowed_tcp_ports: [22, 80]
+web_firewall_enabled: true
