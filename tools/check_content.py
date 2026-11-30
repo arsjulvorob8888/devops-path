@@ -42,6 +42,24 @@ for css in sorted(docs.rglob("*.css")):
         if not dest.is_file():
             errors.append(f"{css.relative_to(root)}: нет файла для url({url})")
 
+# Иконки сайта: файл на месте или sidecar .b64 (его материализует workflow)
+for rel in (
+    "docs/assets/icons/favicon.svg",
+    "docs/assets/icons/favicon.ico",
+    "docs/assets/icons/apple-touch-icon.png",
+    "docs/assets/icons/icon-192.png",
+    "docs/assets/icons/icon-512.png",
+    "docs/assets/icons/og-image.png",
+    "docs/assets/icons/site.webmanifest",
+):
+    path = root / rel
+    sidecar = pathlib.Path(str(path) + ".b64")
+    if path.is_file() and path.stat().st_size > 0:
+        continue
+    if sidecar.is_file() and sidecar.stat().st_size > 0:
+        continue
+    errors.append(f"нет иконки {rel}")
+
 print(f"тренажёров: {len(tr)}")
 print(f"квизов: {len(quizzes)}, вопросов: {sum(len(q['questions']) for q in quizzes.values())}, модулей: {len(mods)}")
 if errors:

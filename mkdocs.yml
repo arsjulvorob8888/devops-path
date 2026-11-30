@@ -1,6 +1,7 @@
 site_name: devops-path
 site_description: Интерактивный курс DevOps с нуля до junior — с практикой в российских облаках
 site_author: arsjulvorob8888
+site_url: https://devops-path-f3e3.onrender.com/
 repo_name: devops-path
 repo_url: https://github.com/arsjulvorob8888/devops-path
 edit_uri: edit/main/docs/
@@ -11,6 +12,7 @@ theme:
   language: ru
   custom_dir: overrides
   font: false
+  favicon: assets/icons/favicon.svg
   icon:
     logo: material/infinity
     repo: fontawesome/brands/github
