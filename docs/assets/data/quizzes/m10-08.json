@@ -1,0 +1,72 @@
+{
+ "id": "m10-08",
+ "title": "Отладка и RBAC",
+ "questions": [
+  {
+   "q": "У пода статус Pending. С чего начать?",
+   "options": [
+    "kubectl describe pod — смотреть Events (FailedScheduling)",
+    "kubectl logs",
+    "Перезапустить узел",
+    "helm rollback"
+   ],
+   "answer": 0,
+   "explain": "У незапланированного пода логов нет."
+  },
+  {
+   "q": "Как посмотреть лог предыдущего, упавшего запуска контейнера?",
+   "options": [
+    "kubectl logs <pod> --previous",
+    "kubectl logs --all",
+    "kubectl describe logs",
+    "kubectl events --previous"
+   ],
+   "answer": 0,
+   "explain": "После перезапуска обычный logs показывает новый запуск."
+  },
+  {
+   "q": "Что значит Exit Code 137?",
+   "options": [
+    "Процесс убит сигналом KILL, часто OOMKilled",
+    "Команда не найдена",
+    "Нормальное завершение",
+    "Ошибка сети"
+   ],
+   "answer": 0,
+   "explain": "127 — команда не найдена, 1 — ошибка приложения."
+  },
+  {
+   "q": "Что делает kubectl debug с --target?",
+   "options": [
+    "Добавляет временный контейнер, который видит процессы целевого",
+    "Перезапускает под в режиме отладки",
+    "Копирует логи",
+    "Включает verbose у kubelet"
+   ],
+   "answer": 0,
+   "explain": "Полезно для минимальных образов."
+  },
+  {
+   "q": "Как проверить, может ли сервисный аккаунт читать секреты?",
+   "options": [
+    "kubectl auth can-i get secrets --as=system:serviceaccount:<ns>:<sa>",
+    "kubectl get secrets --dry-run",
+    "kubectl describe sa",
+    "helm test"
+   ],
+   "answer": 0,
+   "explain": "Первый инструмент при Forbidden."
+  },
+  {
+   "q": "Чем Role отличается от ClusterRole?",
+   "options": [
+    "Role действует в одном неймспейсе, ClusterRole — на весь кластер",
+    "Ничем",
+    "Role только для пользователей",
+    "ClusterRole только для узлов"
+   ],
+   "answer": 0,
+   "explain": "Привязки — RoleBinding и ClusterRoleBinding."
+  }
+ ]
+}

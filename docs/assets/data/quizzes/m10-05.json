@@ -1,0 +1,72 @@
+{
+ "id": "m10-05",
+ "title": "Хранилище, StatefulSet, Job, DaemonSet",
+ "questions": [
+  {
+   "q": "Что такое PVC?",
+   "options": [
+    "Заявка на диск нужного размера и режима доступа",
+    "Сам диск",
+    "Тип узла",
+    "Сетевой плагин"
+   ],
+   "answer": 0,
+   "explain": "PV создаётся по заявке через StorageClass."
+  },
+  {
+   "q": "Чем StatefulSet отличается от Deployment?",
+   "options": [
+    "Стабильные имена подов и свой PVC у каждого",
+    "Быстрее запускается",
+    "Не поддерживает реплики",
+    "Работает без образа"
+   ],
+   "answer": 0,
+   "explain": "db-0, db-1 и volumeClaimTemplates."
+  },
+  {
+   "q": "Что значит volumeBindingMode: WaitForFirstConsumer?",
+   "options": [
+    "Диск создаётся, когда появляется под, на его узле",
+    "Диск создаётся сразу",
+    "Диск только для чтения",
+    "PVC никогда не привязывается"
+   ],
+   "answer": 0,
+   "explain": "До этого PVC в Pending — это нормально."
+  },
+  {
+   "q": "Для чего DaemonSet?",
+   "options": [
+    "По поду на каждом узле: агенты логов, метрик, сети",
+    "Для задач по расписанию",
+    "Для баз данных",
+    "Для внешнего трафика"
+   ],
+   "answer": 0,
+   "explain": "Например, node-exporter или Fluent Bit."
+  },
+  {
+   "q": "Почему под DaemonSet не попал на control-plane в kind?",
+   "options": [
+    "На узле taint NoSchedule, а в поде нет toleration",
+    "Не хватило памяти",
+    "DaemonSet работает только на одном узле",
+    "Сломан DNS"
+   ],
+   "answer": 0,
+   "explain": "Добавьте tolerations с ключом node-role.kubernetes.io/control-plane."
+  },
+  {
+   "q": "Что происходит с PVC после kubectl delete statefulset?",
+   "options": [
+    "Остаются — данные берегут, удалять вручную",
+    "Удаляются автоматически",
+    "Переходят другому StatefulSet",
+    "Становятся ReadWriteMany"
+   ],
+   "answer": 0,
+   "explain": "Место в облаке при этом оплачивается."
+  }
+ ]
+}
