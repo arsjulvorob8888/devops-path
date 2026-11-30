@@ -168,9 +168,19 @@ nav:
       - "5. Vault и секреты": m9/05-vault.md
       - "6. Лаба: роль web": m9/06-laba-rol-web.md
       - "7. Квест-инцидент": m9/07-kvest-incident.md
-  - Модули M10–M13:
+  - "M10 · Kubernetes и Helm":
+      - "О модуле": m10/index.md
+      - "1. Зачем Kubernetes и kind": m10/01-zachem-kubernetes.md
+      - "2. Pod и Deployment": m10/02-pody-i-deployment.md
+      - "3. Service, Ingress, Gateway": m10/03-service-ingress-gateway.md
+      - "4. ConfigMap, Secret, пробы": m10/04-konfig-sekrety-proby.md
+      - "5. Хранилище и StatefulSet": m10/05-hranilishe-i-statefulset.md
+      - "6. Helm": m10/06-helm.md
+      - "7. Лаба: Helm-чарт сайта": m10/07-laba-helm-chart-saita.md
+      - "8. Отладка и RBAC": m10/08-otladka-i-praktiki.md
+      - "9. Квест-инцидент": m10/09-kvest-incident.md
+  - Модули M11–M13:
       - Все модули: modules.md
-      - "M10 · Kubernetes и Helm": m10/index.md
       - "M11 · Мониторинг": m11/index.md
       - "M12 · Безопасность": m12/index.md
       - "M13 · Финал и собеседования": m13/index.md

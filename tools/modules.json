@@ -165,7 +165,9 @@
    "Probes, ConfigMap, Secret",
    "Helm-чарты"
   ],
-  "milestone": "Helm-чарт сайта в kind/k3s"
+  "milestone": "Helm-чарт сайта в kind/k3s",
+  "status": "open",
+  "lessons": 9
  },
  {
   "id": "m11",
