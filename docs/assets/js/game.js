@@ -137,13 +137,19 @@
   function initSkillMap() {
     var box = document.getElementById("dp-skillmap"); if (!box || box.dataset.ready) return; box.dataset.ready = 1;
     fetch(root() + "assets/data/modules.json").then(function (r) { return r.json(); }).then(function (mods) {
-      var s = load(), labels = { open: "открыт", done: "пройден", locked: "закрыт", soon: "скоро" };
+      var s = load();
+      var stMap = { open: "RUN", done: "DONE", locked: "LOCK", soon: "LOCK" };
+      var clsMap = { open: "is-run", done: "is-done", locked: "is-lock", soon: "is-lock" };
       mods.forEach(function (m) {
         var st = moduleState(m, mods, s);
-        var a = el("a", "dp-node dp-node--" + st);
+        var a = el("a", "dp-log__row dp-node dp-node--" + st + " " + clsMap[st]);
         a.href = root() + m.id + "/";
-        a.innerHTML = '<span class="dp-node__icon">' + m.icon + '</span><span class="dp-node__id">' + m.id.toUpperCase() +
-          '</span><span class="dp-node__title">' + m.title + '</span><span class="dp-node__meta">' + m.hours + " ч · " + labels[st] + "</span>";
+        a.setAttribute("role", "listitem");
+        a.innerHTML = '<span class="st dp-log__st">' + stMap[st] + '</span>' +
+          '<span class="mid dp-log__id">' + m.id.toUpperCase() + '</span>' +
+          '<span class="name dp-log__title">' + m.title + '</span>' +
+          '<span class="hrs dp-log__hrs">' + m.hours + " ч</span>" +
+          '<span class="wk dp-log__wk">' + (m.weeks || "") + "</span>";
         box.appendChild(a);
       });
     });

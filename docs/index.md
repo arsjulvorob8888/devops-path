@@ -4,9 +4,16 @@ hide: [navigation, toc]
 
 <div class="dp-hero" markdown>
 
-# DevOps с нуля до оффера
+<p class="dp-plaques" aria-hidden="true"><span>КУРС</span><span>26 НЕДЕЛЬ</span><span>14 МОДУЛЕЙ</span></p>
+<p class="dp-prompt">ars@devops-path:<span class="dp-prompt__cwd">~</span>$ <span data-type="./start.sh --from zero"></span><span class="dp-cursor" aria-hidden="true"></span></p>
 
-Интерактивный курс для тех, кто начинает с нуля. За 26 недель вы проходите путь от Linux до Kubernetes и сами строите инфраструктуру этого сайта: CI/CD, Docker, Terraform в российском облаке и мониторинг. В конце у вас есть рабочий проект для резюме и навык отвечать на вопросы собеседования.
+<h1 class="dp-step-title">
+  <span class="l1">DevOps</span>
+  <span class="l2">с нуля до</span>
+  <span class="l3">оффера</span>
+</h1>
+
+<p class="dp-lead">Интерактивный курс для тех, кто начинает с нуля. За 26 недель вы проходите путь от Linux до Kubernetes и сами строите инфраструктуру этого сайта: CI/CD, Docker, Terraform в российском облаке и мониторинг. В конце у вас есть рабочий проект для резюме и навык отвечать на вопросы собеседования.</p>
 
 [Начать с M0](m0/index.md){ .md-button .md-button--primary } [Как устроен курс](about.md){ .md-button }
 
@@ -18,11 +25,14 @@ hide: [navigation, toc]
 </div>
 </div>
 
-## Карта навыков
+## cat path.log
 
-Модуль открывается, когда квизы предыдущего сданы на 70 % и выше. Прогресс хранится только в вашем браузере.
+Модуль открывается, когда квизы предыдущего сданы на 70 % и выше. Прогресс хранится только в вашем браузере. Ранги: 🌱 Стажёр (0 XP) → 🔧 Младший инженер (300) → 🚀 Junior (1 500) → 🏆 Junior+ (3 000).
 
+<div class="dp-log" role="list">
+<div class="dp-log__head"><span># статус</span><span>модуль</span><span></span><span>часы</span><span>недели</span></div>
 <div id="dp-skillmap"></div>
+</div>
 
 ## Что внутри
 
@@ -49,6 +59,6 @@ Cloud.ru Evolution, Yandex Cloud, GitLab, Terraform. Практика стоит
 </div>
 <div class="dp-card" markdown>
 ### 🚨 Квесты-инциденты
-Учебные поломки в стиле «упал деплой»: квест засчитан, когда тесты в CI снова зелёные. Появятся с M6.
+Учебные поломки в стиле «упал деплой»: квест засчитан, когда тесты в CI снова зелёные.
 </div>
 </div>
