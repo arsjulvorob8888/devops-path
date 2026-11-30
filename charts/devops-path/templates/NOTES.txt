@@ -1,0 +1,10 @@
+Сайт {{ .Chart.Name }} {{ .Values.image.tag | default .Chart.AppVersion }} установлен как релиз {{ .Release.Name }} в {{ .Release.Namespace }}.
+
+Проверка без Ingress:
+  kubectl -n {{ .Release.Namespace }} port-forward svc/{{ include "devops-path.fullname" . }} 8080:{{ .Values.service.port }}
+  curl -s localhost:8080/healthz
+{{- if .Values.ingress.enabled }}
+
+Через Ingress:
+  kubectl -n {{ .Release.Namespace }} get ingress {{ include "devops-path.fullname" . }}
+{{- end }}

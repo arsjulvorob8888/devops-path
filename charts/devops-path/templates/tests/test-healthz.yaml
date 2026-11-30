@@ -1,0 +1,24 @@
+apiVersion: v1
+kind: Pod
+metadata:
+  name: {{ include "devops-path.fullname" . }}-test
+  # Без selectorLabels: иначе Service начнёт слать трафик и в тестовый под
+  labels:
+    app.kubernetes.io/component: test
+    helm.sh/chart: {{ printf "%s-%s" .Chart.Name .Chart.Version }}
+  annotations:
+    "helm.sh/hook": test
+    "helm.sh/hook-delete-policy": before-hook-creation,hook-succeeded
+spec:
+  restartPolicy: Never
+  automountServiceAccountToken: false
+  securityContext:
+    {{- toYaml .Values.podSecurityContext | nindent 4 }}
+  containers:
+    - name: wget
+      # Тот же образ сайта: в нём есть wget из busybox, лишний pull не нужен
+      image: "{{ .Values.image.repository }}:{{ .Values.image.tag | default .Chart.AppVersion }}"
+      imagePullPolicy: {{ .Values.image.pullPolicy }}
+      command: ["wget", "-qO-", "http://{{ include "devops-path.fullname" . }}:{{ .Values.service.port }}/healthz"]
+      securityContext:
+        {{- toYaml .Values.securityContext | nindent 8 }}
