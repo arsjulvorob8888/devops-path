@@ -1,0 +1,18 @@
+[
+ {"id":"m0","title":"Старт","hours":15,"weeks":"1","icon":"🚀","status":"open","lessons":5,
+  "goals":["Понять, что такое DevOps и что просит рынок","Настроить Windows: WSL2, терминал, VS Code, Git","Завести GitHub и GitLab, SSH-ключ","Выстроить систему учёбы и работы с ИИ","Опубликовать свой репозиторий devops-path"],
+  "milestone":"Публичный репозиторий с README для работодателя"},
+ {"id":"m1","title":"Linux","hours":50,"weeks":"1–3","icon":"🐧","goals":["Файлы, права, пользователи и группы","Процессы, сигналы, systemd и журналы","Диски, файловые системы, пакеты","Первая ВМ в Cloud.ru и вход по SSH"],"milestone":"—"},
+ {"id":"m2","title":"Bash и Python","hours":30,"weeks":"4–5","icon":"🐍","goals":["Скрипты Bash: переменные, условия, циклы, коды возврата","Python для автоматизации: файлы, JSON, HTTP","Тесты pytest"],"milestone":"Скрипт проверки контента сайта + тесты"},
+ {"id":"m3","title":"Сети","hours":40,"weeks":"5–7","icon":"🌐","goals":["Модель TCP/IP, адреса и CIDR","DNS, HTTP, TLS, SSH","Firewall и NAT","Диагностика: ping, dig, ss, curl, tcpdump"],"milestone":"—"},
+ {"id":"m4","title":"Git в команде","hours":20,"weeks":"7–8","icon":"🌿","goals":["Ветки, merge и rebase, конфликты","Pull/Merge Request и ревью","SemVer, теги, CHANGELOG"],"milestone":"Защита main, PR-процесс, релизы"},
+ {"id":"m5","title":"Nginx, HTTPS, PostgreSQL","hours":30,"weeks":"8–9","icon":"🛡️","goals":["Nginx как веб-сервер и reverse proxy","HTTPS и сертификаты","Основы PostgreSQL: роли, бэкапы"],"milestone":"Конфиг Nginx для сайта, заголовки безопасности"},
+ {"id":"m6","title":"Docker","hours":40,"weeks":"10–11","icon":"🐳","goals":["Образы, слои, контейнеры","Тома и сети","Compose и multi-stage сборка"],"milestone":"Dockerfile сайта, образ в реестре"},
+ {"id":"m7","title":"CI/CD","hours":40,"weeks":"12–13","icon":"⚙️","goals":["GitHub Actions и GitLab CI","Артефакты, кэш, окружения","Автодеплой на Render"],"milestone":"Пайплайн lint → тесты → сборка → деплой"},
+ {"id":"m8","title":"Облака РФ и Terraform","hours":55,"weeks":"14–16","icon":"☁️","goals":["IaaS: VPC, подсети, группы безопасности, NAT","Terraform: провайдеры, state, модули","Лабораторная: сеть и бастион в Cloud.ru Evolution","Сравнение с Yandex Cloud"],"milestone":"Каталог infra/ и зеркало сайта в Cloud.ru"},
+ {"id":"m9","title":"Ansible","hours":30,"weeks":"17–18","icon":"📜","goals":["Инвентарь и плейбуки","Роли и идемпотентность","Ansible Vault"],"milestone":"Роль: Nginx + firewall + деплой"},
+ {"id":"m10","title":"Kubernetes и Helm","hours":60,"weeks":"18–21","icon":"☸️","goals":["Pod, Deployment, Service, Ingress","Probes, ConfigMap, Secret","Helm-чарты"],"milestone":"Helm-чарт сайта в kind/k3s"},
+ {"id":"m11","title":"Мониторинг","hours":35,"weeks":"22–23","icon":"📈","goals":["Prometheus и метрики","Grafana и Loki","Алерты, SLI/SLO"],"milestone":"Healthcheck, uptime, алерт в Telegram"},
+ {"id":"m12","title":"Безопасность","hours":20,"weeks":"23–24","icon":"🔐","goals":["Секреты и минимальные права","Сканеры: gitleaks, trivy","DevSecOps в пайплайне"],"milestone":"Security-джоба в CI"},
+ {"id":"m13","title":"Финал и собеседования","hours":35,"weeks":"25–26","icon":"🎯","goals":["Архитектура, ADR, runbook, постмортем","Резюме и рассказ о проекте","Три мок-собеседования"],"milestone":"Демо проекта и готовое резюме"}
+]
