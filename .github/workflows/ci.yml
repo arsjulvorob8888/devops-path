@@ -22,7 +22,7 @@ jobs:
       - name: actionlint
         run: docker run --rm -v "$PWD:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
       - name: yamllint
-        run: pipx run yamllint==1.38.0 -c .yamllint.yml .github render.yaml .yamllint.yml
+        run: pipx run yamllint==1.38.0 -c .yamllint.yml .github render.yaml .yamllint.yml monitoring
       - name: Заголовки render.yaml и nginx совпадают
         run: pip install pyyaml && python tools/check_headers.py
 
@@ -192,6 +192,39 @@ jobs:
           kubectl get all,ingress,gateway,httproute -A || true
           kubectl -n devops-path describe pods || true
           tail -50 /tmp/cpk.log || true
+
+  monitoring:
+    name: Мониторинг (promtool, amtool, стек Prometheus/Grafana/Loki, алерт SiteDown)
+    needs: [lint]
+    runs-on: ubuntu-latest
+    env:
+      PROM_IMAGE: prom/prometheus:v3.16.0
+      AM_IMAGE: prom/alertmanager:v0.35.1
+    defaults:
+      run:
+        working-directory: monitoring
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: promtool — конфиг, правила и unit-тесты алертов
+        run: |
+          docker run --rm -v "$PWD/prometheus:/etc/prometheus:ro" --entrypoint promtool "$PROM_IMAGE" check config /etc/prometheus/prometheus.yml
+          docker run --rm -v "$PWD/prometheus:/p:ro" -w /p/tests --entrypoint promtool "$PROM_IMAGE" test rules site_test.yml
+      - name: Учебные секреты и amtool (настоящий токен Telegram — только у вас)
+        run: |
+          printf '%s' '0:ci-dummy-token' > alertmanager/secrets/telegram_token
+          printf '%s' '1' > alertmanager/secrets/telegram_chat_id
+          openssl rand -hex 12 | tr -d '\n' > alertmanager/secrets/grafana_admin_password
+          chmod 644 alertmanager/secrets/telegram_token alertmanager/secrets/telegram_chat_id alertmanager/secrets/grafana_admin_password
+          docker run --rm -v "$PWD/alertmanager:/etc/alertmanager:ro" --entrypoint amtool "$AM_IMAGE" check-config /etc/alertmanager/alertmanager.yml
+      - name: Стек в Docker Compose
+        run: docker compose up -d --build --wait --wait-timeout 300
+      - name: Смоук — метрики, логи, дашборд, алерт
+        run: bash smoke.sh
+      - name: Отладочная информация при падении
+        if: failure()
+        run: |
+          docker compose ps -a || true
+          docker compose logs --tail 40 || true
 
   image:
     name: Docker-образ сайта (сборка, smoke-тест, trivy)

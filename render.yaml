@@ -15,6 +15,7 @@ services:
         - ansible/**
         - charts/**
         - k8s/**
+        - monitoring/**
     headers:
       - path: /*
         name: Content-Security-Policy
