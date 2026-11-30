@@ -1,0 +1,61 @@
+{
+ "id": "m0-02",
+ "title": "Рабочее место",
+ "questions": [
+  {
+   "q": "Какая команда устанавливает WSL и Ubuntu на новой Windows?",
+   "options": [
+    "wsl --install",
+    "apt install wsl",
+    "winget install linux",
+    "bash --install"
+   ],
+   "answer": 0,
+   "explain": "wsl --install в PowerShell от администратора, затем перезагрузка."
+  },
+  {
+   "q": "Что показывает колонка VERSION в `wsl -l -v`?",
+   "options": [
+    "Версию Ubuntu",
+    "Версию WSL (1 или 2), в которой работает дистрибутив",
+    "Версию Windows",
+    "Версию ядра"
+   ],
+   "answer": 1,
+   "explain": "Нам нужна 2: в WSL2 настоящее ядро Linux."
+  },
+  {
+   "q": "Где лучше хранить файлы проектов при работе в WSL?",
+   "options": [
+    "C:\\Users\\...\\Desktop",
+    "/mnt/c/projects",
+    "~/projects в файловой системе Linux",
+    "На флешке"
+   ],
+   "answer": 2,
+   "explain": "Работа через границу Windows ↔ Linux медленнее. Microsoft советует держать проекты в файловой системе Linux."
+  },
+  {
+   "q": "Чем WSL2 отличается от WSL1?",
+   "options": [
+    "Ничем, это маркетинг",
+    "WSL2 запускает настоящее ядро Linux в лёгкой ВМ",
+    "WSL2 работает только в Windows Server",
+    "WSL2 — это эмулятор терминала"
+   ],
+   "answer": 1,
+   "explain": "WSL1 транслировал системные вызовы, WSL2 использует настоящее ядро."
+  },
+  {
+   "q": "Как открыть текущую папку Ubuntu в VS Code с расширением WSL?",
+   "options": [
+    "code .",
+    "vscode open",
+    "start code",
+    "explorer.exe code"
+   ],
+   "answer": 0,
+   "explain": "Команда code . в терминале Ubuntu открывает VS Code в режиме WSL."
+  }
+ ]
+}
