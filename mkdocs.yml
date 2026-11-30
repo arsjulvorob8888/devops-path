@@ -71,6 +71,7 @@ nav:
   - Главная: index.md
   - Как устроен курс: about.md
   - Мой прогресс: progress.md
+  - Тренажёры: trainers.md
   - "M0 · Старт":
       - "О модуле": m0/index.md
       - "1. DevOps и рынок труда": m0/01-devops-i-rynok.md
@@ -78,9 +79,19 @@ nav:
       - "3. Git, GitHub и GitLab": m0/03-git-i-akkaunty.md
       - "4. Как учиться и пользоваться ИИ": m0/04-kak-uchitsya.md
       - "5. Веха 1: свой репозиторий": m0/05-veha-repozitoriy.md
-  - Модули M1–M13:
+  - "M1 · Linux":
+      - "О модуле": m1/index.md
+      - "1. Как устроен Linux": m1/01-kak-ustroen-linux.md
+      - "2. Файлы, ссылки и inode": m1/02-faily-i-inode.md
+      - "3. Тексты и потоки": m1/03-teksty-i-potoki.md
+      - "4. Пользователи и права": m1/04-polzovateli-i-prava.md
+      - "5. Процессы и сигналы": m1/05-processy-i-signaly.md
+      - "6. systemd и журналы": m1/06-systemd-i-zhurnaly.md
+      - "7. Диски и пакеты": m1/07-diski-i-pakety.md
+      - "8. Лаба: ВМ в Cloud.ru": m1/08-laba-vm-cloudru.md
+      - "9. Квест-инцидент": m1/09-kvest-incident.md
+  - Модули M2–M13:
       - Все модули: modules.md
-      - "M1 · Linux": m1/index.md
       - "M2 · Bash и Python": m2/index.md
       - "M3 · Сети": m3/index.md
       - "M4 · Git в команде": m4/index.md

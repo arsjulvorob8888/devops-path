@@ -6,7 +6,7 @@
 
 **Интерактивный курс DevOps с нуля до junior — и одновременно мой DevOps-проект.** Я пишу курс и сам строю его инфраструктуру по ходу обучения: каждый модуль добавляет в этот репозиторий настоящий слой — CI/CD, Docker, Terraform в Cloud.ru, Ansible, Kubernetes, мониторинг.
 
-🔗 Сайт: *появится после публикации на Render*
+🔗 Сайт: **https://devops-path-f3e3.onrender.com** (Render Static Site, автодеплой из `main`)
 
 ## Для работодателя: что здесь сделано
 
@@ -14,9 +14,12 @@
 |---|---|---|
 | Сайт | MkDocs Material, русский интерфейс, тёмная/светлая тема, поиск, диаграммы mermaid | ✅ M0 |
 | Интерактив | Очки, ранги, карта навыков, квизы из JSON — чистый JS, прогресс в localStorage, без сервера | ✅ M0 |
-| Проверки | `tools/check_content.py`: валидация квизов и структуры; `mkdocs build --strict` | ✅ M0 |
-| CI | GitHub Actions: проверка контента → строгая сборка → артефакт | ✅ заготовка |
-| Хостинг | Render Blueprint (`render.yaml`): static site, заголовки безопасности, кэш | ✅ заготовка |
+| Контент | M0 «Старт» (5 уроков) и M1 «Linux» (9 уроков: лаба в Cloud.ru, квест-инцидент), 69 вопросов в квизах | ✅ M0–M1 |
+| Мини-игры | «Угадай команду», «Права chmod» — чистый JS, XP за победу | ✅ M1 |
+| Тренажёры | 41 внешний интерактивный сервис по темам, блок «Потренируйся» в каждом модуле (`tools/trainers.json`) | ✅ |
+| Проверки | `tools/check_content.py`: валидация квизов, модулей и тренажёров; `mkdocs build --strict` | ✅ M0 |
+| CI | GitHub Actions: проверка контента → строгая сборка → артефакт | ✅ работает |
+| Хостинг | Render Static Site (бесплатно), автодеплой из `main`; `render.yaml` — описание для Blueprint (заголовки безопасности — в M7) | ✅ работает |
 | Тесты | pytest для инструментов сборки | ⏳ M2 |
 | Nginx / HTTPS | конфиг и заголовки безопасности | ⏳ M5 |
 | Docker | multi-stage образ (сборка → nginx), non-root | ⏳ M6 |
@@ -34,7 +37,7 @@ flowchart LR
   Dev[Разработчик: VS Code + WSL2] -- git push --> GH[(GitHub)]
   Dev -- git push --> GL[(GitLab: зеркало)]
   GH -- Actions --> CI[check_content + mkdocs build --strict]
-  GH -- Blueprint --> R[Render Static Site]
+  GH -- автодеплой --> R[Render Static Site]
   R --> U[Студент: браузер, прогресс в localStorage]
 ```
 

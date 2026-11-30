@@ -1,0 +1,552 @@
+[
+ {
+  "id": "bandit",
+  "name": "OverTheWire: Bandit",
+  "url": "https://overthewire.org/wargames/bandit/",
+  "topic": "Linux",
+  "what": "Варгейм через SSH: 30+ уровней, на каждом нужно найти пароль к следующему. Файлы, права, поиск, потоки, SSH.",
+  "level": "новичок → средний",
+  "modules": [
+   "m1",
+   "m3"
+  ],
+  "lang": "en",
+  "access": "бесплатно, без регистрации"
+ },
+ {
+  "id": "linuxsurvival",
+  "name": "Linux Survival",
+  "url": "https://linuxsurvival.com/",
+  "topic": "Linux",
+  "what": "Интерактивный учебник в 4 модулях: навигация, файлы, права, процессы. Ошибиться не страшно.",
+  "level": "новичок",
+  "modules": [
+   "m1"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "linuxjourney",
+  "name": "Linux Journey",
+  "url": "https://linuxjourney.com/",
+  "topic": "Linux",
+  "what": "Короткие уроки с упражнениями и мини-тестами: от командной строки до процессов, пакетов и сети.",
+  "level": "новичок",
+  "modules": [
+   "m1"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "terminus",
+  "name": "Terminus (MIT)",
+  "url": "https://web.mit.edu/mprat/Public/web/Terminus/Web/main.html",
+  "topic": "Linux",
+  "what": "Текстовая игра-квест: ls, cd, mv, cp в волшебном мире. Хороша на первый день.",
+  "level": "новичок",
+  "modules": [
+   "m1"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "bashcrawl",
+  "name": "bashcrawl",
+  "url": "https://gitlab.com/slackermedia/bashcrawl",
+  "topic": "Linux",
+  "what": "«Подземелье» из папок, которое проходят командами терминала. Скачивается и запускается в WSL.",
+  "level": "новичок",
+  "modules": [
+   "m1"
+  ],
+  "lang": "en",
+  "access": "бесплатно, open source"
+ },
+ {
+  "id": "cmdchallenge",
+  "name": "Command Challenge",
+  "url": "https://cmdchallenge.com/",
+  "topic": "Linux",
+  "what": "Задачи «решите одной командой bash»: поиск, сортировка, обработка текста. Проверка автоматическая.",
+  "level": "средний",
+  "modules": [
+   "m1",
+   "m2"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "sadservers",
+  "name": "SadServers",
+  "url": "https://sadservers.com/",
+  "topic": "Linux",
+  "what": "Сломанные серверы в браузере: «не стартует сервис», «кончился диск», «не пускает SSH». Почти настоящие инциденты.",
+  "level": "средний → продвинутый",
+  "modules": [
+   "m1",
+   "m11"
+  ],
+  "lang": "en",
+  "access": "есть бесплатные сценарии, нужен аккаунт"
+ },
+ {
+  "id": "explainshell",
+  "name": "explainshell",
+  "url": "https://explainshell.com/",
+  "topic": "Linux",
+  "what": "Разбирает любую команду на части и показывает справку из man к каждому флагу.",
+  "level": "все уровни",
+  "modules": [
+   "m1",
+   "m2"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "vimadv",
+  "name": "Vim Adventures",
+  "url": "https://vim-adventures.com/",
+  "topic": "Linux",
+  "what": "Игра, где героя водят клавишами Vim. Нужна, чтобы не застрять в vim на сервере.",
+  "level": "новичок",
+  "modules": [
+   "m1"
+  ],
+  "lang": "en",
+  "access": "первые уровни бесплатно"
+ },
+ {
+  "id": "killercoda",
+  "name": "Killercoda: Playgrounds",
+  "url": "https://killercoda.com/playgrounds",
+  "topic": "Linux / Docker / K8s",
+  "what": "Готовые Linux-, Docker- и Kubernetes-машины прямо в браузере, плюс сценарии с автопроверкой.",
+  "level": "все уровни",
+  "modules": [
+   "m1",
+   "m6",
+   "m10"
+  ],
+  "lang": "en",
+  "access": "бесплатный тариф, нужен аккаунт"
+ },
+ {
+  "id": "shellcheck",
+  "name": "ShellCheck",
+  "url": "https://www.shellcheck.net/",
+  "topic": "Bash / Python",
+  "what": "Линтер bash-скриптов: вставьте скрипт и получите ошибки с объяснением.",
+  "level": "все уровни",
+  "modules": [
+   "m2"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "exercism-bash",
+  "name": "Exercism: Bash",
+  "url": "https://exercism.org/tracks/bash",
+  "topic": "Bash / Python",
+  "what": "Задачи по bash с автотестами и менторским ревью.",
+  "level": "новичок → средний",
+  "modules": [
+   "m2"
+  ],
+  "lang": "en",
+  "access": "бесплатно, нужен аккаунт"
+ },
+ {
+  "id": "checkio",
+  "name": "CheckiO (Python)",
+  "url": "https://py.checkio.org/",
+  "topic": "Bash / Python",
+  "what": "Игра-карта с задачами на Python, можно смотреть чужие решения.",
+  "level": "новичок → средний",
+  "modules": [
+   "m2"
+  ],
+  "lang": "en",
+  "access": "бесплатно, нужен аккаунт"
+ },
+ {
+  "id": "codewars",
+  "name": "Codewars",
+  "url": "https://www.codewars.com/",
+  "topic": "Bash / Python",
+  "what": "Задачи-«каты» с рангами на Python и Bash.",
+  "level": "все уровни",
+  "modules": [
+   "m2"
+  ],
+  "lang": "en",
+  "access": "бесплатно, нужен аккаунт"
+ },
+ {
+  "id": "regexone",
+  "name": "RegexOne",
+  "url": "https://regexone.com/",
+  "topic": "Регулярные выражения",
+  "what": "Интерактивный учебник регулярных выражений по шагам.",
+  "level": "новичок",
+  "modules": [
+   "m1",
+   "m2"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "regexcross",
+  "name": "Regex Crossword",
+  "url": "https://regexcrossword.com/",
+  "topic": "Регулярные выражения",
+  "what": "Кроссворды, где подсказки — это регулярные выражения.",
+  "level": "новичок → средний",
+  "modules": [
+   "m2"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "regex101",
+  "name": "regex101",
+  "url": "https://regex101.com/",
+  "topic": "Регулярные выражения",
+  "what": "Песочница: подсвечивает совпадения и объясняет каждую часть выражения.",
+  "level": "все уровни",
+  "modules": [
+   "m1",
+   "m2"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "subnetting",
+  "name": "Subnetting Practice",
+  "url": "https://subnettingpractice.com/",
+  "topic": "Сети",
+  "what": "Бесконечный генератор задач на подсети: маска, сеть, broadcast, число хостов.",
+  "level": "новичок → средний",
+  "modules": [
+   "m3",
+   "m8"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "subnetipv4",
+  "name": "SubnetIPv4",
+  "url": "https://subnetipv4.com/",
+  "topic": "Сети",
+  "what": "Тренажёр и шпаргалки по IPv4-подсетям и CIDR.",
+  "level": "новичок",
+  "modules": [
+   "m3"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "messwithdns",
+  "name": "Mess With DNS",
+  "url": "https://messwithdns.net/",
+  "topic": "Сети",
+  "what": "Вам дают настоящий поддомен: создавайте записи A/CNAME/MX и смотрите, как резолверы ходят по DNS.",
+  "level": "новичок → средний",
+  "modules": [
+   "m3"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "howdns",
+  "name": "How DNS Works",
+  "url": "https://howdns.works/",
+  "topic": "Сети",
+  "what": "Комикс о том, как работает DNS-запрос, от браузера до корневых серверов.",
+  "level": "новичок",
+  "modules": [
+   "m3"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "lgb",
+  "name": "Learn Git Branching",
+  "url": "https://learngitbranching.js.org/?locale=ru_RU",
+  "topic": "Git",
+  "what": "Визуальная игра: ветки, merge, rebase, cherry-pick, remote. Есть русский язык.",
+  "level": "новичок → средний",
+  "modules": [
+   "m0",
+   "m4"
+  ],
+  "lang": "ru",
+  "access": "бесплатно"
+ },
+ {
+  "id": "ohmygit",
+  "name": "Oh My Git!",
+  "url": "https://ohmygit.org/",
+  "topic": "Git",
+  "what": "Карточная игра о Git с живым репозиторием внутри. Скачивается, работает на Windows.",
+  "level": "новичок",
+  "modules": [
+   "m0",
+   "m4"
+  ],
+  "lang": "en",
+  "access": "бесплатно, open source"
+ },
+ {
+  "id": "visgit",
+  "name": "Visualizing Git",
+  "url": "https://git-school.github.io/visualizing-git/",
+  "topic": "Git",
+  "what": "Вводите команды Git и видите, как меняется граф коммитов.",
+  "level": "новичок",
+  "modules": [
+   "m0",
+   "m4"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "ghskills",
+  "name": "GitHub Skills",
+  "url": "https://skills.github.com/",
+  "topic": "Git",
+  "what": "Курсы-репозитории: бот проверяет ваши PR и Actions прямо на GitHub.",
+  "level": "новичок → средний",
+  "modules": [
+   "m4",
+   "m7"
+  ],
+  "lang": "en",
+  "access": "бесплатно, нужен GitHub"
+ },
+ {
+  "id": "sqlacademy",
+  "name": "SQL Academy",
+  "url": "https://sql-academy.org/ru",
+  "topic": "SQL",
+  "what": "Интерактивный курс и тренажёр SQL на русском, с проверкой запросов.",
+  "level": "новичок → средний",
+  "modules": [
+   "m5"
+  ],
+  "lang": "ru",
+  "access": "бесплатно (есть платные функции)"
+ },
+ {
+  "id": "sqlex",
+  "name": "SQL-EX",
+  "url": "https://www.sql-ex.ru/",
+  "topic": "SQL",
+  "what": "Классический русский тренажёр SQL: сотни задач с рейтингом.",
+  "level": "средний",
+  "modules": [
+   "m5"
+  ],
+  "lang": "ru",
+  "access": "бесплатно"
+ },
+ {
+  "id": "sqlbolt",
+  "name": "SQLBolt",
+  "url": "https://sqlbolt.com/",
+  "topic": "SQL",
+  "what": "Короткие интерактивные уроки SQL с упражнениями.",
+  "level": "новичок",
+  "modules": [
+   "m5"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "sqlmurder",
+  "name": "SQL Murder Mystery",
+  "url": "https://mystery.knightlab.com/",
+  "topic": "SQL",
+  "what": "Детектив: раскройте убийство SQL-запросами к базе полиции.",
+  "level": "новичок → средний",
+  "modules": [
+   "m5"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "pwd",
+  "name": "Play with Docker",
+  "url": "https://labs.play-with-docker.com/",
+  "topic": "Docker / K8s",
+  "what": "Бесплатные Docker-хосты в браузере на 4 часа. К ним есть уроки на training.play-with-docker.com.",
+  "level": "новичок → средний",
+  "modules": [
+   "m6"
+  ],
+  "lang": "en",
+  "access": "бесплатно, нужен Docker ID; из РФ возможны ограничения"
+ },
+ {
+  "id": "iximiuz",
+  "name": "iximiuz Labs",
+  "url": "https://labs.iximiuz.com/",
+  "topic": "Docker / K8s",
+  "what": "Задачи и песочницы по Linux, контейнерам и Kubernetes с автопроверкой; глубоко «под капотом».",
+  "level": "средний → продвинутый",
+  "modules": [
+   "m6",
+   "m10"
+  ],
+  "lang": "en",
+  "access": "бесплатный тариф, нужен аккаунт"
+ },
+ {
+  "id": "pwk",
+  "name": "Play with Kubernetes",
+  "url": "https://labs.play-with-k8s.com/",
+  "topic": "Docker / K8s",
+  "what": "Временный кластер Kubernetes в браузере.",
+  "level": "средний",
+  "modules": [
+   "m10"
+  ],
+  "lang": "en",
+  "access": "бесплатно, нужен Docker ID или GitHub"
+ },
+ {
+  "id": "killer-cka",
+  "name": "Killercoda: CKA",
+  "url": "https://killercoda.com/killer-shell-cka",
+  "topic": "Docker / K8s",
+  "what": "Сценарии в стиле экзамена CKA с автопроверкой.",
+  "level": "средний → продвинутый",
+  "modules": [
+   "m10"
+  ],
+  "lang": "en",
+  "access": "бесплатно, нужен аккаунт"
+ },
+ {
+  "id": "yamllint",
+  "name": "YAML Lint",
+  "url": "https://www.yamllint.com/",
+  "topic": "YAML / JSON",
+  "what": "Проверка и форматирование YAML: удобно для пайплайнов, Ansible и манифестов.",
+  "level": "все уровни",
+  "modules": [
+   "m7",
+   "m9",
+   "m10"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "jsonpath",
+  "name": "JSONPath Finder",
+  "url": "https://jsonpathfinder.com/",
+  "topic": "YAML / JSON",
+  "what": "Кликаете по JSON и получаете путь к значению. Пригодится для jq и kubectl -o jsonpath.",
+  "level": "новичок",
+  "modules": [
+   "m2",
+   "m10"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "killer-tf",
+  "name": "Killercoda: Terraform",
+  "url": "https://killercoda.com/terraform",
+  "topic": "Terraform",
+  "what": "Сценарии Terraform в браузере, без установки.",
+  "level": "новичок → средний",
+  "modules": [
+   "m8"
+  ],
+  "lang": "en",
+  "access": "бесплатно, нужен аккаунт"
+ },
+ {
+  "id": "hc-tf",
+  "name": "HashiCorp Tutorials",
+  "url": "https://developer.hashicorp.com/terraform/tutorials",
+  "topic": "Terraform",
+  "what": "Официальные пошаговые уроки Terraform.",
+  "level": "новичок → средний",
+  "modules": [
+   "m8"
+  ],
+  "lang": "en",
+  "access": "бесплатно; из РФ сайт и загрузки HashiCorp могут быть недоступны"
+ },
+ {
+  "id": "grafanaplay",
+  "name": "Grafana Play",
+  "url": "https://play.grafana.org/",
+  "topic": "Мониторинг",
+  "what": "Публичная Grafana с готовыми дашбордами: можно смотреть, как они устроены.",
+  "level": "новичок",
+  "modules": [
+   "m11"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "promdemo",
+  "name": "Prometheus Demo",
+  "url": "https://prometheus.demo.prometheus.io/",
+  "topic": "Мониторинг",
+  "what": "Официальный демо-Prometheus: пишите PromQL-запросы к живым метрикам.",
+  "level": "новичок → средний",
+  "modules": [
+   "m11"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ },
+ {
+  "id": "picoctf",
+  "name": "picoCTF",
+  "url": "https://picoctf.org/",
+  "topic": "Безопасность",
+  "what": "Учебные CTF-задачи: веб, криптография, форензика, Linux.",
+  "level": "новичок → средний",
+  "modules": [
+   "m12"
+  ],
+  "lang": "en",
+  "access": "бесплатно, нужен аккаунт"
+ },
+ {
+  "id": "natas",
+  "name": "OverTheWire: Natas",
+  "url": "https://overthewire.org/wargames/natas/",
+  "topic": "Безопасность",
+  "what": "Варгейм по веб-безопасности: уязвимости сайтов по уровням.",
+  "level": "средний",
+  "modules": [
+   "m12"
+  ],
+  "lang": "en",
+  "access": "бесплатно"
+ }
+]

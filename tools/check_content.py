@@ -16,6 +16,16 @@ for md in docs.rglob("*.md"):
         if qid not in quizzes: errors.append(f"{md.relative_to(root)}: нет квиза {qid}")
 mods = json.loads((root / "tools/modules.json").read_text(encoding="utf-8"))
 if sum(m["hours"] for m in mods) != 500: errors.append("сумма часов модулей != 500")
+tr = json.loads((root / "tools/trainers.json").read_text(encoding="utf-8"))
+ids = [t["id"] for t in tr]
+if len(ids) != len(set(ids)): errors.append("trainers.json: повторяющиеся id")
+for t in tr:
+    if not t["url"].startswith("https://"): errors.append(f"тренажёр {t['id']}: ссылка не https")
+    for x in t["modules"]:
+        if x not in {m["id"] for m in mods}: errors.append(f"тренажёр {t['id']}: нет модуля {x}")
+for m in mods:
+    if not any(m["id"] in t["modules"] for t in tr) and m["id"] not in ("m13",): errors.append(f"{m['id']}: нет ни одного тренажёра")
+print(f"тренажёров: {len(tr)}")
 print(f"квизов: {len(quizzes)}, вопросов: {sum(len(q['questions']) for q in quizzes.values())}, модулей: {len(mods)}")
 if errors:
     print("\n".join("ОШИБКА: " + e for e in errors)); sys.exit(1)
