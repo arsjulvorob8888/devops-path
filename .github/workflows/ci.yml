@@ -131,6 +131,68 @@ jobs:
             curl -fsSI "http://127.0.0.1:$p/" | grep -qi '^x-frame-options: DENY'
           done
 
+  k8s:
+    name: Kubernetes (helm lint, kind, чарт сайта, Ingress и Gateway API)
+    needs: [lint, build]
+    runs-on: ubuntu-latest
+    env:
+      KIND_VERSION: v0.33.0
+      KIND_SHA256: aee6151561422756b764a4ae28e7f44cda5af5a9eead3cc9985112b1de8d8e0d
+      HELM_VERSION: v4.3.2
+      HELM_SHA256: d1c0278d46beab79582d7e50f5b3dc206944ba8e577cde618513fd07daa53983
+      KUBECTL_VERSION: v1.37.3
+      KUBECTL_SHA256: 9a1b55af2795b25dd288dbef62387db9b5530087ab918d28c6ad067f2e3cb07c
+      CPK_VERSION: "0.12.0"
+      CPK_SHA256: 5716aca8f01a85172c12f3b6329c70f151bec02c91b6f600c9f230845ee138e6
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - name: kind, kubectl, helm, cloud-provider-kind (сверка sha256)
+        run: |
+          mkdir -p "$HOME/bin" && cd "$HOME/bin"
+          curl -fsSLo kind "https://kind.sigs.k8s.io/dl/$KIND_VERSION/kind-linux-amd64"
+          curl -fsSLo kubectl "https://dl.k8s.io/release/$KUBECTL_VERSION/bin/linux/amd64/kubectl"
+          curl -fsSLo helm.tgz "https://get.helm.sh/helm-$HELM_VERSION-linux-amd64.tar.gz"
+          curl -fsSLo cpk.tgz "https://github.com/kubernetes-sigs/cloud-provider-kind/releases/download/v$CPK_VERSION/cloud-provider-kind_${CPK_VERSION}_linux_amd64.tar.gz"
+          printf '%s  %s\n' "$KIND_SHA256" kind "$KUBECTL_SHA256" kubectl "$HELM_SHA256" helm.tgz "$CPK_SHA256" cpk.tgz | sha256sum -c -
+          tar -xzf helm.tgz --strip-components=1 linux-amd64/helm && tar -xzf cpk.tgz cloud-provider-kind
+          chmod +x kind kubectl helm cloud-provider-kind
+          echo "$HOME/bin" >> "$GITHUB_PATH"
+      - run: helm lint charts/devops-path
+      - name: Образ сайта и кластер kind
+        run: |
+          docker build -q -t devops-path:ci .
+          kind create cluster --config k8s/kind.yaml --wait 120s
+          kind load docker-image devops-path:ci --name devops-path
+          nohup cloud-provider-kind > /tmp/cpk.log 2>&1 &
+      - name: helm install и helm test
+        run: |
+          helm upgrade --install site charts/devops-path -n devops-path --create-namespace \
+            --set image.tag=ci --wait --timeout 3m
+          helm test site -n devops-path
+      - name: Сайт через Ingress
+        run: |
+          for _ in $(seq 1 60); do
+            IP=$(kubectl -n devops-path get ingress site -o jsonpath='{.status.loadBalancer.ingress[0].ip}')
+            [ -n "$IP" ] && curl -fsS -m 3 "http://$IP/healthz" && break
+            sleep 2
+          done
+          curl -fsS "http://$IP/m10/" | grep -q '<title>'
+      - name: Сайт через Gateway API (HTTPRoute)
+        run: |
+          kubectl -n devops-path apply -f k8s/gateway.yaml
+          helm upgrade site charts/devops-path -n devops-path --reuse-values \
+            --set httpRoute.enabled=true --set ingress.enabled=false --wait
+          kubectl -n devops-path wait --for=condition=Programmed gateway/web --timeout=120s
+          GIP=$(kubectl -n devops-path get gateway web -o jsonpath='{.status.addresses[0].value}')
+          for _ in $(seq 1 30); do curl -fsS -m 3 "http://$GIP/healthz" && break; sleep 2; done
+          curl -fsS "http://$GIP/healthz"
+      - name: Отладочная информация при падении
+        if: failure()
+        run: |
+          kubectl get all,ingress,gateway,httproute -A || true
+          kubectl -n devops-path describe pods || true
+          tail -50 /tmp/cpk.log || true
+
   image:
     name: Docker-образ сайта (сборка, smoke-тест, trivy)
     needs: [lint, build]

@@ -13,6 +13,8 @@ services:
         - "*.md.bak"
         - infra/**
         - ansible/**
+        - charts/**
+        - k8s/**
     headers:
       - path: /*
         name: Content-Security-Policy
