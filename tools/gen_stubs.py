@@ -35,6 +35,7 @@ for topic, items in topics.items():
 | 🐘 Угадай команду psql/SQL | Метакоманды psql, роли, GRANT, индексы, pg_dump | [M5 · урок 4](m5/04-postgresql-osnovy.md) |
 | 🐳 Угадай docker-команду | run, logs, exec, build, тома, сети, compose, tag | [M6 · урок 1](m6/01-konteynery.md) |
 | ⚙️ Угадай строку CI | GitHub Actions и GitLab CI: rules, when, extends, needs, permissions | [M7 · урок 5](m7/05-gitlab-ci.md) |
+| 🏗 Угадай команду Terraform | init, plan, apply -replace, state, import, fmt, test, workspaces | [M8 · урок 5](m8/05-peremennye-i-cikly.md) |
 
 """ + "\n".join(parts), encoding="utf-8")
 for m in mods:

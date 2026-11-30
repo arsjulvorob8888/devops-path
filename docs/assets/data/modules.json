@@ -135,7 +135,9 @@
    "Лабораторная: сеть и бастион в Cloud.ru Evolution",
    "Сравнение с Yandex Cloud"
   ],
-  "milestone": "Каталог infra/ и зеркало сайта в Cloud.ru"
+  "milestone": "Каталог infra/ и зеркало сайта в Cloud.ru",
+  "status": "open",
+  "lessons": 9
  },
  {
   "id": "m9",
