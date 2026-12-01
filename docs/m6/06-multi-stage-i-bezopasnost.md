@@ -30,7 +30,7 @@ flowchart LR
 
 ## Практика (4 ч) — образ сайта devops-path
 
-В корне своего репозитория `devops-path`:
+В корне своего репозитория `DevOps-MyPath`:
 
 ```bash
 mkdir -p nginx

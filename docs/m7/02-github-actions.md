@@ -83,7 +83,7 @@ jobs:
 
 ### 4. Линтеры в CI сайта курса (2 ч)
 
-В репозитории devops-path добавьте джоб `lint` параллельно `build` (так сделано в CI курса — см. `.github/workflows/ci.yml`):
+В репозитории DevOps-MyPath добавьте джоб `lint` параллельно `build` (так сделано в CI курса — см. `.github/workflows/ci.yml`):
 
 ```yaml
   lint:

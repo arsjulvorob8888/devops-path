@@ -136,7 +136,7 @@ cat www/index.html                                      # <h1>devops-path 0.9.0<
 
 ## 🏁 Веха проекта M9
 
-!!! success "Что сделать в своём репозитории devops-path"
+!!! success "Что сделать в своём репозитории DevOps-MyPath"
     1. Каталог `ansible/` по образцу [курса](https://github.com/arsjulvorob8888/devops-path/tree/main/ansible): роль `web` (nginx, заголовки, `/healthz`, деплой `site.tar.gz`, ufw), инвентари `lab.ini` и `cloudru.ini.example`, `requirements.yml`.
     2. `ansible-lint` с профилем `production` без ошибок.
     3. Джоб `ansible` в CI: два контейнера, два прогона, второй — `changed=0`, `curl /healthz`.

@@ -33,7 +33,7 @@ flowchart LR
   R -- да --> M["Squash & merge в main"] --> D["автодеплой на Render"]
 ```
 
-## Практика (2 ч) — свой репозиторий devops-path
+## Практика (2 ч) — свой репозиторий DevOps-MyPath
 
 1. **Шаблон PR.** Создайте `.github/pull_request_template.md`:
 

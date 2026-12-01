@@ -54,12 +54,12 @@ gh release create v0.4.0 --notes-from-tag   # или вручную: GitHub → 
 
 1. Зарегистрируйтесь на [gitlab.com](https://gitlab.com/users/sign_up) (бесплатный план). Включите двухфакторную аутентификацию.
 2. Добавьте SSH-ключ из урока M3.6: **User settings → SSH Keys**.
-3. Создайте пустой проект `devops-path` (**New project → Create blank project**, без README).
+3. Создайте пустой проект `DevOps-MyPath` (**New project → Create blank project**, без README). Имя совпадает с репозиторием практики на GitHub.
 4. Настройте пуш сразу в два места:
 
     ```bash
-    git remote set-url --add --push origin git@github.com:arsjulvorob8888/devops-path.git
-    git remote set-url --add --push origin git@gitlab.com:ВАШ_ЛОГИН/devops-path.git
+    git remote set-url --add --push origin git@github.com:ВАШ_ЛОГИН/DevOps-MyPath.git
+    git remote set-url --add --push origin git@gitlab.com:ВАШ_ЛОГИН/DevOps-MyPath.git
     git remote -v                # у origin два push-адреса
     git push origin main --tags  # улетит и в GitHub, и в GitLab
     ```
