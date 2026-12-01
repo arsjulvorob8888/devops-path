@@ -56,6 +56,7 @@ assert w.ping_cfg("https://evil.example/hook", token, csp_on) is None
 assert w.ping_cfg(good, token, csp_on) == {"url": good, "bearer": token}
 assert w.ping_cfg("https://api2.cursor.sh/hook", "", csp_on) == {"url": "https://api2.cursor.sh/hook"}
 assert w.ping_cfg("https://api2.cursor.sh/hook", "bad\ntoken", csp_on) is None
+assert w.ping_cfg("https://api2.cursor.sh:443:443/hook", "", csp_on) is None
 
 try:
     stdout, text = run({})
@@ -76,6 +77,7 @@ try:
         "http://api2.cursor.sh/hook",
         "https://user:pw@" + "api2.cursor.sh/hook",
         "https://api2.cursor.sh.evil/hook",
+        "https://api2.cursor.sh:443:443/hook",
     ):
         stdout, text = run({"PROGRESS_PING_URL": bad, "PROGRESS_PING_BEARER": token})
         assert ping_line(text) is None, bad

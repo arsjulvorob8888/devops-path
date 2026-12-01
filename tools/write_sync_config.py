@@ -23,9 +23,13 @@ def ping_cfg(url, bearer, csp):
     bearer = (bearer or "").strip()
     if not url:
         return None
-    u = urllib.parse.urlsplit(url)
-    host = (u.hostname or "").rstrip(".").lower()
-    if u.scheme != "https" or host != "api2.cursor.sh" or u.username or u.password or (u.port and u.port != 443):
+    try:
+        u = urllib.parse.urlsplit(url)
+        host = (u.hostname or "").rstrip(".").lower()
+        port, username, password, scheme = u.port, u.username, u.password, u.scheme
+    except ValueError:
+        return None
+    if scheme != "https" or host != "api2.cursor.sh" or username or password or (port and port != 443):
         return None
     if PING_ORIGIN not in (csp or ""):
         return None
