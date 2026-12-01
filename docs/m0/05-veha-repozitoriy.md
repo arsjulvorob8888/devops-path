@@ -25,7 +25,9 @@ flowchart LR
 
 ### Шаг 1. Создайте репозиторий на GitHub (15 мин)
 
-На GitHub: **New repository** → имя `devops-path` → **Public** → *не* ставьте галочки README, .gitignore и license, мы создадим их сами → **Create repository**.
+Сайт курса живёт в репозитории [arsjulvorob8888/devops-path](https://github.com/arsjulvorob8888/devops-path), адрес сайта — https://devops-path-f3e3.onrender.com. Ваш репозиторий практики — `DevOps-MyPath`: в него вы коммитите работу по модулям. Не называйте проект на GitHub и GitLab `devops-path` и не кладите файлы практики в репозиторий курса. Имя папки на диске может отличаться от имени репозитория: команды ниже остаются в `~/projects/devops-path`, а адрес remote должен быть `DevOps-MyPath`.
+
+На GitHub: **New repository** → имя `DevOps-MyPath` → **Public** → *не* ставьте галочки README, .gitignore и license, мы создадим их сами → **Create repository**.
 
 ### Шаг 2. Локальный проект (45 мин)
 
@@ -40,9 +42,9 @@ code .
 В VS Code создайте `README.md` по шаблону ниже и `docs/market-notes.md` со списком навыков из урока 1.
 
 ```markdown title="README.md — шаблон"
-# devops-path
+# DevOps-MyPath
 
-Учебная платформа по DevOps, которую я строю и сопровождаю как DevOps-проект.
+Практика и портфолио по курсу DevOps: слои, которые я добавляю в этот репозиторий сам. Сайт курса — отдельный проект.
 
 **Статус:** M0 — репозиторий и документация. Дальше: CI/CD, Docker, Terraform (Cloud.ru), мониторинг.
 
@@ -71,7 +73,7 @@ Telegram / почта
 git add .
 git status                     # проверьте, что лишнего нет
 git commit -m "docs: README, .gitignore и заметки о рынке"
-git remote add origin git@github.com:<ваш_логин>/devops-path.git
+git remote add origin git@github.com:<ваш_логин>/DevOps-MyPath.git
 git push -u origin main
 ```
 
@@ -79,11 +81,11 @@ git push -u origin main
 
 ### Шаг 4. Зеркало в GitLab (30 мин)
 
-Создайте на GitLab пустой публичный проект `devops-path` (без README). Затем добавьте второй адрес для push, чтобы каждый `git push` уходил в оба сервиса:
+Создайте на GitLab пустой публичный проект `DevOps-MyPath` (без README). Затем добавьте второй адрес для push, чтобы каждый `git push` уходил в оба сервиса:
 
 ```bash
-git remote set-url --add --push origin git@github.com:<ваш_логин>/devops-path.git
-git remote set-url --add --push origin git@gitlab.com:<ваш_логин>/devops-path.git
+git remote set-url --add --push origin git@github.com:<ваш_логин>/DevOps-MyPath.git
+git remote set-url --add --push origin git@gitlab.com:<ваш_логин>/DevOps-MyPath.git
 git remote -v        # fetch — GitHub, push — оба
 git push
 ```
@@ -92,7 +94,7 @@ git push
 
 В правой колонке репозитория нажмите ⚙ у блока **About**:
 
-- в описание впишите «Интерактивный DevOps-курс и мой DevOps-проект: CI/CD, Docker, Terraform, мониторинг»;
+- в описание впишите «Моя практика по курсу DevOps: CI/CD, Docker, Terraform, мониторинг»;
 - добавьте темы (topics): `devops`, `terraform`, `docker`, `ci-cd`, `mkdocs`;
 - закрепите репозиторий в профиле (**Customize your pins**).
 
@@ -116,7 +118,7 @@ git push
 ??? question "Расскажите о своём проекте."
     **Хороший ответ (структура на 2 минуты).**
 
-    1. Что это и зачем: «учебная платформа, которую я сопровождаю как продукт».
+    1. Что это и зачем: «репозиторий практики DevOps-MyPath, слои в нём я добавляю сам».
     2. Архитектура: схема из README.
     3. Что сделал лично я: 3–4 факта с цифрами, только реальными.
     4. Сложность, с которой столкнулся, и как решил: возьмите из `notes/`.

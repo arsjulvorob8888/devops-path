@@ -41,7 +41,7 @@ flowchart LR
 
 ## Практика (5 ч)
 
-1. Импортируйте репозиторий в GitLab: **New project → Import project → Repository by URL** (адрес GitHub-репозитория devops-path) или настройте зеркало. Аккаунт GitLab создан в M0.
+1. Импортируйте репозиторий в GitLab: **New project → Import project → Repository by URL** (адрес GitHub-репозитория `DevOps-MyPath`) или настройте зеркало. Аккаунт GitLab создан в M0.
 2. Положите в корень `.gitlab-ci.yml` (этот файл есть в репозитории курса):
 
 ```yaml

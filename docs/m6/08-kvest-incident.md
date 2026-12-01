@@ -123,7 +123,7 @@ curl -i http://127.0.0.1:8086/health     # Connection reset by peer
 
 ## 🏁 Веха проекта M6
 
-!!! success "Что сделать в своём репозитории devops-path"
+!!! success "Что сделать в своём репозитории DevOps-MyPath"
     1. `Dockerfile` (multi-stage, non-root, HEALTHCHECK), `.dockerignore` и `nginx/site.conf` из урока 6. Критерии: образ меньше 50 МБ, `trivy` без CRITICAL, `hadolint` без предупреждений.
     2. `compose.yaml`, который поднимает сайт на `127.0.0.1:8099` одной командой `docker compose up -d`.
     3. Образ `ghcr.io/<логин>/devops-path:0.6.0` и `sha-<коммит>` в GHCR, пакет публичный (урок 7).

@@ -131,11 +131,11 @@ actionlint                    # что видит линтер?
 
 ## 🏁 Веха проекта M7
 
-!!! success "Что сделать в своём репозитории devops-path"
+!!! success "Что сделать в своём репозитории DevOps-MyPath"
     1. `.github/workflows/ci.yml`: джобы `lint` (actionlint, yamllint, `check_headers.py`), `build` (проверки контента, `mkdocs build --strict`), `image` (buildx с кэшем, smoke-тест, trivy, публикация в GHCR по тегу `v*`). Сторонние actions закреплены по SHA, `permissions` минимальные. Эталон — [CI репозитория курса](https://github.com/arsjulvorob8888/devops-path/blob/main/.github/workflows/ci.yml).
     2. `.gitlab-ci.yml` и свой раннер в Docker: пайплайн в GitLab зелёный (урок 5–6).
     3. Заголовки безопасности в `render.yaml` и `nginx/site.conf`, CSP проверена в браузере, `curl -sI` показывает их на проде (урок 7).
-    4. Бейдж CI в README: `![CI](https://github.com/<логин>/devops-path/actions/workflows/ci.yml/badge.svg)`.
+    4. Бейдж CI в README: `![CI](https://github.com/<логин>/DevOps-MyPath/actions/workflows/ci.yml/badge.svg)`.
     5. Тег `v0.7.0` → образ `ghcr.io/<логин>/devops-path:0.7.0` опубликован пайплайном, а не руками. Запись в CHANGELOG.
 
 <div class="dp-done" data-id="m7-milestone" data-xp="100" data-label="Веха M7: пайплайн lint → тесты → образ → деплой"></div>

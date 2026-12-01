@@ -11,7 +11,7 @@ DevOps — это автоматизация. Всё, что делается р
 | [3. Bash в бою: аргументы, trap, расписание](03-bash-v-boyu.md) | 5 ч | WSL2, systemd timer | — |
 | [4. Python: основы и окружение](04-python-osnovy.md) | 5 ч | WSL2, VS Code | 🐍 Что выведет Python? |
 | [5. Python-автоматизация](05-python-avtomatizaciya.md) | 5 ч | health-check сайта | — |
-| [6. pytest и веха проекта](06-pytest-i-veha.md) | 4 ч | репозиторий devops-path | +100 XP |
+| [6. pytest и веха проекта](06-pytest-i-veha.md) | 4 ч | репозиторий DevOps-MyPath | +100 XP |
 | [7. Квест «Бэкап, которого не было»](07-kvest-incident.md) | 2 ч | WSL2 | +100 XP |
 
 ```mermaid
@@ -20,7 +20,7 @@ flowchart LR
 ```
 
 !!! success "Веха портфолио-проекта"
-    В репозитории `devops-path` появляются `tools/quizlib.py`, `tests/` с тестами pytest, цель `make test` и шаг `pytest` в GitHub Actions. Ещё один скрипт из уроков ляжет в `scripts/`. Подробно — в [уроке 6](06-pytest-i-veha.md#-веха-проекта-m2).
+    В репозитории `DevOps-MyPath` появляются `tools/quizlib.py`, `tests/` с тестами pytest, цель `make test` и шаг `pytest` в GitHub Actions. Ещё один скрипт из уроков ляжет в `scripts/`. Подробно — в [уроке 6](06-pytest-i-veha.md#-веха-проекта-m2).
 
 ## 🎮 Потренируйся
 

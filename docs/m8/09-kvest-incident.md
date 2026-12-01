@@ -113,7 +113,7 @@ terraform plan        # Plan: 3 to add, 0 to change, 2 to destroy.
 
 ## 🏁 Веха проекта M8
 
-!!! success "Что сделать в своём репозитории devops-path"
+!!! success "Что сделать в своём репозитории DevOps-MyPath"
     1. Каталог `infra/` по образцу [курса](https://github.com/arsjulvorob8888/devops-path/tree/main/infra): VPC, подсеть, группы безопасности, модуль `vm`, бастион и ВМ-зеркало с образом сайта из M7.
     2. Remote state в Object Storage Cloud.ru с версионированием и `use_lockfile` (урок 4).
     3. `terraform test` с моком провайдера и джоб `terraform` в CI: fmt, validate, test.

@@ -100,7 +100,7 @@ quest-check-m5
 
 ## 🏁 Веха проекта M5
 
-!!! success "Что сделать в своём репозитории devops-path"
+!!! success "Что сделать в своём репозитории DevOps-MyPath"
     1. `nginx/devops-path.conf` — конфиг сайта: редирект на HTTPS, `ssl_*`, `/healthz`, gzip, заголовки безопасности с `always` (урок 3). Проверка: `sudo nginx -t` и `curl -I` с заголовками.
     2. `scripts/pg_backup.sh` — бэкап с ротацией и проверкой `pg_restore --list` (урок 5).
     3. `notes/web-stack.md`: схема «клиент → nginx → приложение → PostgreSQL» в Mermaid и таблица «код ответа → где искать».

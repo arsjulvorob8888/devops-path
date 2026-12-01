@@ -74,7 +74,7 @@ git log --oneline | head -15
 
 ## 🏁 Веха проекта M4
 
-!!! success "Что сделать в своём репозитории devops-path"
+!!! success "Что сделать в своём репозитории DevOps-MyPath"
     1. `.github/pull_request_template.md` и хотя бы 2 смерженных PR с зелёным CI (урок 3).
     2. Ruleset для `main`: PR обязателен, CI обязателен, force-push запрещён (урок 3, когда будете готовы работать только через PR).
     3. `CHANGELOG.md` в формате Keep a Changelog, аннотированный тег `v0.4.0` и GitHub Release (урок 5).

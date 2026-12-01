@@ -42,8 +42,8 @@ Docker, Docker Compose · Kubernetes (kind, k3s), Helm · Terraform (Cloud.ru Ev
 Ansible · Nginx, PostgreSQL · Prometheus, Grafana, Loki, Alertmanager ·
 gitleaks, trivy, Dependabot
 
-## Проект: devops-path — инфраструктура учебной платформы (2026)
-github.com/<логин>/devops-path · сайт: <адрес>
+## Проект: DevOps-MyPath — инфраструктура учебной платформы (2026)
+github.com/<логин>/DevOps-MyPath · сайт: <адрес>
 - Построил CI/CD на GitHub Actions из 8 джоб: линтеры, сборка, поиск секретов
   и уязвимостей, Terraform, Ansible, Helm в kind, мониторинг, сборка образа.
 - Упаковал сайт в Docker-образ на alpine от непривилегированного пользователя,
@@ -77,7 +77,7 @@ github.com/<логин>/devops-path · сайт: <адрес>
 
 ### 5. Профиль GitHub
 
-README профиля (репозиторий с именем вашего логина): одна строка о себе, стек, ссылка на devops-path и сайт. Закрепите devops-path первым. В README проекта — бейдж CI, ссылка на сайт, схема из `architecture/`, раздел «Что я здесь сделал».
+README профиля (репозиторий с именем вашего логина): одна строка о себе, стек, ссылка на DevOps-MyPath и сайт. Закрепите DevOps-MyPath первым. В README проекта — бейдж CI, ссылка на сайт, схема из `architecture/`, раздел «Что я здесь сделал».
 
 !!! warning "Частые ошибки"
     - **Список технологий без результатов.** «Docker, Kubernetes, Terraform» без того, что вы с ними сделали, — шум.
