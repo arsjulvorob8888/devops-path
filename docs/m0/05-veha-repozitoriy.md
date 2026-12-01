@@ -79,16 +79,244 @@ git push -u origin main
 
 Обновите страницу репозитория: файлы на месте.
 
+### Разбор из практики: первый репозиторий и отклонённый push
+
+Реальная история из урока 5. Локальная папка `~/projects/devops-path`, удалённый репозиторий на GitHub — `DevOps-MyPath` (имя `devops-path` уже занято репозиторием самого курса).
+
+#### 1. `git add .` сработала не на весь проект
+
+VS Code и терминал были открыты в `~/projects/devops-path/notes`, а не в корне проекта. Точка в `git add .` означает «всё в текущей папке и ниже», а не «весь репозиторий».
+
+```text
+~/projects/devops-path/notes$ git commit -m "docs: README.md .gitignore b заметки о рынке"
+[main (root-commit) 1b3eb95] docs: README.md .gitignore b заметки о рынке
+ 2 files changed, 27 insertions(+)
+ create mode 100644 notes/.gitignore
+ create mode 100644 notes/README.md
+```
+
+В первый коммит попали только `notes/.gitignore` и `notes/README.md`. Корневых `README.md` и `.gitignore` не было, `docs/market-notes.md` тоже.
+
+Как проверить, из какой папки идёт команда: приглашение терминала (`.../notes$`) и `pwd`. Перед коммитом всегда смотрите `git status`.
+
+#### 2. Повторный коммит ничего не дал
+
+Папку открыли правильно, но Git уже запомнил файлы там, где они лежали:
+
+```text
+$ git add .
+$ git status
+On branch main
+nothing to commit, working tree clean
+```
+
+`working tree clean` значит: отличий от последнего коммита нет. Новый коммит появится, только если что-то изменить или перенести.
+
+#### 3. Файлы перенесли через `git mv`, не через новый `git add`
+
+```bash
+cd ~/projects/devops-path
+git mv notes/README.md README.md
+git mv notes/.gitignore .gitignore
+git status
+```
+
+```text
+Changes to be committed:
+        renamed:    notes/.gitignore -> .gitignore
+        renamed:    notes/README.md -> README.md
+```
+
+`git mv` и перемещает файл на диске, и сразу готовит перенос к коммиту.
+
+Затем в корень добавили `docs/market-notes.md` и сделали второй коммит:
+
+```text
+6b4f768 docs: перенести README и .gitignore в корень, добавить заметки о рынке
+```
+
+#### 4. На GitHub уже была другая история: LICENSE
+
+Пока работали локально, на пустом GitHub через веб-форму создали файл `LICENSE` (шаблон MIT). Это отдельный корневой коммит `6296fd1` «Add MIT License to the project». Общего предка с локальной историей `1b3eb95` → `6b4f768` у него нет.
+
+#### 5. `git push` отклонён
+
+GitHub отказался принять локальную `main`, потому что на сервере есть коммит, которого нет локально. `git push --force` здесь не используют: он стёр бы LICENSE.
+
+#### 6. Обычный `git pull` не прошёл, нужен был merge двух историй
+
+Первая попытка:
+
+```bash
+git pull origin main --allow-unrelated-histories --no-edit
+```
+
+```text
+fatal: Need to specify how to reconcile divergent branches.
+hint: git config pull.rebase false
+```
+
+Глобальную настройку `pull.rebase` не меняли. Сработала команда с явным merge:
+
+```bash
+git pull origin main --allow-unrelated-histories --no-edit --no-rebase
+```
+
+Появился merge-коммит `bae9899` «Merge branch 'main' of github.com:arsjulvorob8888/DevOps-MyPath». Файлы не пересекались: на GitHub был только `LICENSE`, локально его не было.
+
+#### 7. После merge push прошёл
+
+```text
+bae9899 Merge branch 'main' of github.com:arsjulvorob8888/DevOps-MyPath
+6b4f768 docs: перенести README и .gitignore в корень, добавить заметки о рынке
+1b3eb95 docs: README.md .gitignore b заметки о рынке
+6296fd1 (origin/main) Add MIT License to the project
+```
+
+`origin/main` ещё указывал на `6296fd1`. Локальный `main` уже содержал и этот коммит, и свои, поэтому отправка не затирала лицензию.
+
+```bash
+git push -u origin main
+```
+
+```text
+To github.com:arsjulvorob8888/DevOps-MyPath.git
+   6296fd1..bae9899  main -> main
+Branch 'main' set up to track remote branch 'main' from 'origin'.
+```
+
+`-u` запоминает связку с `origin/main`. Дальше достаточно `git push`.
+
+#### 8. Что видно на GitHub после push
+
+В корне: `LICENSE`, `README.md`, `.gitignore`, папка `docs`. Под README появилась метка MIT license. Кнопка Add file стала зелёной: у пустого репозитория её нет, там ссылка «creating a new file».
+
+Папки `notes` на сайте нет. Git не хранит пустые папки. Она появится, когда в ней будет хотя бы один файл.
+
+#### Чек-лист на следующий раз
+
+- Смотрите `pwd` и приглашение терминала, прежде чем `git add .`.
+- Перед коммитом — `git status`, перед отправкой — `git remote -v`.
+- `nothing to commit, working tree clean` не значит, что файлы лежат там, где нужно.
+- Файл не в той папке — `git mv`, а не новый файл и не `git add` поверх.
+- `! [rejected] ... (fetch first)` — сначала `git fetch` и посмотреть, что на сервере. Не `git push --force`.
+- Две истории без общего начала — `git pull ... --allow-unrelated-histories --no-rebase`, если файлы не пересекаются.
+- Пустая папка на GitHub не появится.
+
 ### Шаг 4. Зеркало в GitLab (30 мин)
 
-Создайте на GitLab пустой публичный проект `DevOps-MyPath` (без README). Затем добавьте второй адрес для push, чтобы каждый `git push` уходил в оба сервиса:
+Создайте на GitLab пустой публичный проект `DevOps-MyPath` (без README). Не ставьте «Initialize repository with a README», Visibility — Public. В адресе GitLab будет slug строчными из поля Project slug: для имени `DevOps-MyPath` это `devops-mypath`, его и подставьте вместо `<slug>`. Затем добавьте второй адрес для push, чтобы каждый `git push` уходил в оба сервиса:
 
 ```bash
 git remote set-url --add --push origin git@github.com:<ваш_логин>/DevOps-MyPath.git
-git remote set-url --add --push origin git@gitlab.com:<ваш_логин>/DevOps-MyPath.git
+git remote set-url --add --push origin git@gitlab.com:<ваш_логин>/<slug>.git
 git remote -v        # fetch — GitHub, push — оба
 git push
 ```
+
+### Разбор из практики: зеркало в GitLab и снова `fetch first`
+
+Продолжение той же истории, 01.12.2026, вечер МСК. Задача шага 4: пустой публичный проект GitLab и `git push` сразу в GitHub и GitLab.
+
+#### 1. Какой проект создавать в GitLab
+
+Имя проекта `DevOps-MyPath`. В форме GitLab видно:
+
+- **Project slug** становится `devops-mypath` (строчными). Адрес репозитория — `git@gitlab.com:<логин>/devops-mypath.git`, даже если название с заглавными буквами.
+- **Visibility** нужен Public. Private работодатель не увидит.
+- Галочку **Initialize repository with a README** снять. Иначе GitLab сразу создаст свой первый коммит, и при push снова будут две истории без общего начала, как с LICENSE на GitHub.
+- Deployment target и SAST не нужны.
+
+Жёлтое предупреждение GitLab про пароль или personal access token относится только к HTTPS. Push по SSH (`git@gitlab.com:...`) его не требует. `ssh -T` к GitLab к этому моменту уже проходил.
+
+После Create project страница писала «The repository for this project is empty».
+
+#### 2. Два адреса для push у одного `origin`
+
+Fetch по-прежнему только с GitHub. Для push добавили оба адреса:
+
+```bash
+git remote set-url --add --push origin git@github.com:arsjulvorob8888/DevOps-MyPath.git
+git remote set-url --add --push origin git@gitlab.com:arsjulvorob/devops-mypath.git
+git remote -v
+```
+
+```text
+origin  git@github.com:arsjulvorob8888/DevOps-MyPath.git (fetch)
+origin  git@github.com:arsjulvorob8888/DevOps-MyPath.git (push)
+origin  git@gitlab.com:arsjulvorob/devops-mypath.git (push)
+```
+
+Важно добавить **оба** push-адреса. Если добавить только GitLab, Git перестанет пушить на GitHub: когда у remote заданы отдельные push URL, для push используются только они.
+
+Логин GitLab здесь `arsjulvorob`, логин GitHub `arsjulvorob8888`. Это разные сайты, совпадать они не обязаны.
+
+#### 3. Один `git push` пошёл в два места, GitHub отказал
+
+```text
+git push origin main
+To github.com:arsjulvorob8888/DevOps-MyPath.git
+ ! [rejected]        main -> main (fetch first)
+error: failed to push some refs to 'github.com:arsjulvorob8888/DevOps-MyPath.git'
+hint: Updates were rejected because the remote contains work that you do
+hint: not have locally.
+```
+
+Git всё равно отправил ту же `main` в GitLab. В 18:46 МСК GitLab создал ветку `main` с четырьмя коммитами до `bae9899`. Отказ одного адреса не откатывает успешный push на другой.
+
+#### 4. Почему GitHub отказал: правка README в браузере
+
+Это **не** случай с LICENSE. Истории связанные.
+
+В 16:10 МСК на GitHub в браузере изменили `README.md`, коммит `f0354d1` «Update README.md», родитель — `bae9899`. Заголовок стал `# DevOps-MyPath`. Локально `main` всё ещё была на `bae9899`, этого коммита не было. Поэтому `fetch first`.
+
+`git push --force` не нужен: он затёр бы правку README.
+
+#### 5. Забрать коммит с GitHub, затем дослать в GitLab
+
+`git pull`/`git fetch` идут по адресу **fetch**, то есть только на GitHub. GitLab как источник не используется.
+
+```bash
+git pull origin main --no-rebase
+```
+
+```text
+From github.com:arsjulvorob8888/DevOps-MyPath
+ * branch            main       -> FETCH_HEAD
+   bae9899..f0354d1  main       -> origin/main
+Updating bae9899..f0354d1
+Fast-forward
+ README.md | 5 +++--
+ 1 file changed, 3 insertions(+), 2 deletions(-)
+```
+
+`Fast-forward` значит: на сервере просто есть новые коммиты поверх наших, ветки не расходились. Merge-коммит не создаётся. `--allow-unrelated-histories` здесь не нужен.
+
+Потом снова:
+
+```bash
+git push origin main
+```
+
+GitHub ответил `Everything up-to-date`. GitLab в 18:48 МСК принял `bae9899..f0354d1  main -> main`. После этого на `main` в обоих сервисах одни и те же 5 коммитов, README начинается с `# DevOps-MyPath`.
+
+#### Чем этот отказ отличается от отказа с LICENSE
+
+| | LICENSE утром | README вечером |
+|---|---|---|
+| Что было на GitHub | отдельный корневой коммит `6296fd1`, общего предка нет | коммит `f0354d1` поверх уже общего `bae9899` |
+| Сообщение | rejected, нужны несвязанные истории | `fetch first` |
+| Что сделать | `git pull origin main --allow-unrelated-histories --no-edit --no-rebase`, появится merge | `git pull origin main --no-rebase`, будет `Fast-forward` |
+| Force | нет | нет |
+
+#### Чек-лист
+
+- В GitLab: пустой проект, без README, slug смотреть в форме, push по SSH.
+- После `git remote set-url --add --push` проверить `git remote -v`: fetch — GitHub, push — GitHub и GitLab.
+- `! [rejected] ... (fetch first)`: сначала `git fetch` / `git log origin/main`, понять, какой коммит на сервере. Не `--force`.
+- Связанная история, сервер впереди — `git pull --no-rebase`, ждать `Fast-forward`.
+- Несвязанная история — `--allow-unrelated-histories --no-rebase`, будет merge.
+- Один `origin` с двумя push URL может успешно запушить на один сервис и получить отказ на другом. Проверяйте оба вывода и обе веб-страницы.
 
 ### Шаг 5. Витрина (30 мин)
 
