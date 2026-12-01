@@ -1,6 +1,7 @@
 /* devops-path: игровой слой. Прогресс хранится в localStorage браузера (ключ devops-path:v1).
    Если при сборке задан PROGRESS_WRITER_URI, копия прогресса дополнительно уходит в Neon (только INSERT).
-   Сбой отправки никогда не трогает локальный прогресс. */
+   Если задан PROGRESS_PING_URL, после успешной копии уходит короткий сигнал наставнику.
+   Сбой отправки или сигнала никогда не трогает локальный прогресс. */
 (function () {
   "use strict";
   var KEY = "devops-path:v1";
@@ -14,19 +15,33 @@
 
   var LOG_MAX = 40;
   var SYNC = window.DP_SYNC || null;
+  var PING = window.DP_PING || null;
   var SQL = "INSERT INTO progress_copy (device_id, path, kind, xp, state) VALUES ($1,$2,$3,$4,$5::jsonb)";
 
   function load() {
     try { return Object.assign({ xp: 0, done: {}, quiz: {}, days: [] }, JSON.parse(localStorage.getItem(KEY) || "{}")); }
     catch (e) { return { xp: 0, done: {}, quiz: {}, days: [] }; }
   }
-  /* Сначала всегда localStorage, потом (необязательно) копия в Neon. */
-  function save(s, kind) {
+  /* Сначала всегда localStorage, потом (необязательно) копия в Neon, и только после неё — сигнал. */
+  function save(s, kind, signal) {
     localStorage.setItem(KEY, JSON.stringify(s));
     try { renderHud(); } catch (e) { /* HUD не критичен */ }
-    sync(kind || "save", s);
+    sync(kind || "save", s, signal);
   }
-  function sync(kind, s) {
+  /* Короткий сигнал: kind, path и первые 8 символов device. Текст квиза остаётся в копии state. */
+  function ping(signal, s) {
+    try {
+      if (!signal || !PING || !PING.url || !s || !s.device || typeof fetch !== "function") return;
+      var body = { kind: signal.kind, path: location.pathname, device: String(s.device).slice(0, 8) };
+      if (typeof signal.pass === "boolean") body.pass = signal.pass;
+      var headers = {};
+      if (PING.bearer) headers.Authorization = "Bearer " + PING.bearer;
+      /* Без Content-Type запрос простой (text/plain). Bearer уже требует CORS на стороне сигнала. */
+      var p = fetch(PING.url, { method: "POST", credentials: "omit", headers: headers, body: JSON.stringify(body) });
+      if (p && p.catch) p.catch(function () { /* сигнал не обязателен */ });
+    } catch (e) { /* никогда не ломаем игру */ }
+  }
+  function sync(kind, s, signal) {
     try {
       if (!SYNC || !SYNC.url || !SYNC.conn || !s.device || typeof fetch !== "function") return;
       /* Без Content-Type: браузер пошлёт text/plain, Neon принимает JSON-тело и так (CORS без лишних заголовков). */
@@ -35,7 +50,9 @@
         headers: { "Neon-Connection-String": SYNC.conn },
         body: JSON.stringify({ query: SQL, params: [s.device, location.pathname, kind, s.xp | 0, JSON.stringify(s)] })
       });
-      if (p && p.catch) p.catch(function () { /* сеть/5xx: локальный прогресс уже сохранён */ });
+      if (p && p.then) p.then(function (res) {
+        if (res && res.ok) ping(signal, s);
+      }, function () { /* сеть/5xx: локальный прогресс уже сохранён, сигнал не шлём */ });
     } catch (e) { /* никогда не ломаем игру */ }
   }
   function uuid() {
@@ -85,7 +102,7 @@
         var title = ((h && h.textContent) || document.title || "").replace(/[#¶]\s*$/, "").trim().slice(0, 120);
         var s = load();
         s.now = { path: path, title: title, at: new Date().toISOString() };
-        note(s, "open"); save(s, "open");
+        note(s, "open"); save(s, "open", { kind: "open" });
       }, 1500);
     } catch (e) { /* не критично */ }
   }
@@ -107,7 +124,10 @@
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function award(s, id, xp, label) {
     if (s.done[id]) return false;
-    s.done[id] = xp; s.xp += xp; touchDay(s); note(s, kindOf(id), id); save(s, kindOf(id)); toast("+" + xp + " XP · " + label);
+    s.done[id] = xp; s.xp += xp; touchDay(s); note(s, kindOf(id), id);
+    var k = kindOf(id);
+    save(s, k, k === "done" ? { kind: "done" } : null);
+    toast("+" + xp + " XP · " + label);
     return true;
   }
   function toast(text) {
@@ -164,10 +184,11 @@
     box.appendChild(head);
     var best = load().quiz[id];
     if (best) box.appendChild(el("p", "dp-muted", "Лучший результат: " + Math.round(best * 100) + " %"));
-    var answered = 0, right = 0;
+    var answered = 0, right = 0, picks = [];
     q.questions.forEach(function (item, n) {
       var card = el("div", "dp-q");
       card.appendChild(el("p", "dp-q__text", "<b>" + (n + 1) + ".</b> " + md(item.q)));
+      var correctText = item.options[item.answer];
       var opts = shuffle(item.options.map(function (o, i) { return { text: o, ok: i === item.answer }; }));
       var list = el("div", "dp-q__opts"), expl = el("div", "dp-q__expl");
       opts.forEach(function (o) {
@@ -175,6 +196,7 @@
         b.onclick = function () {
           if (card.dataset.done) return; card.dataset.done = 1; answered++;
           if (o.ok) right++;
+          picks[n] = { n: n + 1, q: item.q, picked: o.text, ok: !!o.ok, right: correctText };
           list.querySelectorAll(".dp-opt").forEach(function (x, k) { x.disabled = true; if (opts[k].ok) x.classList.add("dp-opt--ok"); });
           if (!o.ok) b.classList.add("dp-opt--bad");
           expl.innerHTML = (o.ok ? "✅ Верно. " : "❌ Неверно. ") + md(item.explain); expl.classList.add("dp-q__expl--show");
@@ -185,8 +207,12 @@
       card.appendChild(list); card.appendChild(expl); box.appendChild(card);
     });
     function finish() {
-      var pct = right / q.questions.length, s = load();
-      s.quiz[id] = Math.max(s.quiz[id] || 0, pct); touchDay(s); note(s, "quiz", id); save(s, "quiz");
+      var total = q.questions.length, pct = total ? right / total : 0, s = load(), wrong = [];
+      picks.forEach(function (p) { if (p && !p.ok) wrong.push({ n: p.n, q: p.q, picked: p.picked, right: p.right }); });
+      /* quiz[id] по-прежнему лучшая доля. quizRun — именно этот запуск, вместе с ошибками. */
+      s.quiz[id] = Math.max(s.quiz[id] || 0, pct);
+      s.quizRun = { id: id, correct: right, total: total, ratio: pct, passed: pct >= PASS, wrong: wrong };
+      touchDay(s); note(s, "quiz", id); save(s, "quiz", { kind: "quiz", pass: s.quizRun.passed });
       var res = el("div", "dp-quiz__res " + (pct >= PASS ? "dp-quiz__res--ok" : "dp-quiz__res--bad"),
         "Результат: " + right + " из " + q.questions.length + " (" + Math.round(pct * 100) + " %). " +
         (pct >= PASS ? "Зачёт!" : "Нужно 70 %. Перечитайте разделы с ошибками и попробуйте снова."));

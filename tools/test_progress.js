@@ -1,4 +1,5 @@
 // Проверка: новый game.js читает сегодняшний прогресс (старый JSON без новых полей) и ничего не теряет.
+// Финиш квиза дописывает quizRun — этот запуск (верно/всего, доля, зачёт, ошибки), не затирая quiz[id].
 // Запуск: node tools/test_progress.js. Без браузера: минимальные заглушки window/document/localStorage.
 "use strict";
 const fs = require("fs"), path = require("path"), vm = require("vm"), assert = require("assert");
@@ -6,21 +7,88 @@ const KEY = "devops-path:v1";
 const src = fs.readFileSync(path.join(__dirname, "../docs/assets/js/game.js"), "utf8");
 const fixtureText = fs.readFileSync(path.join(__dirname, "fixtures/progress-v1.json"), "utf8");
 const fixture = JSON.parse(fixtureText);
+const PING_URL = "https://api2.cursor.sh/mentor/ping";
+const PING_TOKEN = "ping-test-token";
+
+function element(tag) {
+  const el = {
+    tag, className: "", id: "", dataset: {}, children: [], disabled: false, type: "", accept: "",
+    _html: "", onclick: null, onkeydown: null, parentNode: null,
+  };
+  el.classList = {
+    add: (...names) => { for (const n of names) el.classList.toggle(n, true); },
+    toggle: (name, force) => {
+      const parts = String(el.className || "").split(/\s+/).filter(Boolean);
+      const has = parts.includes(name);
+      const on = force === undefined ? !has : !!force;
+      const next = parts.filter((p) => p !== name);
+      if (on) next.push(name);
+      el.className = next.join(" ");
+      return on;
+    },
+  };
+  Object.defineProperty(el, "innerHTML", {
+    get() { return el._html; },
+    set(v) {
+      el._html = v == null ? "" : String(v);
+      if (el._html === "") el.children.length = 0;
+    },
+  });
+  el.appendChild = (c) => { el.children.push(c); c.parentNode = el; return c; };
+  el.querySelectorAll = (sel) => {
+    const want = sel.startsWith(".") ? sel.slice(1) : sel;
+    const out = [];
+    (function walk(n) {
+      for (const ch of n.children) {
+        if (String(ch.className || "").split(/\s+/).includes(want)) out.push(ch);
+        walk(ch);
+      }
+    })(el);
+    return out;
+  };
+  el.remove = () => {};
+  el.focus = () => {};
+  return el;
+}
 
 function run(opts) {
   const store = new Map(opts.store || []), session = new Map(), timers = [], calls = [];
   const storage = (m) => ({ getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) });
   let ready = null;
+  const quizBox = opts.quiz ? element("div") : null;
+  if (quizBox) quizBox.dataset.quiz = opts.quiz.id;
+  const doneBox = opts.done ? element("div") : null;
+  if (doneBox) {
+    doneBox.dataset.id = opts.done.id;
+    doneBox.dataset.xp = String(opts.done.xp || 10);
+    doneBox.dataset.label = opts.done.label || "Урок пройден";
+  }
   const document = {
     addEventListener: (ev, fn) => { if (ev === "DOMContentLoaded") ready = fn; },
-    querySelector: (q) => (q.indexOf("logo") >= 0 ? { getAttribute: () => "/" } : null), querySelectorAll: () => [], getElementById: () => null, title: "Урок 2 · devops-path",
+    querySelector: (q) => (q.indexOf("logo") >= 0 ? { getAttribute: () => "/" } : null),
+    querySelectorAll: (q) => {
+      if (q === ".dp-quiz" && quizBox) return [quizBox];
+      if (q === ".dp-done" && doneBox) return [doneBox];
+      return [];
+    },
+    getElementById: () => null, createElement: (tag) => element(tag), body: element("body"), title: "Урок 2 · devops-path",
   };
   const location = { href: "https://example.org/" + opts.page, pathname: "/" + opts.page };
-  const win = { DP_SYNC: opts.sync || null, crypto: require("crypto").webcrypto };
+  const win = { DP_SYNC: opts.sync || null, DP_PING: opts.ping || null, crypto: require("crypto").webcrypto };
   const ctx = {
     window: win, document, location, localStorage: storage(store), sessionStorage: storage(session),
     setTimeout: (fn) => { timers.push(fn); return timers.length; }, clearTimeout: () => {},
-    fetch: (url, init) => { calls.push({ url, init }); return opts.fetchFails ? Promise.reject(new Error("offline")) : Promise.resolve({ ok: true }); },
+    fetch: (url, init) => {
+      calls.push({ url, init });
+      const u = String(url);
+      if (opts.quiz && u.includes("/assets/data/quizzes/")) {
+        return Promise.resolve({ ok: true, json: () => Promise.resolve(opts.quiz.data) });
+      }
+      if (opts.fetchFails) return Promise.reject(new Error("offline"));
+      if (opts.neonFails && u.includes("neon.tech")) return Promise.reject(new Error("neon"));
+      if (opts.pingFails && u.includes("api2.cursor.sh")) return Promise.reject(new Error("ping"));
+      return Promise.resolve({ ok: true });
+    },
     crypto: win.crypto, URL, console, Uint8Array, Promise, JSON, Math, Date, Array, String, Object, isFinite, parseInt,
   };
   win.document = document;
@@ -28,13 +96,48 @@ function run(opts) {
   assert.ok(ready, "game.js должен ждать DOMContentLoaded");
   ready();
   while (timers.length) timers.shift()();
-  return { store, calls, api: win.dpProgress };
+  return { store, calls, api: win.dpProgress, quizBox, doneBox };
 }
+
+function drain() {
+  return new Promise((r) => setImmediate(r));
+}
+
+function stateOf(r) { return JSON.parse(r.store.get(KEY)); }
+
+function clickOption(card, text) {
+  const buttons = card.querySelectorAll(".dp-opt");
+  const b = buttons.find((x) => x.innerHTML === text);
+  assert.ok(b, "нет варианта «" + text + "»: " + buttons.map((x) => x.innerHTML).join(" | "));
+  b.onclick();
+}
+
+function answerQuiz(box, spec) {
+  const cards = box.querySelectorAll(".dp-q");
+  assert.strictEqual(cards.length, spec.data.questions.length, "число карточек");
+  spec.data.questions.forEach((item, i) => {
+    const text = spec.picks[i];
+    assert.ok(item.options.includes(text), "вариант не из квиза");
+    clickOption(cards[i], text);
+  });
+}
+
+function quizOf(partial) {
+  return {
+    id: partial.id,
+    picks: partial.picks,
+    data: { title: partial.title || "Квиз", questions: partial.questions },
+  };
+}
+
+const sync = { url: "https://ep-x.neon.tech/sql", conn: "postgresql://progress_writer:x@ep-x.neon.tech/progress" };
+const ping = { url: PING_URL, bearer: PING_TOKEN };
 
 // 1. Старый прогресс без новых полей, страница урока, синхронизация выключена.
 let r = run({ store: [[KEY, fixtureText]], page: "m1/02-fs/" });
-let s = JSON.parse(r.store.get(KEY));
+let s = stateOf(r);
 for (const k of ["xp", "done", "quiz", "days"]) assert.deepStrictEqual(s[k], fixture[k], `поле ${k} изменилось`);
+assert.ok(!s.quizRun, "открытие урока не придумывает результат квиза");
 assert.match(s.device, /^[0-9a-f]{8}-[0-9a-f]{4}-4[0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/, "device — uuid v4");
 assert.strictEqual(s.now.path, "/m1/02-fs/");
 assert.strictEqual(s.log.length, 1); assert.strictEqual(s.log[0].k, "open");
@@ -43,13 +146,12 @@ const dev = s.device;
 
 // 2. Тот же браузер, вторая загрузка: device не меняется, данные те же.
 r = run({ store: [[KEY, JSON.stringify(s)]], page: "m1/" });
-s = JSON.parse(r.store.get(KEY));
+s = stateOf(r);
 assert.strictEqual(s.device, dev); assert.strictEqual(s.xp, fixture.xp); assert.strictEqual(s.log.length, 2);
 
 // 3. Синхронизация включена, сеть падает: прогресс сохранён полностью, исключений нет.
-const sync = { url: "https://ep-x.neon.tech/sql", conn: "postgresql://progress_writer:x@ep-x.neon.tech/progress" };
 r = run({ store: [[KEY, fixtureText]], page: "m2/01-intro/", sync, fetchFails: true });
-s = JSON.parse(r.store.get(KEY));
+s = stateOf(r);
 for (const k of ["xp", "done", "quiz", "days"]) assert.deepStrictEqual(s[k], fixture[k]);
 assert.strictEqual(r.calls.length, 1);
 const body = JSON.parse(r.calls[0].init.body);
@@ -60,17 +162,216 @@ assert.strictEqual(r.calls[0].init.headers["Neon-Connection-String"], sync.conn)
 
 // 4. Не урок (главная) — ничего не пишется, кроме device.
 r = run({ store: [[KEY, fixtureText]], page: "" });
-s = JSON.parse(r.store.get(KEY));
+s = stateOf(r);
 assert.ok(!s.now && !s.log);
 
 // 5. Пустой браузер и битый JSON не ломают загрузку.
-r = run({ page: "m0/" }); assert.strictEqual(JSON.parse(r.store.get(KEY)).xp, 0);
+r = run({ page: "m0/" }); assert.strictEqual(stateOf(r).xp, 0);
 r = run({ store: [[KEY, "{битый"]], page: "about/" }); assert.strictEqual(r.api.load().xp, 0);
 
-// 6. Проверка файла импорта.
+// 6. Проверка файла импорта. Старый файл без quizRun принимается, новый с quizRun — тоже.
 const ok = r.api.isProgress;
 assert.ok(ok(fixture)); assert.ok(ok({ xp: 0, done: {}, quiz: {} }));
+assert.ok(ok(Object.assign({ quizRun: { id: "m0-01", correct: 1, total: 4, ratio: 0.25, passed: false, wrong: [] } }, fixture)));
 for (const bad of [null, [], 5, "x", {}, { xp: "1", done: {}, quiz: {} }, { xp: 1, done: [], quiz: {} }, { xp: 1, done: {}, quiz: {}, days: "x" }, { xp: -1, done: {}, quiz: {} }])
   assert.ok(!ok(bad), "должен отклонить " + JSON.stringify(bad));
 
-console.log("OK: старый прогресс читается, xp/done/quiz/days сохранены, device и журнал добавлены, сбой сети не трогает localStorage, импорт проверяется");
+function neonBodies(calls) {
+  return calls.filter((c) => String(c.url).includes("neon.tech")).map((c) => JSON.parse(c.init.body));
+}
+function pingBodies(calls) {
+  return calls.filter((c) => String(c.url).includes("api2.cursor.sh")).map((c) => ({ body: JSON.parse(c.init.body), init: c.init }));
+}
+
+(async () => {
+  const base = JSON.parse(fixtureText);
+  base.quiz = Object.assign({}, base.quiz, { "m-miss": 0.9 });
+  const miss = quizOf({
+    id: "m-miss",
+    questions: [
+      { q: "Вопрос 1", options: ["альфа", "бета"], answer: 0, explain: "e1" },
+      { q: "Где имя файла, а не в `inode`?", options: ["пёс", "кот"], answer: 1, explain: "e2" },
+      { q: "Вопрос 3", options: ["inode", "каталог"], answer: 0, explain: "e3" },
+    ],
+    picks: ["альфа", "пёс", "inode"],
+  });
+
+  // 7. Ошибка в квизе: в state этот запуск, лучший quiz[id] не занижается, старые поля целы.
+  r = run({ store: [[KEY, JSON.stringify(base)]], page: "about/", quiz: miss, sync, ping });
+  await drain();
+  answerQuiz(r.quizBox, miss);
+  await drain();
+  s = stateOf(r);
+  for (const k of ["xp", "done"]) assert.deepStrictEqual(s[k], fixture[k], k);
+  for (const k of Object.keys(fixture.quiz)) assert.strictEqual(s.quiz[k], fixture.quiz[k], k);
+  assert.strictEqual(s.quiz["m-miss"], 0.9, "quiz[id] остаётся лучшей долей");
+  assert.deepStrictEqual(fixture.days, s.days.slice(0, fixture.days.length));
+  assert.deepStrictEqual(s.quizRun, {
+    id: "m-miss", correct: 2, total: 3, ratio: 2 / 3, passed: false,
+    wrong: [{ n: 2, q: "Где имя файла, а не в `inode`?", picked: "пёс", right: "кот" }],
+  });
+  assert.ok(!JSON.stringify(s.quizRun).includes("<code>"), "в state сырой текст, не HTML");
+  let nb = neonBodies(r.calls);
+  assert.strictEqual(nb.length, 1);
+  assert.strictEqual(nb[0].params[2], "quiz");
+  assert.deepStrictEqual(JSON.parse(nb[0].params[4]).quizRun, s.quizRun);
+  let pb = pingBodies(r.calls);
+  assert.strictEqual(pb.length, 1, "сигнал после принятой копии");
+  assert.ok(r.calls.findIndex((c) => String(c.url).includes("neon.tech")) < r.calls.findIndex((c) => String(c.url).includes("api2.cursor.sh")));
+  assert.deepStrictEqual(pb[0].body, { kind: "quiz", path: "/about/", device: s.device.slice(0, 8), pass: false });
+  assert.strictEqual(pb[0].init.headers.Authorization, "Bearer " + PING_TOKEN);
+  assert.strictEqual(pb[0].init.credentials, "omit");
+  assert.ok(!pb[0].init.headers["Content-Type"]);
+  assert.ok(!JSON.stringify(pb[0].body).includes("пёс"), "в сигнале нет текста ответов");
+  const shown = JSON.stringify(s.quizRun);
+
+  // Повторный запуск другой: quizRun заменяется на этот, лучший quiz[id] не падает.
+  const again = r.quizBox.querySelectorAll(".md-button").find((n) => n.innerHTML === "Пройти ещё раз");
+  assert.ok(again, "кнопка повтора");
+  again.onclick();
+  answerQuiz(r.quizBox, Object.assign({}, miss, { picks: ["бета", "пёс", "каталог"] }));
+  await drain();
+  s = stateOf(r);
+  assert.strictEqual(s.quiz["m-miss"], 0.9);
+  assert.strictEqual(s.quizRun.correct, 0);
+  assert.strictEqual(s.quizRun.passed, false);
+  assert.strictEqual(s.quizRun.wrong.length, 3);
+  assert.deepStrictEqual(s.quizRun.wrong.map((w) => w.n), [1, 2, 3]);
+  nb = neonBodies(r.calls);
+  assert.strictEqual(JSON.parse(nb[nb.length - 1].params[4]).quizRun.correct, 0);
+  assert.strictEqual(s.xp, fixture.xp);
+
+  // 8. Порог 0.7: 7/10 сдано, 6/10 нет. Доля этого запуска, даже если раньше было хуже.
+  function scale(id, total, wrongAt) {
+    const questions = [], picks = [];
+    for (let i = 0; i < total; i++) {
+      questions.push({ q: "Q" + (i + 1), options: ["yes-" + i, "no-" + i], answer: 0, explain: "e" });
+      picks.push(wrongAt.includes(i) ? "no-" + i : "yes-" + i);
+    }
+    return quizOf({ id, questions, picks });
+  }
+  const seven = scale("m-seven", 10, [7, 8, 9]);
+  const prior = JSON.parse(fixtureText);
+  prior.quiz = Object.assign({}, prior.quiz, { "m-seven": 0.5 });
+  r = run({ store: [[KEY, JSON.stringify(prior)]], page: "about/", quiz: seven });
+  await drain();
+  answerQuiz(r.quizBox, seven);
+  s = stateOf(r);
+  assert.strictEqual(s.quizRun.correct, 7);
+  assert.strictEqual(s.quizRun.total, 10);
+  assert.strictEqual(s.quizRun.ratio, 0.7);
+  assert.strictEqual(s.quizRun.passed, true);
+  assert.deepStrictEqual(s.quizRun.wrong.map((w) => w.n), [8, 9, 10]);
+  assert.strictEqual(s.quiz["m-seven"], 0.7);
+  assert.strictEqual(s.xp, fixture.xp + 20);
+  assert.strictEqual(s.done["quiz:m-seven"], 20);
+  for (const k of Object.keys(fixture.done)) assert.strictEqual(s.done[k], fixture.done[k]);
+
+  const six = scale("m-six", 10, [6, 7, 8, 9]);
+  r = run({ store: [[KEY, fixtureText]], page: "about/", quiz: six, sync, ping });
+  await drain();
+  answerQuiz(r.quizBox, six);
+  await drain();
+  s = stateOf(r);
+  assert.strictEqual(s.quizRun.ratio, 0.6);
+  assert.strictEqual(s.quizRun.passed, false);
+  assert.strictEqual(s.xp, fixture.xp, "ниже 0.7 XP не начисляется");
+  pb = pingBodies(r.calls);
+  assert.strictEqual(pb.length, 1);
+  assert.strictEqual(pb[0].body.pass, false);
+  assert.strictEqual(pb[0].body.kind, "quiz");
+
+  // 9. Сдан с одной ошибкой: сигнал pass=true один раз (начисление XP не шлёт второй).
+  const passed = quizOf({
+    id: "m-pass",
+    questions: [
+      { q: "A", options: ["a-yes", "a-no"], answer: 0, explain: "" },
+      { q: "B", options: ["b-yes", "b-no"], answer: 0, explain: "" },
+      { q: "C", options: ["c-yes", "c-no"], answer: 0, explain: "" },
+      { q: "D", options: ["d-wrong", "d-right"], answer: 1, explain: "" },
+    ],
+    picks: ["a-yes", "b-yes", "c-yes", "d-wrong"],
+  });
+  r = run({ store: [[KEY, fixtureText]], page: "about/", quiz: passed, sync, ping });
+  await drain();
+  answerQuiz(r.quizBox, passed);
+  await drain();
+  s = stateOf(r);
+  assert.strictEqual(s.quizRun.passed, true);
+  assert.strictEqual(s.quizRun.ratio, 0.75);
+  assert.deepStrictEqual(s.quizRun.wrong, [{ n: 4, q: "D", picked: "d-wrong", right: "d-right" }]);
+  assert.strictEqual(s.quiz["m-pass"], 0.75);
+  assert.strictEqual(s.xp, fixture.xp + 20);
+  nb = neonBodies(r.calls);
+  assert.strictEqual(nb.length, 2, "финиш квиза и начисление XP");
+  assert.strictEqual(JSON.parse(nb[0].params[4]).quizRun.passed, true);
+  assert.strictEqual(nb[0].params[3], fixture.xp);
+  assert.strictEqual(nb[1].params[3], fixture.xp + 20);
+  pb = pingBodies(r.calls);
+  assert.strictEqual(pb.length, 1);
+  assert.deepStrictEqual(pb[0].body, { kind: "quiz", path: "/about/", device: s.device.slice(0, 8), pass: true });
+
+  // 10. Без конфига сигнала запроса нет. Без копии в Neon сигнала тоже нет.
+  r = run({ store: [[KEY, fixtureText]], page: "about/", quiz: six, sync });
+  await drain();
+  answerQuiz(r.quizBox, six);
+  await drain();
+  assert.strictEqual(pingBodies(r.calls).length, 0);
+  assert.strictEqual(neonBodies(r.calls).length, 1);
+  r = run({ store: [[KEY, fixtureText]], page: "about/", quiz: six, ping });
+  await drain();
+  answerQuiz(r.quizBox, six);
+  await drain();
+  assert.strictEqual(r.calls.filter((c) => !String(c.url).includes("quizzes")).length, 0, "без Neon нет ни копии, ни сигнала");
+  assert.ok(stateOf(r).quizRun && stateOf(r).quizRun.passed === false);
+
+  // 11. Копия не дошла — сигнала нет. Сигнал упал — локальный прогресс на месте.
+  r = run({ store: [[KEY, fixtureText]], page: "about/", quiz: six, sync, ping, neonFails: true });
+  await drain();
+  answerQuiz(r.quizBox, six);
+  await drain();
+  assert.strictEqual(pingBodies(r.calls).length, 0);
+  assert.strictEqual(stateOf(r).quizRun.correct, 6);
+  r = run({ store: [[KEY, fixtureText]], page: "about/", quiz: six, sync, ping, pingFails: true });
+  await drain();
+  answerQuiz(r.quizBox, six);
+  await drain();
+  s = stateOf(r);
+  assert.strictEqual(s.quizRun.id, "m-six");
+  assert.deepStrictEqual(s.done, fixture.done);
+
+  // 12. Открытие урока и отметка «пройден» — отдельные короткие сигналы.
+  r = run({ store: [[KEY, fixtureText]], page: "m1/02-fs/", sync, ping });
+  await drain();
+  s = stateOf(r);
+  for (const k of ["xp", "done", "quiz", "days"]) assert.deepStrictEqual(s[k], fixture[k]);
+  pb = pingBodies(r.calls);
+  assert.deepStrictEqual(pb[0].body, { kind: "open", path: "/m1/02-fs/", device: s.device.slice(0, 8) });
+  assert.ok(!("pass" in pb[0].body));
+  assert.strictEqual(r.calls[0].init && JSON.parse(r.calls[0].init.body).params[2], "open");
+
+  r = run({ store: [[KEY, fixtureText]], page: "about/", done: { id: "m1-02" }, sync, ping });
+  r.doneBox.querySelectorAll(".dp-done__btn")[0].onclick();
+  await drain();
+  s = stateOf(r);
+  assert.strictEqual(s.done["m1-02"], 10);
+  assert.strictEqual(s.xp, fixture.xp + 10);
+  for (const k of Object.keys(fixture.done)) assert.strictEqual(s.done[k], fixture.done[k]);
+  nb = neonBodies(r.calls);
+  assert.strictEqual(nb.length, 1);
+  assert.strictEqual(nb[0].params[2], "done");
+  pb = pingBodies(r.calls);
+  assert.deepStrictEqual(pb[0].body, { kind: "done", path: "/about/", device: s.device.slice(0, 8) });
+
+  // Повторная отметка не шлёт ещё один сигнал.
+  const before = r.calls.length;
+  r.doneBox.querySelectorAll(".dp-done__btn")[0].onclick();
+  await drain();
+  assert.strictEqual(r.calls.length, before);
+
+  console.log("OK: старый прогресс читается, xp/done/quiz/days сохранены, device и журнал добавлены, сбой сети не трогает localStorage, импорт проверяется");
+  console.log("quizRun при ошибке:", shown);
+})().catch((e) => {
+  console.error(e);
+  process.exit(1);
+});
