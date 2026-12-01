@@ -40,8 +40,14 @@ jobs:
         run: python tools/check_content.py
       - name: Ответы мини-игр сверены с реальным bash и python
         run: python tools/verify_predict.py
+      - name: Старый прогресс читается новым game.js (node)
+        run: node tools/test_progress.js
       - name: Сборка (strict — любые предупреждения валят сборку)
         run: mkdocs build --strict
+      - name: Конфиг синхронизации без PROGRESS_WRITER_URI — заглушка
+        run: |
+          python tools/write_sync_config.py
+          grep -qx 'window.DP_SYNC = null;' site/assets/js/sync-config.js
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site
