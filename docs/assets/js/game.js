@@ -1,4 +1,6 @@
-/* devops-path: игровой слой без сервера. Прогресс хранится только в localStorage браузера. */
+/* devops-path: игровой слой. Прогресс хранится в localStorage браузера (ключ devops-path:v1).
+   Если при сборке задан PROGRESS_WRITER_URI, копия прогресса дополнительно уходит в Neon (только INSERT).
+   Сбой отправки никогда не трогает локальный прогресс. */
 (function () {
   "use strict";
   var KEY = "devops-path:v1";
@@ -10,11 +12,83 @@
   ];
   var PASS = 0.7;
 
+  var LOG_MAX = 40;
+  var SYNC = window.DP_SYNC || null;
+  var SQL = "INSERT INTO progress_copy (device_id, path, kind, xp, state) VALUES ($1,$2,$3,$4,$5::jsonb)";
+
   function load() {
     try { return Object.assign({ xp: 0, done: {}, quiz: {}, days: [] }, JSON.parse(localStorage.getItem(KEY) || "{}")); }
     catch (e) { return { xp: 0, done: {}, quiz: {}, days: [] }; }
   }
-  function save(s) { localStorage.setItem(KEY, JSON.stringify(s)); renderHud(); }
+  /* Сначала всегда localStorage, потом (необязательно) копия в Neon. */
+  function save(s, kind) {
+    localStorage.setItem(KEY, JSON.stringify(s));
+    try { renderHud(); } catch (e) { /* HUD не критичен */ }
+    sync(kind || "save", s);
+  }
+  function sync(kind, s) {
+    try {
+      if (!SYNC || !SYNC.url || !SYNC.conn || !s.device || typeof fetch !== "function") return;
+      /* Без Content-Type: браузер пошлёт text/plain, Neon принимает JSON-тело и так (CORS без лишних заголовков). */
+      var p = fetch(SYNC.url, {
+        method: "POST", credentials: "omit",
+        headers: { "Neon-Connection-String": SYNC.conn },
+        body: JSON.stringify({ query: SQL, params: [s.device, location.pathname, kind, s.xp | 0, JSON.stringify(s)] })
+      });
+      if (p && p.catch) p.catch(function () { /* сеть/5xx: локальный прогресс уже сохранён */ });
+    } catch (e) { /* никогда не ломаем игру */ }
+  }
+  function uuid() {
+    if (window.crypto && crypto.randomUUID) return crypto.randomUUID();
+    var b = new Uint8Array(16);
+    if (window.crypto && crypto.getRandomValues) crypto.getRandomValues(b);
+    else for (var i = 0; i < 16; i++) b[i] = Math.floor(Math.random() * 256);
+    b[6] = (b[6] & 15) | 64; b[8] = (b[8] & 63) | 128;
+    var h = Array.prototype.map.call(b, function (x) { return (x + 256).toString(16).slice(1); }).join("");
+    return h.slice(0, 8) + "-" + h.slice(8, 12) + "-" + h.slice(12, 16) + "-" + h.slice(16, 20) + "-" + h.slice(20);
+  }
+  /* Код устройства создаётся один раз; пишем напрямую, без отправки. */
+  function ensureDevice() {
+    try {
+      var s = load();
+      if (typeof s.device === "string" && /^[0-9a-f-]{36}$/i.test(s.device)) return s.device;
+      s.device = uuid(); localStorage.setItem(KEY, JSON.stringify(s)); return s.device;
+    } catch (e) { return null; }
+  }
+  /* Короткий журнал событий: открыл урок, квиз, игра, тренажёр. */
+  function note(s, k, id) {
+    if (!Array.isArray(s.log)) s.log = [];
+    var e = { k: k, p: location.pathname, t: new Date().toISOString() };
+    if (id) e.id = id;
+    s.log.push(e);
+    if (s.log.length > LOG_MAX) s.log = s.log.slice(-LOG_MAX);
+  }
+  function kindOf(id) { var k = String(id).split(":")[0]; return { quiz: "quiz", game: "game", train: "train" }[k] || "done"; }
+  /* Импорт: только объект нашего формата. */
+  function isProgress(d) {
+    var obj = function (x) { return x && typeof x === "object" && !Array.isArray(x); };
+    return obj(d) && typeof d.xp === "number" && isFinite(d.xp) && d.xp >= 0 && obj(d.done) && obj(d.quiz) &&
+      (d.days === undefined || Array.isArray(d.days));
+  }
+  /* Текущая страница: модуль или урок, не чаще раза на путь за заход, с debounce. */
+  var openTimer = null;
+  function trackOpen() {
+    try {
+      var rel = location.href.split("#")[0].split("?")[0].replace(root(), "");
+      if (!/^m\d+\//.test(rel)) return;
+      var path = location.pathname, mark = "devops-path:seen:" + path;
+      if (openTimer) clearTimeout(openTimer);
+      openTimer = setTimeout(function () {
+        openTimer = null;
+        try { if (sessionStorage.getItem(mark)) return; sessionStorage.setItem(mark, "1"); } catch (e) { /* без sessionStorage просто пишем */ }
+        var h = document.querySelector("article h1, .md-content h1");
+        var title = ((h && h.textContent) || document.title || "").replace(/[#¶]\s*$/, "").trim().slice(0, 120);
+        var s = load();
+        s.now = { path: path, title: title, at: new Date().toISOString() };
+        note(s, "open"); save(s, "open");
+      }, 1500);
+    } catch (e) { /* не критично */ }
+  }
   function today() { return new Date().toISOString().slice(0, 10); }
   function touchDay(s) { var d = today(); if (s.days.indexOf(d) < 0) s.days.push(d); }
   function rankOf(xp) { var r = RANKS[0]; RANKS.forEach(function (x) { if (xp >= x.xp) r = x; }); return r; }
@@ -33,7 +107,7 @@
   function el(tag, cls, html) { var e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   function award(s, id, xp, label) {
     if (s.done[id]) return false;
-    s.done[id] = xp; s.xp += xp; touchDay(s); save(s); toast("+" + xp + " XP · " + label);
+    s.done[id] = xp; s.xp += xp; touchDay(s); note(s, kindOf(id), id); save(s, kindOf(id)); toast("+" + xp + " XP · " + label);
     return true;
   }
   function toast(text) {
@@ -112,7 +186,7 @@
     });
     function finish() {
       var pct = right / q.questions.length, s = load();
-      s.quiz[id] = Math.max(s.quiz[id] || 0, pct); touchDay(s); save(s);
+      s.quiz[id] = Math.max(s.quiz[id] || 0, pct); touchDay(s); note(s, "quiz", id); save(s, "quiz");
       var res = el("div", "dp-quiz__res " + (pct >= PASS ? "dp-quiz__res--ok" : "dp-quiz__res--bad"),
         "Результат: " + right + " из " + q.questions.length + " (" + Math.round(pct * 100) + " %). " +
         (pct >= PASS ? "Зачёт!" : "Нужно 70 %. Перечитайте разделы с ошибками и попробуйте снова."));
@@ -178,12 +252,31 @@
     var imp = el("button", "md-button", "Загрузить прогресс");
     imp.onclick = function () {
       var f = el("input"); f.type = "file"; f.accept = "application/json";
-      f.onchange = function () { f.files[0].text().then(function (t) { try { localStorage.setItem(KEY, JSON.stringify(JSON.parse(t))); location.reload(); } catch (e) { toast("Файл не похож на прогресс devops-path"); } }); };
+      f.onchange = function () {
+        if (!f.files || !f.files[0]) return;
+        f.files[0].text().then(function (t) {
+          var d;
+          try { d = JSON.parse(t); } catch (e) { d = null; }
+          if (!isProgress(d)) { toast("Файл не похож на прогресс devops-path — ничего не изменено"); return; }
+          try {
+            var cur = localStorage.getItem(KEY);
+            if (cur) localStorage.setItem(KEY + ":bak", cur);
+            var dev = ensureDevice(); if (dev) d.device = dev;
+            if (!Array.isArray(d.days)) d.days = [];
+            note(d, "import"); save(d, "import");
+            toast("Прогресс загружен, прежний сохранён в резервной копии");
+            setTimeout(function () { location.reload(); }, 800);
+          } catch (e) { toast("Не удалось сохранить — прогресс не изменён"); }
+        });
+      };
       f.click();
     };
     var rst = el("button", "md-button dp-danger", "Сбросить");
     rst.onclick = function () { if (confirm("Стереть весь прогресс в этом браузере?")) { localStorage.removeItem(KEY); location.reload(); } };
     tools.appendChild(exp); tools.appendChild(imp); tools.appendChild(rst); box.appendChild(tools);
+    var dev = s.device || ensureDevice();
+    if (dev) box.appendChild(el("p", "dp-muted dp-device", "Код для наставника: <code>" + String(dev).slice(0, 8) + "</code>" +
+      (SYNC ? " · копия прогресса отправляется наставнику" : "")));
   }
 
 
@@ -560,7 +653,7 @@
   function result(box, id, score, total, need, again) {
     box.innerHTML = "";
     var pass = score >= need, s = load();
-    s.quiz["game-" + id] = Math.max(s.quiz["game-" + id] || 0, score / total); touchDay(s); save(s);
+    s.quiz["game-" + id] = Math.max(s.quiz["game-" + id] || 0, score / total); touchDay(s); note(s, "game", id); save(s, "game");
     var res = el("div", "dp-quiz__res " + (pass ? "dp-quiz__res--ok" : "dp-quiz__res--bad"), "Счёт: " + score + " из " + total + ". " + (pass ? "Отлично!" : "Нужно " + need + " — попробуйте ещё."));
     var b = el("button", "md-button", "Сыграть ещё"); b.onclick = again; res.appendChild(b); box.appendChild(res);
     if (pass) award(load(), "game:" + id, 30, "Мини-игра пройдена");
@@ -574,7 +667,8 @@
     });
   }
 
-  function init() { renderHud(); initDone(); initQuizzes(); initSkillMap(); initProgress(); initTrainers(); initGames(); }
+  window.dpProgress = { load: load, isProgress: isProgress };
+  function init() { ensureDevice(); renderHud(); trackOpen(); initDone(); initQuizzes(); initSkillMap(); initProgress(); initTrainers(); initGames(); }
   if (window.document$ && window.document$.subscribe) window.document$.subscribe(init);
   else document.addEventListener("DOMContentLoaded", init);
 })();
