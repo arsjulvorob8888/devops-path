@@ -45,6 +45,7 @@ extra_css:
   - assets/css/extra.css
 extra_javascript:
   - assets/js/theme.js
+  - assets/js/sync-config.js
   - assets/js/game.js
 
 markdown_extensions:
