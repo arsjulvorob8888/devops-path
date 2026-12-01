@@ -80,6 +80,7 @@ nav:
       - "О модуле": m0/index.md
       - "1. DevOps и рынок труда": m0/01-devops-i-rynok.md
       - "2. Рабочее место на Windows": m0/02-rabochee-mesto.md
+      - "SSH простыми словами": m0/ssh-prostymi-slovami.md
       - "3. Git, GitHub и GitLab": m0/03-git-i-akkaunty.md
       - "4. Как учиться и пользоваться ИИ": m0/04-kak-uchitsya.md
       - "5. Веха 1: свой репозиторий": m0/05-veha-repozitoriy.md
