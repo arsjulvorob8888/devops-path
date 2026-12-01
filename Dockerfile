@@ -9,9 +9,11 @@ RUN python tools/gen_stubs.py && mkdocs build --strict
 
 # Этап 2: только nginx и готовая статика
 FROM alpine:3.24
-# Версию nginx не фиксируем намеренно: при каждой сборке берём свежие исправления безопасности
+# nginx не пинуем: каждая сборка берёт свежий пакет.
+# libcrypto3 и libssl3 уже есть в базе (3.5.9-r0). Один apk add nginx их не поднимает,
+# а CVE-2026-124709 закрыт в 3.5.9-r2. --upgrade обновляет именно эти пакеты.
 # hadolint ignore=DL3018
-RUN apk add --no-cache nginx \
+RUN apk add --no-cache --upgrade nginx libcrypto3 libssl3 \
  && chown -R nginx:nginx /var/lib/nginx /var/log/nginx /run/nginx
 COPY nginx/site.conf /etc/nginx/http.d/default.conf
 COPY --from=build --chown=nginx:nginx /src/site /usr/share/nginx/html
