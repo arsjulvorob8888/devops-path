@@ -1,0 +1,16 @@
+title = "devops-path"
+
+[extend]
+useDefault = true
+
+# Учебный закрытый ключ в docs/m0/ssh-prostymi-slovami.md.
+# Сгенерирован, чтобы показать формат BEGIN/END, ни к одному сервису не привязан,
+# в тексте урока прямо сказано им не пользоваться.
+# Снимается только правило private-key и только для этого файла.
+# Токен в том же файле или закрытый ключ в другом файле по-прежнему находятся.
+[[rules]]
+id = "private-key"
+
+[[rules.allowlists]]
+description = "Учебный пример OPENSSH PRIVATE KEY на странице M0 про SSH."
+paths = ['''docs/m0/ssh-prostymi-slovami\.md''']
