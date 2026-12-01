@@ -48,6 +48,9 @@ jobs:
         run: |
           python tools/write_sync_config.py
           grep -qx 'window.DP_SYNC = null;' site/assets/js/sync-config.js
+          grep -qx 'window.DP_PING = null;' site/assets/js/sync-config.js
+      - name: Сигнал наставнику только для api2.cursor.sh, секрет не печатается
+        run: python tools/test_sync_config.py
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: site

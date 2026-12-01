@@ -17,9 +17,11 @@ services:
         - k8s/**
         - monitoring/**
     headers:
+      # api2.cursor.sh — сигнал наставнику. Запрос уходит только при PROGRESS_PING_URL на сборке:
+      # заголовки Blueprint не подставляют env, поэтому хост в connect-src постоянный.
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://api.github.com https://ep-dark-lake-bgkobxaa-pooler.c-9.eu-central-1.aws.neon.tech; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://api.github.com https://ep-dark-lake-bgkobxaa-pooler.c-9.eu-central-1.aws.neon.tech https://api2.cursor.sh; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
       - path: /*
         name: X-Frame-Options
         value: DENY
