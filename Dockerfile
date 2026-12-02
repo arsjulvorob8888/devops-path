@@ -10,10 +10,16 @@ RUN python tools/gen_stubs.py && mkdocs build --strict
 # Этап 2: только nginx и готовая статика
 FROM alpine:3.24
 # nginx не пинуем: каждая сборка берёт свежий пакет.
-# libcrypto3 и libssl3 уже есть в базе (3.5.9-r0). Один apk add nginx их не поднимает,
-# а CVE-2026-124709 закрыт в 3.5.9-r2. --upgrade обновляет именно эти пакеты.
+# Пакеты базы один apk add nginx не поднимает.
+# CVE-2026-107494 закрыт в libssl3 и libcrypto3 3.5.10-r0,
+# CVE-2026-140044 — в busybox, busybox-binsh и ssl_client 1.37.0-r32.
+# post-upgrade busybox создаёт пользователя klogd. Если он появится раньше nginx,
+# klogd заберёт uid 100, а чарт запускает сайт именно как uid 100 / gid 101.
 # hadolint ignore=DL3018
-RUN apk add --no-cache --upgrade nginx libcrypto3 libssl3 \
+RUN addgroup -S -g 101 nginx \
+ && adduser -S -D -H -u 100 -h /var/lib/nginx -s /sbin/nologin -G nginx -g nginx nginx \
+ && apk add --no-cache --upgrade \
+      nginx libcrypto3 libssl3 busybox busybox-binsh ssl_client \
  && chown -R nginx:nginx /var/lib/nginx /var/log/nginx /run/nginx
 COPY nginx/site.conf /etc/nginx/http.d/default.conf
 COPY --from=build --chown=nginx:nginx /src/site /usr/share/nginx/html

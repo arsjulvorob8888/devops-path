@@ -151,7 +151,7 @@ web_firewall_enabled=false
 ```
 
 ```bash
-cd ~/devops-path && mkdocs build && tar -czf /tmp/site.tar.gz -C site .
+cd ~/projects/DevOps-MyPath && mkdocs build && tar -czf /tmp/site.tar.gz -C site .
 cd ~/ansible-lab
 ansible-galaxy collection install -r requirements.yml
 ansible-playbook site.yml -e web_site_archive=/tmp/site.tar.gz   # web1 changed=8 …

@@ -42,7 +42,7 @@ flowchart LR
 ```
 
 ```bash
-cd ~/devops-path
+cd ~/projects/DevOps-MyPath
 git switch -c docs/changelog && git add CHANGELOG.md && git commit -m "docs: CHANGELOG 0.4.0"
 git push -u origin docs/changelog   # → PR → мерж
 git switch main && git pull

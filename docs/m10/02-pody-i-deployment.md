@@ -32,7 +32,7 @@ flowchart TB
 1. **Образ сайта в кластер.** kind не видит образы вашего Docker — их нужно загрузить:
 
 ```bash
-cd ~/devops-path && docker build -t devops-path:0.10.0 .
+cd ~/projects/DevOps-MyPath && docker build -t devops-path:0.10.0 .
 kind load docker-image devops-path:0.10.0 --name devops-path
 ```
 
