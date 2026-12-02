@@ -25,19 +25,33 @@ flowchart LR
 
 ### Шаг 1. Создайте репозиторий на GitHub (15 мин)
 
-Сайт курса живёт в репозитории [arsjulvorob8888/devops-path](https://github.com/arsjulvorob8888/devops-path), адрес сайта — https://devops-path-f3e3.onrender.com. Ваш репозиторий практики — `DevOps-MyPath`: в него вы коммитите работу по модулям. Не называйте проект на GitHub и GitLab `devops-path` и не кладите файлы практики в репозиторий курса. Имя папки на диске может отличаться от имени репозитория: команды ниже остаются в `~/projects/devops-path`, а адрес remote должен быть `DevOps-MyPath`.
+Сайт курса живёт в репозитории [arsjulvorob8888/devops-path](https://github.com/arsjulvorob8888/devops-path), адрес сайта — https://devops-path-f3e3.onrender.com. Ваш репозиторий практики — `DevOps-MyPath`: в него вы коммитите работу по модулям. Не называйте проект на GitHub и GitLab `devops-path` и не кладите файлы практики в репозиторий курса. Правило: курс — `devops-path`, ваша практика и локальная папка — `DevOps-MyPath`.
 
 На GitHub: **New repository** → имя `DevOps-MyPath` → **Public** → *не* ставьте галочки README, .gitignore и license, мы создадим их сами → **Create repository**.
 
 ### Шаг 2. Локальный проект (45 мин)
 
 ```bash
-mkdir -p ~/projects/devops-path && cd ~/projects/devops-path
+mkdir -p ~/projects/DevOps-MyPath && cd ~/projects/DevOps-MyPath
 git init
 mkdir -p docs notes
 printf ".venv/\nsite/\n__pycache__/\n*.tfstate*\n.terraform/\n.env\n" > .gitignore
 code .
 ```
+
+!!! info "Уже создали папку `~/projects/devops-path`"
+    Закройте VS Code. Затем:
+
+    ```bash
+    cd ~/projects
+    mv devops-path DevOps-MyPath
+    cd DevOps-MyPath
+    git status
+    git remote -v
+    code .
+    ```
+
+    Git и remote от имени папки не зависят.
 
 В VS Code создайте `README.md` по шаблону ниже и `docs/market-notes.md` со списком навыков из урока 1.
 
@@ -81,14 +95,14 @@ git push -u origin main
 
 ### Разбор из практики: первый репозиторий и отклонённый push
 
-Реальная история из урока 5. Локальная папка `~/projects/devops-path`, удалённый репозиторий на GitHub — `DevOps-MyPath` (имя `devops-path` уже занято репозиторием самого курса).
+Реальная история из урока 5. Локальная папка `~/projects/DevOps-MyPath`, удалённый репозиторий на GitHub — `DevOps-MyPath` (имя `devops-path` уже занято репозиторием самого курса).
 
 #### 1. `git add .` сработала не на весь проект
 
-VS Code и терминал были открыты в `~/projects/devops-path/notes`, а не в корне проекта. Точка в `git add .` означает «всё в текущей папке и ниже», а не «весь репозиторий».
+VS Code и терминал были открыты в `~/projects/DevOps-MyPath/notes`, а не в корне проекта. Точка в `git add .` означает «всё в текущей папке и ниже», а не «весь репозиторий».
 
 ```text
-~/projects/devops-path/notes$ git commit -m "docs: README.md .gitignore b заметки о рынке"
+~/projects/DevOps-MyPath/notes$ git commit -m "docs: README.md .gitignore b заметки о рынке"
 [main (root-commit) 1b3eb95] docs: README.md .gitignore b заметки о рынке
  2 files changed, 27 insertions(+)
  create mode 100644 notes/.gitignore
@@ -115,7 +129,7 @@ nothing to commit, working tree clean
 #### 3. Файлы перенесли через `git mv`, не через новый `git add`
 
 ```bash
-cd ~/projects/devops-path
+cd ~/projects/DevOps-MyPath
 git mv notes/README.md README.md
 git mv notes/.gitignore .gitignore
 git status

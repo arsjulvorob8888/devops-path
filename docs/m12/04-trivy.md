@@ -50,7 +50,7 @@ trivy image --severity HIGH,CRITICAL --ignore-unfixed nginx:alpine
 ### 2. Репозиторий целиком
 
 ```bash
-cd ~/devops-path
+cd ~/projects/DevOps-MyPath
 trivy fs --scanners vuln,secret,misconfig --severity HIGH,CRITICAL --ignore-unfixed .
 ```
 

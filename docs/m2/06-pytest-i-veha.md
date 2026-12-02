@@ -91,7 +91,7 @@ def test_real_quizzes_are_valid():
 ```
 
 ```bash
-cd ~/devops-path                      # ваш клон репозитория
+cd ~/projects/DevOps-MyPath            # ваш репозиторий практики
 source .venv/bin/activate
 pip install pytest && echo "pytest" >> requirements-dev.txt
 touch tools/__init__.py tests/__init__.py

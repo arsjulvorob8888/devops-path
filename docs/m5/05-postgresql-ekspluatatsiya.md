@@ -54,7 +54,7 @@ psql shop_restore -tAc "select count(*) from orders"     # 200000 — бэкап
 
 ```bash
 echo "127.0.0.1:5432:shop:shop_app:change-me" > ~/.pgpass && chmod 600 ~/.pgpass
-mkdir -p ~/devops-path/scripts && cat > ~/devops-path/scripts/pg_backup.sh <<'SH'
+mkdir -p ~/projects/DevOps-MyPath/scripts && cat > ~/projects/DevOps-MyPath/scripts/pg_backup.sh <<'SH'
 #!/usr/bin/env bash
 # Дамп базы в custom-формате, хранить KEEP последних. Пример: pg_backup.sh shop /var/backups/pg 7
 set -euo pipefail
@@ -66,8 +66,8 @@ pg_restore --list "$FILE" >/dev/null          # файл читается
 ls -1t "$DIR"/"$DB"-*.dump | tail -n +$((KEEP + 1)) | xargs -r rm --
 echo "OK $FILE"
 SH
-chmod +x ~/devops-path/scripts/pg_backup.sh && ~/devops-path/scripts/pg_backup.sh shop
-# в cron (M2): 30 2 * * * $HOME/devops-path/scripts/pg_backup.sh shop >> $HOME/backups/pg.log 2>&1
+chmod +x ~/projects/DevOps-MyPath/scripts/pg_backup.sh && ~/projects/DevOps-MyPath/scripts/pg_backup.sh shop
+# в cron (M2): 30 2 * * * $HOME/projects/DevOps-MyPath/scripts/pg_backup.sh shop >> $HOME/backups/pg.log 2>&1
 ```
 
 ### Почему запрос медленный

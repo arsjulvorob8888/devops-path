@@ -107,7 +107,7 @@ echo "<Fingerprint из отчёта>" >> .gitleaksignore      # формат: c
 ### 5. Проверьте свой репозиторий
 
 ```bash
-cd ~/devops-path
+cd ~/projects/DevOps-MyPath
 docker run --rm -v "$PWD:/repo" zricethezav/gitleaks:v8.28.0 git /repo --redact
 ```
 
