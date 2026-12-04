@@ -1,0 +1,23 @@
+name: Relay
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - relay/**
+      - .github/workflows/relay.yml
+  pull_request:
+    paths:
+      - relay/**
+      - .github/workflows/relay.yml
+
+permissions:
+  contents: read
+
+jobs:
+  relay:
+    name: Реле сигналов прогресса (node, без сети наружу)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - run: node relay/test_relay.js
