@@ -28,16 +28,21 @@
     try { renderHud(); } catch (e) { /* HUD не критичен */ }
     sync(kind || "save", s, signal);
   }
-  /* Короткий сигнал: kind, path и первые 8 символов device. Текст квиза остаётся в копии state. */
+  /* Короткий сигнал реле: kind, path, первые 8 символов device, xp, id урока/тренажёра, итог квиза.
+     Реле (relay/server.js) само добавляет Bearer и пересылает вебхуку; в браузере секрета нет.
+     Текст квиза и полный state не уходят. */
   function ping(signal, s) {
     try {
       if (!signal || !PING || !PING.url || !s || !s.device || typeof fetch !== "function") return;
-      var body = { kind: signal.kind, path: location.pathname, device: String(s.device).slice(0, 8) };
+      var body = { kind: signal.kind, path: location.pathname, device: String(s.device).slice(0, 8), xp: s.xp | 0 };
+      if (signal.id) body.id = signal.id;
       if (typeof signal.pass === "boolean") body.pass = signal.pass;
-      var headers = {};
-      if (PING.bearer) headers.Authorization = "Bearer " + PING.bearer;
-      /* Без Content-Type запрос простой (text/plain). Bearer уже требует CORS на стороне сигнала. */
-      var p = fetch(PING.url, { method: "POST", credentials: "omit", headers: headers, body: JSON.stringify(body) });
+      if (signal.kind === "quiz" && s.quizRun) {
+        body.run = { id: s.quizRun.id, correct: s.quizRun.correct, total: s.quizRun.total,
+          wrong: (s.quizRun.wrong || []).map(function (w) { return w.n; }) };
+      }
+      /* Без Content-Type запрос простой (text/plain): без preflight. keepalive — чтобы не потерять при переходе по ссылке. */
+      var p = fetch(PING.url, { method: "POST", credentials: "omit", keepalive: true, body: JSON.stringify(body) });
       if (p && p.catch) p.catch(function () { /* сигнал не обязателен */ });
     } catch (e) { /* никогда не ломаем игру */ }
   }
@@ -126,7 +131,7 @@
     if (s.done[id]) return false;
     s.done[id] = xp; s.xp += xp; touchDay(s); note(s, kindOf(id), id);
     var k = kindOf(id);
-    save(s, k, k === "done" ? { kind: "done" } : null);
+    save(s, k, k === "done" || k === "train" ? { kind: k, id: id } : null);
     toast("+" + xp + " XP · " + label);
     return true;
   }
@@ -212,7 +217,7 @@
       /* quiz[id] по-прежнему лучшая доля. quizRun — именно этот запуск, вместе с ошибками. */
       s.quiz[id] = Math.max(s.quiz[id] || 0, pct);
       s.quizRun = { id: id, correct: right, total: total, ratio: pct, passed: pct >= PASS, wrong: wrong };
-      touchDay(s); note(s, "quiz", id); save(s, "quiz", { kind: "quiz", pass: s.quizRun.passed });
+      touchDay(s); note(s, "quiz", id); save(s, "quiz", { kind: "quiz", id: id, pass: s.quizRun.passed });
       var res = el("div", "dp-quiz__res " + (pct >= PASS ? "dp-quiz__res--ok" : "dp-quiz__res--bad"),
         "Результат: " + right + " из " + q.questions.length + " (" + Math.round(pct * 100) + " %). " +
         (pct >= PASS ? "Зачёт!" : "Нужно 70 %. Перечитайте разделы с ошибками и попробуйте снова."));
