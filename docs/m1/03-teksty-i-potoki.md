@@ -33,7 +33,7 @@ flowchart LR
 ## Практика (3 ч)
 
 ```bash
-cd ~/lab/m1
+mkdir -p /tmp/lab/m1 && cd /tmp/lab/m1
 # Сделаем тестовый лог
 for i in $(seq 1 200); do echo "10.0.0.$((RANDOM%5)) - - [30/Nov/2026] \"GET /api\" $((RANDOM%2 ? 200 : 500))"; done > access.log
 
