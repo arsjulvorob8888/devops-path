@@ -1,9 +1,9 @@
 """Пишет site/assets/js/sync-config.js после mkdocs build.
 
 Если задана PROGRESS_WRITER_URI (postgresql://progress_writer:...@<host>/progress), включает отправку
-копии прогресса в Neon по HTTP. Если задан PROGRESS_PING_URL (только https://api2.cursor.sh/…),
-после успешной копии браузер шлёт короткий сигнал наставнику. Необязательный
-PROGRESS_PING_BEARER уходит заголовком Authorization.
+копии прогресса в Neon по HTTP. Если задан PROGRESS_PING_URL, после успешной копии браузер шлёт
+короткий сигнал. Адрес — только реле курса (https://devops-path-relay*.onrender.com/signal, см. relay/)
+или https://api2.cursor.sh. Bearer в браузер не попадает: его знает только реле.
 
 Строку подключения, URL с query и токен скрипт не печатает. Без переменных оставляет заглушки
 (DP_SYNC = null, DP_PING = null) — сайт работает как раньше, только с localStorage.
@@ -11,16 +11,18 @@ PROGRESS_PING_BEARER уходит заголовком Authorization.
 import json
 import os
 import pathlib
+import re
 import sys
 import urllib.parse
 
-PING_ORIGIN = "https://api2.cursor.sh"
+PING_HOSTS = ("api2.cursor.sh",)
+RELAY_RE = re.compile(r"^devops-path-relay[a-z0-9-]*\.onrender\.com$")
 
 
 def ping_cfg(url, bearer, csp):
-    """Конфиг сигнала или None. Хост только api2.cursor.sh и только если он есть в CSP."""
+    """Конфиг сигнала или None. Хост — реле курса или api2.cursor.sh, и только если он есть в CSP.
+    bearer оставлен для совместимости вызова и игнорируется: секрет в публичный JS не кладём."""
     url = (url or "").strip()
-    bearer = (bearer or "").strip()
     if not url:
         return None
     try:
@@ -29,16 +31,15 @@ def ping_cfg(url, bearer, csp):
         port, username, password, scheme = u.port, u.username, u.password, u.scheme
     except ValueError:
         return None
-    if scheme != "https" or host != "api2.cursor.sh" or username or password or (port and port != 443):
+    if scheme != "https" or username or password or (port and port != 443):
         return None
-    if PING_ORIGIN not in (csp or ""):
+    if not (host in PING_HOSTS or RELAY_RE.match(host)):
         return None
-    if any(c in bearer for c in "\r\n\x00"):
+    if f"https://{host}" not in (csp or ""):
         return None
-    cfg = {"url": url}
-    if bearer:
-        cfg["bearer"] = bearer
-    return cfg
+    if any(c in url for c in "\r\n\x00 "):
+        return None
+    return {"url": url}
 
 
 def main():
@@ -68,9 +69,11 @@ def main():
     ping_url = os.environ.get("PROGRESS_PING_URL", "")
     ping = ping_cfg(ping_url, os.environ.get("PROGRESS_PING_BEARER", ""), csp)
     if (ping_url or "").strip() and ping is None:
-        print("PROGRESS_PING_URL: нужен https://api2.cursor.sh/… без логина в URL, хост должен быть в CSP connect-src — сигнал выключен")
+        print("PROGRESS_PING_URL: нужен https://devops-path-relay*.onrender.com/signal (или api2.cursor.sh) без логина в URL, хост должен быть в CSP connect-src — сигнал выключен")
     elif ping:
-        print(f"сигнал наставнику включён: {PING_ORIGIN}")
+        print("сигнал наставнику включён: " + urllib.parse.urlsplit(ping["url"]).hostname)
+        if os.environ.get("PROGRESS_PING_BEARER", "").strip():
+            print("PROGRESS_PING_BEARER на сайте не нужен и игнорируется: Bearer хранит только реле")
     else:
         print("PROGRESS_PING_URL не задан — сигнал наставнику выключен")
 
