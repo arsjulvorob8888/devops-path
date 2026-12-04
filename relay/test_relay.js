@@ -45,10 +45,34 @@ function req(port, method, path, body, headers) {
   r = await req(rp, "POST", "/signal", Object.assign({}, good, { device: "x".repeat(20) })); assert.strictEqual(r.code, 400);
   r = await req(rp, "POST", "/signal", "{не json"); assert.strictEqual(r.code, 400);
   r = await req(rp, "POST", "/signal", good, { Origin: "https://evil.example" }); assert.strictEqual(r.code, 403);
-  r = await req(rp, "POST", "/signal", "x".repeat(6000)); assert.ok(r.code === 413 || r.code === 0);
-  r = await req(rp, "GET", "/healthz"); assert.deepStrictEqual(JSON.parse(r.text), { ok: true, configured: true });
+  r = await req(rp, "POST", "/signal", "x".repeat(10000)); assert.ok(r.code === 413 || r.code === 0);
+  r = await req(rp, "GET", "/healthz", undefined, { Origin: ORIGIN });
+  assert.deepStrictEqual(JSON.parse(r.text), { ok: true, configured: true });
+  assert.strictEqual(r.headers["access-control-allow-origin"], ORIGIN);
   r = await req(rp, "OPTIONS", "/signal"); assert.strictEqual(r.code, 204);
   assert.strictEqual(got.length, 1, "плохие запросы не дошли до вебхука");
+
+  const start = { kind: "session_start", path: "/m1/02-fs/", device: "test0000", xp: 340, state: { x: 1 } };
+  r = await req(rp, "POST", "/signal", start, { Origin: ORIGIN });
+  assert.strictEqual(r.code, 202); assert.strictEqual(JSON.parse(r.text).hook, 200);
+  assert.deepStrictEqual(got[got.length - 1].body, { source: "devops-path", kind: "session_start", path: "/m1/02-fs/", device: "test0000", xp: 340 });
+
+  const end = {
+    kind: "session_end", path: "/m1/02-fs/", device: "test0000", xp: 350, mins: 42, gained: 10, auto: true,
+    lessons: ["m1-02", "bad id", "m1-03"].concat(Array(50).fill("x")),
+    quizzes: [{ id: "m1-02", correct: 5, total: 5, pass: true, picked: "secret" }, { n: 1 }],
+    now: { path: "/m1/03-users/", title: "Права и пользователи" }, extra: "drop",
+  };
+  r = await req(rp, "POST", "/signal", end, { Origin: ORIGIN });
+  assert.strictEqual(r.code, 202);
+  const sent = got[got.length - 1].body;
+  assert.strictEqual(sent.kind, "session_end");
+  assert.strictEqual(sent.mins, 42); assert.strictEqual(sent.gained, 10); assert.strictEqual(sent.auto, true);
+  assert.deepStrictEqual(sent.lessons, ["m1-02", "m1-03"].concat(Array(38).fill("x")));
+  assert.deepStrictEqual(sent.quizzes, [{ id: "m1-02", correct: 5, total: 5, pass: true }]);
+  assert.deepStrictEqual(sent.now, { path: "/m1/03-users/", title: "Права и пользователи" });
+  assert.ok(!("extra" in sent) && !("state" in sent));
+  assert.ok(!JSON.stringify(sent.quizzes[0]).includes("picked"));
 
   mode = "500"; r = await req(rp, "POST", "/signal", good); assert.strictEqual(JSON.parse(r.text).hook, 500);
   mode = "hang"; const t0 = Date.now(); r = await req(rp, "POST", "/signal", good);
@@ -64,6 +88,6 @@ function req(port, method, path, body, headers) {
 
   console.log = orig;
   assert.ok(!logs.join("\n").includes(SECRET), "секрет попал в лог");
-  console.log("OK: реле: поля отфильтрованы, Bearer только к вебхуку, таймаут 3 с, лимит, секрета в логах нет");
+  console.log("OK: реле: поля отфильтрованы, сессии, Bearer только к вебхуку, таймаут 3 с, лимит, секрета в логах нет");
   [hook, relay, bare, lim].forEach((s) => s.close()); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

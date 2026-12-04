@@ -5,6 +5,9 @@
 (function () {
   "use strict";
   var KEY = "devops-path:v1";
+  var SESS_KEY = "devops-path:session";
+  var WARM_MS = 10 * 60 * 1000;
+  var IDLE_MS = 4 * 60 * 60 * 1000;
   var RANKS = [
     { xp: 0, name: "Стажёр", icon: "🌱" },
     { xp: 300, name: "Младший инженер", icon: "🔧" },
@@ -40,6 +43,14 @@
       if (signal.kind === "quiz" && s.quizRun) {
         body.run = { id: s.quizRun.id, correct: s.quizRun.correct, total: s.quizRun.total,
           wrong: (s.quizRun.wrong || []).map(function (w) { return w.n; }) };
+      }
+      if (signal.kind === "session_end") {
+        if (typeof signal.mins === "number") body.mins = signal.mins;
+        if (typeof signal.gained === "number") body.gained = signal.gained;
+        if (signal.auto) body.auto = true;
+        if (signal.lessons && signal.lessons.length) body.lessons = signal.lessons;
+        if (signal.quizzes && signal.quizzes.length) body.quizzes = signal.quizzes;
+        if (signal.now) body.now = signal.now;
       }
       /* Без Content-Type запрос простой (text/plain): без preflight. keepalive — чтобы не потерять при переходе по ссылке. */
       var p = fetch(PING.url, { method: "POST", credentials: "omit", keepalive: true, body: JSON.stringify(body) });
@@ -107,7 +118,7 @@
         var title = ((h && h.textContent) || document.title || "").replace(/[#¶]\s*$/, "").trim().slice(0, 120);
         var s = load();
         s.now = { path: path, title: title, at: new Date().toISOString() };
-        note(s, "open"); save(s, "open", { kind: "open" });
+        note(s, "open"); save(s, "open", { kind: "open" }); try { sessNote("open"); } catch (e) { /* сессия необязательна */ }
       }, 1500);
     } catch (e) { /* не критично */ }
   }
@@ -132,6 +143,7 @@
     s.done[id] = xp; s.xp += xp; touchDay(s); note(s, kindOf(id), id);
     var k = kindOf(id);
     save(s, k, k === "done" || k === "train" ? { kind: k, id: id } : null);
+    try { if (k === "done" || k === "train") sessNote(k, id); } catch (e) { /* сессия необязательна */ }
     toast("+" + xp + " XP · " + label);
     return true;
   }
@@ -139,6 +151,174 @@
     var t = el("div", "dp-toast", text); document.body.appendChild(t);
     setTimeout(function () { t.classList.add("dp-toast--show"); }, 10);
     setTimeout(function () { t.classList.remove("dp-toast--show"); setTimeout(function () { t.remove(); }, 400); }, 2600);
+  }
+
+  /* Учебная сессия: кнопка в шапке, прогрев реле раз в 10 мин, итог наставнику. Состояние — отдельный ключ, в Neon уходит только kind. */
+  var warmTimer = null, tickTimer = null;
+  function loadSess() {
+    try {
+      var x = JSON.parse(localStorage.getItem(SESS_KEY) || "null");
+      if (x && typeof x === "object" && typeof x.started === "number") return x;
+    } catch (e) { /* битый ключ = нет сессии */ }
+    return null;
+  }
+  function writeSess(x) {
+    try {
+      if (!x) localStorage.removeItem(SESS_KEY);
+      else localStorage.setItem(SESS_KEY, JSON.stringify(x));
+    } catch (e) { /* квота */ }
+  }
+  function sessIdle() {
+    var sess = loadSess();
+    if (!sess) return true;
+    return Date.now() - (sess.at || sess.started) > IDLE_MS;
+  }
+  function sessNote(k, id) {
+    var sess = loadSess();
+    if (!sess) return;
+    sess.at = Date.now();
+    if (!Array.isArray(sess.events)) sess.events = [];
+    var e = { k: k, t: new Date().toISOString(), p: location.pathname };
+    if (id) e.id = id;
+    if (k === "quiz") {
+      var run = load().quizRun;
+      if (run) e.run = { id: run.id, correct: run.correct, total: run.total, pass: !!run.passed };
+    }
+    sess.events.push(e);
+    if (sess.events.length > 60) sess.events = sess.events.slice(-60);
+    writeSess(sess);
+  }
+  function fmtDur(ms) {
+    var m = Math.max(0, Math.floor(ms / 60000)), h = Math.floor(m / 60);
+    m = m % 60;
+    return h ? (h + " ч " + m + " мин") : (m + " мин");
+  }
+  function relayHealthz() {
+    try {
+      if (!PING || !PING.url || typeof fetch !== "function") return;
+      var u = new URL("/healthz", PING.url).href;
+      var p = fetch(u, { method: "GET", credentials: "omit", keepalive: true });
+      if (p && p.catch) p.catch(function () { /* прогрев не обязателен */ });
+    } catch (e) { /* не критично */ }
+  }
+  function stopWarm() {
+    if (warmTimer) clearInterval(warmTimer);
+    if (tickTimer) clearInterval(tickTimer);
+    warmTimer = tickTimer = null;
+  }
+  function startWarm() {
+    stopWarm();
+    relayHealthz();
+    warmTimer = setInterval(function () {
+      if (!loadSess()) { stopWarm(); return; }
+      if (sessIdle()) { endSession("auto"); return; }
+      relayHealthz();
+    }, WARM_MS);
+    tickTimer = setInterval(function () {
+      if (!loadSess()) { stopWarm(); return; }
+      if (sessIdle()) { endSession("auto"); return; }
+      renderSession();
+    }, 30000);
+  }
+  function startSession() {
+    if (loadSess()) return;
+    var s = load();
+    writeSess({ started: Date.now(), at: Date.now(), xp0: s.xp | 0, events: [] });
+    startWarm();
+    renderSession();
+    save(s, "session_start", { kind: "session_start" });
+  }
+  function endSession(reason) {
+    var sess = loadSess();
+    if (!sess) return;
+    stopWarm();
+    var s = load();
+    var mins = Math.max(0, Math.round((Date.now() - sess.started) / 60000));
+    var gained = Math.max(0, (s.xp | 0) - (sess.xp0 | 0));
+    var lessons = [], quizzes = [];
+    (sess.events || []).forEach(function (e) {
+      if (e.k === "done" && e.id && lessons.indexOf(e.id) < 0) lessons.push(e.id);
+      if (e.k === "quiz" && e.run) quizzes.push({ id: e.run.id, correct: e.run.correct, total: e.run.total, pass: !!e.run.pass });
+    });
+    var signal = { kind: "session_end", mins: mins, gained: gained, lessons: lessons.slice(0, 40), quizzes: quizzes.slice(-20) };
+    if (reason === "auto") signal.auto = true;
+    if (s.now && s.now.path) signal.now = { path: s.now.path, title: (s.now.title || "").slice(0, 120) };
+    writeSess(null);
+    hideChoice();
+    renderSession();
+    save(s, "session_end", signal);
+  }
+  function nextLesson() {
+    var a = document.querySelector("a.md-footer__link--next");
+    if (!a) a = document.querySelector(".md-footer__link--next");
+    if (!a) return null;
+    var href = (a.getAttribute && a.getAttribute("href")) || a.href;
+    if (!href) return null;
+    var titleEl = a.querySelector && (a.querySelector(".md-ellipsis") || a.querySelector(".md-footer__title"));
+    var raw = (titleEl && (titleEl.textContent || titleEl.innerText)) || a.textContent || a.innerText || "";
+    var title = String(raw).replace(/\s+/g, " ").trim().slice(0, 80);
+    return { href: href, title: title || "следующий урок" };
+  }
+  function hideChoice() {
+    var n = document.getElementById("dp-sess-choice");
+    if (n && n.remove) n.remove();
+  }
+  function showChoice(box) {
+    if (!box) return;
+    hideChoice();
+    var wrap = el("div", "dp-sess-choice"); wrap.id = "dp-sess-choice";
+    var next = nextLesson(), sess = loadSess();
+    var q = el("p", "dp-sess-choice__q");
+    q.textContent = sess ? "Урок отмечен. Закончить на сегодня или продолжить?" : "Урок отмечен.";
+    wrap.appendChild(q);
+    if (sess) {
+      var end = el("button", "md-button"); end.textContent = "Закончить на сегодня";
+      end.onclick = function () { endSession("manual"); };
+      wrap.appendChild(end);
+    }
+    if (next) {
+      var cont = el("a", "md-button md-button--primary");
+      cont.href = next.href;
+      cont.textContent = (sess ? "Продолжить: " : "Дальше: ") + next.title;
+      wrap.appendChild(cont);
+    } else if (sess) {
+      var stay = el("button", "md-button md-button--primary"); stay.textContent = "Продолжить";
+      stay.onclick = function () { hideChoice(); };
+      wrap.appendChild(stay);
+    }
+    if (wrap.children.length > 1) box.appendChild(wrap);
+  }
+  function renderSession() {
+    var inner = document.querySelector(".md-header__inner");
+    if (!inner) return;
+    var bar = document.getElementById("dp-sess");
+    if (!bar) {
+      bar = el("div", "dp-sess"); bar.id = "dp-sess";
+      var hud = document.getElementById("dp-hud");
+      if (hud && hud.parentNode === inner) {
+        if (hud.nextSibling) inner.insertBefore(bar, hud.nextSibling);
+        else inner.appendChild(bar);
+      } else {
+        var search = inner.querySelector(".md-search") || inner.lastElementChild;
+        inner.insertBefore(bar, search);
+      }
+    }
+    bar.innerHTML = "";
+    var sess = loadSess();
+    if (!sess) {
+      var start = el("button", "md-button dp-sess__start");
+      start.type = "button";
+      start.textContent = "Начал изучение";
+      start.onclick = function () { startSession(); };
+      bar.appendChild(start);
+    } else {
+      bar.appendChild(el("span", "dp-sess__live", "Иду · " + fmtDur(Date.now() - sess.started)));
+      var end = el("button", "md-button dp-sess__end");
+      end.type = "button";
+      end.textContent = "Закончить на сегодня";
+      end.onclick = function () { endSession("manual"); };
+      bar.appendChild(end);
+    }
   }
 
   /* HUD в шапке */
@@ -166,7 +346,7 @@
         b.textContent = ok ? "✓ " + label : label + " · +" + xp + " XP";
         b.classList.toggle("md-button--primary", !ok); b.disabled = ok;
       }
-      b.onclick = function () { award(load(), id, xp, label); paint(); };
+      b.onclick = function () { if (award(load(), id, xp, label)) { paint(); showChoice(box); } };
       box.appendChild(b); paint();
     });
   }
@@ -217,7 +397,7 @@
       /* quiz[id] по-прежнему лучшая доля. quizRun — именно этот запуск, вместе с ошибками. */
       s.quiz[id] = Math.max(s.quiz[id] || 0, pct);
       s.quizRun = { id: id, correct: right, total: total, ratio: pct, passed: pct >= PASS, wrong: wrong };
-      touchDay(s); note(s, "quiz", id); save(s, "quiz", { kind: "quiz", id: id, pass: s.quizRun.passed });
+      touchDay(s); note(s, "quiz", id); save(s, "quiz", { kind: "quiz", id: id, pass: s.quizRun.passed }); try { sessNote("quiz", id); } catch (e) { /* сессия необязательна */ }
       var res = el("div", "dp-quiz__res " + (pct >= PASS ? "dp-quiz__res--ok" : "dp-quiz__res--bad"),
         "Результат: " + right + " из " + q.questions.length + " (" + Math.round(pct * 100) + " %). " +
         (pct >= PASS ? "Зачёт!" : "Нужно 70 %. Перечитайте разделы с ошибками и попробуйте снова."));
@@ -698,8 +878,16 @@
     });
   }
 
-  window.dpProgress = { load: load, isProgress: isProgress };
-  function init() { ensureDevice(); renderHud(); trackOpen(); initDone(); initQuizzes(); initSkillMap(); initProgress(); initTrainers(); initGames(); }
+  window.dpProgress = { load: load, isProgress: isProgress, startSession: startSession, endSession: endSession, loadSession: loadSess };
+  function init() {
+    ensureDevice(); renderHud();
+    try {
+      if (loadSess() && sessIdle()) endSession("auto");
+      else if (loadSess()) startWarm();
+      renderSession();
+    } catch (e) { /* сессия не критична */ }
+    trackOpen(); initDone(); initQuizzes(); initSkillMap(); initProgress(); initTrainers(); initGames();
+  }
   if (window.document$ && window.document$.subscribe) window.document$.subscribe(init);
   else document.addEventListener("DOMContentLoaded", init);
 })();

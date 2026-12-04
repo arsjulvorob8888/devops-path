@@ -35,6 +35,17 @@ function element(tag) {
     },
   });
   el.appendChild = (c) => { el.children.push(c); c.parentNode = el; return c; };
+  el.insertBefore = (c, ref) => {
+    const i = ref ? el.children.indexOf(ref) : -1;
+    if (i >= 0) el.children.splice(i, 0, c); else el.children.push(c);
+    c.parentNode = el; return c;
+  };
+  el.getAttribute = (n) => (n === "href" ? el.href : el[n] || null);
+  el.querySelector = (sel) => el.querySelectorAll(sel)[0] || el.children.find((c) => (sel.startsWith("#") && c.id === sel.slice(1)) || (sel.startsWith(".") && String(c.className || "").split(/\s+/).includes(sel.slice(1)))) || null;
+  Object.defineProperty(el, "textContent", {
+    get() { return el._html.replace(/<[^>]+>/g, ""); },
+    set(v) { el.innerHTML = v == null ? "" : String(v); el.children.length = 0; },
+  });
   el.querySelectorAll = (sel) => {
     const want = sel.startsWith(".") ? sel.slice(1) : sel;
     const out = [];
@@ -46,13 +57,13 @@ function element(tag) {
     })(el);
     return out;
   };
-  el.remove = () => {};
+  el.remove = () => { if (el.parentNode) el.parentNode.children = el.parentNode.children.filter((c) => c !== el); el.parentNode = null; };
   el.focus = () => {};
   return el;
 }
 
 function run(opts) {
-  const store = new Map(opts.store || []), session = new Map(), timers = [], calls = [];
+  const store = new Map(opts.store || []), session = new Map(), timers = [], intervals = [], calls = [];
   const storage = (m) => ({ getItem: (k) => (m.has(k) ? m.get(k) : null), setItem: (k, v) => m.set(k, String(v)), removeItem: (k) => m.delete(k) });
   let ready = null;
   const quizBox = opts.quiz ? element("div") : null;
@@ -63,21 +74,46 @@ function run(opts) {
     doneBox.dataset.xp = String(opts.done.xp || 10);
     doneBox.dataset.label = opts.done.label || "Урок пройден";
   }
+  const headerInner = element("div");
+  headerInner.className = "md-header__inner";
+  const search = element("div"); search.className = "md-search";
+  headerInner.appendChild(search);
+  const nextLink = opts.next ? element("a") : null;
+  if (nextLink) {
+    nextLink.className = "md-footer__link md-footer__link--next";
+    nextLink.href = opts.next.href;
+    const ell = element("span"); ell.className = "md-ellipsis"; ell.textContent = opts.next.title;
+    nextLink.appendChild(ell);
+  }
+  function findById(id, root) {
+    if (root && root.id === id) return root;
+    for (const ch of (root && root.children) || []) { const f = findById(id, ch); if (f) return f; }
+    return null;
+  }
   const document = {
     addEventListener: (ev, fn) => { if (ev === "DOMContentLoaded") ready = fn; },
-    querySelector: (q) => (q.indexOf("logo") >= 0 ? { getAttribute: () => "/" } : null),
+    querySelector: (q) => {
+      if (q.indexOf("logo") >= 0) return { getAttribute: () => "/" };
+      if (q === ".md-header__inner") return headerInner;
+      if (q === "a.md-footer__link--next" || q === ".md-footer__link--next" || q === "a.md-footer__link--next, .md-footer__link--next") return nextLink;
+      if (q.indexOf("article h1") >= 0) return { textContent: "Урок 2" };
+      return null;
+    },
     querySelectorAll: (q) => {
       if (q === ".dp-quiz" && quizBox) return [quizBox];
       if (q === ".dp-done" && doneBox) return [doneBox];
       return [];
     },
-    getElementById: () => null, createElement: (tag) => element(tag), body: element("body"), title: "Урок 2 · devops-path",
+    getElementById: (id) => findById(id, headerInner) || findById(id, doneBox) || findById(id, quizBox),
+    createElement: (tag) => element(tag), body: element("body"), title: "Урок 2 · devops-path",
   };
   const location = { href: "https://example.org/" + opts.page, pathname: "/" + opts.page };
   const win = { DP_SYNC: opts.sync || null, DP_PING: opts.ping || null, crypto: require("crypto").webcrypto };
   const ctx = {
     window: win, document, location, localStorage: storage(store), sessionStorage: storage(session),
     setTimeout: (fn) => { timers.push(fn); return timers.length; }, clearTimeout: () => {},
+    setInterval: (fn, ms) => { intervals.push({ fn, ms }); return intervals.length; },
+    clearInterval: (id) => { if (id) intervals[id - 1] = null; },
     fetch: (url, init) => {
       calls.push({ url, init });
       const u = String(url);
@@ -96,7 +132,7 @@ function run(opts) {
   assert.ok(ready, "game.js должен ждать DOMContentLoaded");
   ready();
   while (timers.length) timers.shift()();
-  return { store, calls, api: win.dpProgress, quizBox, doneBox };
+  return { store, calls, api: win.dpProgress, quizBox, doneBox, headerInner, intervals };
 }
 
 function drain() {
@@ -180,7 +216,7 @@ function neonBodies(calls) {
   return calls.filter((c) => String(c.url).includes("neon.tech")).map((c) => JSON.parse(c.init.body));
 }
 function pingBodies(calls) {
-  return calls.filter((c) => String(c.url).includes("devops-path-relay")).map((c) => ({ body: JSON.parse(c.init.body), init: c.init }));
+  return calls.filter((c) => String(c.url).includes("/signal") && c.init && c.init.body).map((c) => ({ body: JSON.parse(c.init.body), init: c.init }));
 }
 
 (async () => {
@@ -376,6 +412,79 @@ function pingBodies(calls) {
   r.doneBox.querySelectorAll(".dp-done__btn")[0].onclick();
   await drain();
   assert.strictEqual(r.calls.length, before);
+
+  // 13. Учебная сессия: кнопка в шапке, сигнал start/end, прогрев /healthz, выбор после «Урок пройден».
+  const SESS = "devops-path:session";
+  r = run({ store: [[KEY, fixtureText]], page: "m1/02-fs/", done: { id: "m1-02" }, next: { href: "/m1/03-users/", title: "Права" }, sync, ping });
+  await drain();
+  const startBtn = r.headerInner.querySelectorAll(".dp-sess__start")[0];
+  assert.ok(startBtn, "кнопка «Начал изучение» в шапке");
+  assert.strictEqual(startBtn.textContent, "Начал изучение");
+  startBtn.onclick();
+  await drain();
+  assert.ok(r.store.get(SESS), "сессия записана в отдельный ключ");
+  assert.ok(!JSON.parse(r.store.get(KEY)).started, "сессия не попала в прогресс");
+  let nbS = neonBodies(r.calls).filter((b) => b.params[2] === "session_start");
+  assert.strictEqual(nbS.length, 1);
+  let pbS = pingBodies(r.calls).filter((c) => c.body.kind === "session_start");
+  assert.strictEqual(pbS.length, 1);
+  assert.deepStrictEqual(pbS[0].body, { kind: "session_start", path: "/m1/02-fs/", device: stateOf(r).device.slice(0, 8), xp: fixture.xp });
+  assert.ok(r.calls.some((c) => String(c.url).endsWith("/healthz") && (!c.init || c.init.method === "GET")));
+  assert.ok(r.intervals.some((i) => i && i.ms === 10 * 60 * 1000), "прогрев раз в 10 мин");
+
+  r.doneBox.querySelectorAll(".dp-done__btn")[0].onclick();
+  await drain();
+  const choice = r.doneBox.querySelectorAll(".dp-sess-choice")[0];
+  assert.ok(choice, "после «Урок пройден» есть выбор");
+  const cont = choice.children.find((c) => c.tag === "a");
+  assert.ok(cont && cont.href === "/m1/03-users/" && /Продолжить: Права/.test(cont.textContent));
+  const sess = JSON.parse(r.store.get(SESS));
+  assert.ok(sess.events.some((e) => e.k === "done" && e.id === "m1-02"));
+
+  const endBtn = choice.children.find((c) => c.tag === "button" && c.textContent === "Закончить на сегодня");
+  assert.ok(endBtn); endBtn.onclick();
+  await drain();
+  assert.ok(!r.store.has(SESS), "сессия снята");
+  const pbE = pingBodies(r.calls).filter((c) => c.body.kind === "session_end");
+  assert.strictEqual(pbE.length, 1);
+  assert.strictEqual(pbE[0].body.kind, "session_end");
+  assert.strictEqual(pbE[0].body.gained, 10);
+  assert.deepStrictEqual(pbE[0].body.lessons, ["m1-02"]);
+  assert.strictEqual(pbE[0].body.mins, 0);
+  assert.ok(!pbE[0].body.auto);
+  assert.deepStrictEqual(pbE[0].body.now, { path: "/m1/02-fs/", title: "Урок 2" });
+  assert.ok(r.headerInner.querySelectorAll(".dp-sess__start")[0], "кнопка снова «Начал изучение»");
+
+  // Без сессии после «Урок пройден» — только переход дальше, без session_end.
+  r = run({ store: [[KEY, fixtureText]], page: "about/", done: { id: "m1-02" }, next: { href: "/m1/03-users/", title: "Права" }, sync, ping });
+  r.doneBox.querySelectorAll(".dp-done__btn")[0].onclick();
+  await drain();
+  const only = r.doneBox.querySelectorAll(".dp-sess-choice")[0];
+  assert.ok(only);
+  assert.ok(only.children.some((c) => c.tag === "a" && /^Дальше:/.test(c.textContent)));
+  assert.ok(!only.children.some((c) => c.textContent === "Закончить на сегодня"));
+  assert.strictEqual(pingBodies(r.calls).filter((c) => c.body.kind === "session_end").length, 0);
+
+  // Автозавершение после 4 ч без активности: не шлём healthz, помечаем auto.
+  const stale = { started: Date.now() - 5 * 60 * 60 * 1000, at: Date.now() - 5 * 60 * 60 * 1000, xp0: fixture.xp, events: [] };
+  r = run({ store: [[KEY, fixtureText], [SESS, JSON.stringify(stale)]], page: "m1/02-fs/", sync, ping });
+  await drain();
+  assert.ok(!r.store.has(SESS), "сессия снята");
+  const auto = pingBodies(r.calls).filter((c) => c.body.kind === "session_end");
+  assert.strictEqual(auto.length, 1);
+  assert.strictEqual(auto[0].body.auto, true);
+  assert.ok(!r.calls.some((c) => String(c.url).endsWith("/healthz")), "после автостопов прогрев не идёт");
+
+  // Тик прогрева на живой сессии бьёт только /healthz, не вебхук.
+  r = run({ store: [[KEY, fixtureText]], page: "m1/02-fs/", sync, ping });
+  r.api.startSession();
+  await drain();
+  const beforeWarm = r.calls.length;
+  const warm = r.intervals.find((i) => i && i.ms === 10 * 60 * 1000);
+  assert.ok(warm); warm.fn();
+  const added = r.calls.slice(beforeWarm);
+  assert.ok(added.some((c) => String(c.url) === "https://devops-path-relay.onrender.com/healthz"));
+  assert.ok(!added.some((c) => String(c.url).includes("/signal")));
 
   console.log("OK: старый прогресс читается, xp/done/quiz/days сохранены, device и журнал добавлены, сбой сети не трогает localStorage, импорт проверяется");
   console.log("quizRun при ошибке:", shown);

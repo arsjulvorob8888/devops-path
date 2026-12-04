@@ -5,8 +5,8 @@
 "use strict";
 const http = require("http");
 
-const KINDS = new Set(["open", "quiz", "done", "train"]);
-const MAX_BODY = 4096;
+const KINDS = new Set(["open", "quiz", "done", "train", "session_start", "session_end"]);
+const MAX_BODY = 8192;
 const HOOK_TIMEOUT_MS = 3000;
 const RATE_PER_MIN = 30;
 
@@ -24,6 +24,35 @@ function sanitize(b) {
   const xp = cleanInt(b.xp, 1000000); if (xp !== undefined) out.xp = xp;
   const id = cleanStr(b.id, 80, /^[\w:.\-]+$/); if (id) out.id = id;
   if (typeof b.pass === "boolean") out.pass = b.pass;
+  const mins = cleanInt(b.mins, 10080); if (mins !== undefined) out.mins = mins;
+  const gained = cleanInt(b.gained, 1000000); if (gained !== undefined) out.gained = gained;
+  if (b.auto === true) out.auto = true;
+  if (Array.isArray(b.lessons)) {
+    const lessons = b.lessons.map((id) => cleanStr(id, 80, /^[\w:.\-]+$/)).filter(Boolean).slice(0, 40);
+    if (lessons.length) out.lessons = lessons;
+  }
+  if (Array.isArray(b.quizzes)) {
+    const quizzes = b.quizzes.map((q) => {
+      if (!q || typeof q !== "object" || Array.isArray(q)) return null;
+      const item = {};
+      const qid = cleanStr(q.id, 80, /^[\w:.\-]+$/); if (qid) item.id = qid;
+      const c = cleanInt(q.correct, 1000), t = cleanInt(q.total, 1000);
+      if (c !== undefined) item.correct = c;
+      if (t !== undefined) item.total = t;
+      if (typeof q.pass === "boolean") item.pass = q.pass;
+      return Object.keys(item).length ? item : null;
+    }).filter(Boolean).slice(0, 20);
+    if (quizzes.length) out.quizzes = quizzes;
+  }
+  if (b.now && typeof b.now === "object" && !Array.isArray(b.now)) {
+    const np = cleanStr(b.now.path, 200, /^\/[\w\-./%]*$/);
+    const title = typeof b.now.title === "string" ? b.now.title.replace(/[\r\n\x00]/g, "").trim().slice(0, 120) : "";
+    if (np || title) {
+      out.now = {};
+      if (np) out.now.path = np;
+      if (title) out.now.title = title;
+    }
+  }
   const r = b.run;
   if (r && typeof r === "object" && !Array.isArray(r)) {
     const run = {};
