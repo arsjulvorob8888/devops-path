@@ -1,8 +1,10 @@
 """Сборка sync-config.js: копия в Neon и необязательный сигнал наставнику.
 
-URL берётся только из env. Bearer в браузерный конфиг не попадает никогда (его знает
-реле), в stdout секретов нет. Без PROGRESS_PING_URL сигнал выключен. Хост сигнала —
-реле devops-path-relay*.onrender.com или api2.cursor.sh, и только если он есть в CSP connect-src.
+URL берётся из PROGRESS_PING_URL или из RELAY_HOSTNAME. Bearer в браузерный конфиг
+не попадает никогда (его знает реле), в stdout секретов нет. Без адреса сигнал выключен.
+Хост по умолчанию — реле devops-path-relay*.onrender.com или api2.cursor.sh.
+В CSP достаточно точного https://хост или wildcard https://*.onrender.com.
+Чужой хост включается только через PROGRESS_PING_ALLOW_HOST.
 
 Запуск: python tools/test_sync_config.py
 """
@@ -27,7 +29,7 @@ sys.path.insert(0, str(root / "tools"))
 def run(env):
     out.parent.mkdir(parents=True, exist_ok=True)
     e = os.environ.copy()
-    for k in ("PROGRESS_WRITER_URI", "PROGRESS_PING_URL", "PROGRESS_PING_BEARER"):
+    for k in ("PROGRESS_WRITER_URI", "PROGRESS_PING_URL", "PROGRESS_PING_BEARER", "RELAY_HOSTNAME", "PROGRESS_PING_ALLOW_HOST"):
         e.pop(k, None)
     e.update(env)
     p = subprocess.run([sys.executable, str(root / "tools/write_sync_config.py")], cwd=root, env=e, capture_output=True, text=True)
@@ -65,6 +67,22 @@ assert w.ping_cfg("http://devops-path-relay.onrender.com/signal", "", csp_on) is
 assert w.ping_cfg("https://api2.cursor.sh/hook", "", csp_on) == {"url": "https://api2.cursor.sh/hook"}
 assert w.ping_cfg("https://api2.cursor.sh:443:443/hook", "", csp_on) is None
 
+fork = "https://devops-path-relay-ab12.onrender.com/signal"
+csp_wild = csp_off + " https://*.onrender.com"
+assert w.ping_cfg(fork, "", csp_on) is None, "суффикс реле не проходит, пока в CSP только точный хост"
+assert w.ping_cfg(fork, token, csp_wild) == {"url": fork}
+assert w.ping_cfg("https://foo.onrender.com/signal", "", csp_wild) is None, "чужой onrender без ALLOW_HOST выключен"
+assert w.ping_cfg("https://foo.onrender.com/signal", "", csp_wild, "foo.onrender.com") == {"url": "https://foo.onrender.com/signal"}
+assert w.ping_cfg("https://foo.onrender.com/signal", "", csp_off, "foo.onrender.com") is None, "ALLOW_HOST без CSP не включает сигнал"
+assert w.ping_cfg("https://api.github.com/hook", "", csp_off + " https://api.github.com") is None
+assert w.ping_cfg("https://api.github.com/hook", token, csp_off + " https://api.github.com", "api.github.com") == {"url": "https://api.github.com/hook"}
+assert w.ping_cfg("https://api.github.com/hook", "", csp_off + " https://api.github.com", "other.example") is None
+assert w.ping_cfg("https://onrender.com/signal", "", csp_wild, "onrender.com") is None, "wildcard не включает сам родительский хост"
+assert w.ping_cfg("https://evil.onrender.com.evil/signal", "", csp_wild, "evil.onrender.com.evil") is None
+assert w.url_from_relay_host("devops-path-relay-zz.onrender.com") == "https://devops-path-relay-zz.onrender.com/signal"
+assert w.url_from_relay_host("https://devops-path-relay.onrender.com") == ""
+assert w.url_from_relay_host("host/path") == ""
+
 try:
     stdout, text = run({})
     assert "window.DP_SYNC = null;" in text
@@ -93,7 +111,29 @@ try:
         stdout, text = run({"PROGRESS_PING_URL": bad, "PROGRESS_PING_BEARER": token})
         assert ping_line(text) is None, bad
         assert token not in text
+
+    fork_url = "https://devops-path-relay-ab12.onrender.com/signal"
+    stdout, text = run({"PROGRESS_PING_URL": fork_url, "PROGRESS_PING_BEARER": token})
+    assert ping_line(text) == {"url": fork_url}, "хост с суффиксом проходит wildcard CSP render.yaml"
+    assert token not in text and token not in stdout
+
+    stdout, text = run({"RELAY_HOSTNAME": "devops-path-relay-zz.onrender.com"})
+    assert ping_line(text) == {"url": "https://devops-path-relay-zz.onrender.com/signal"}
+    assert "devops-path-relay-zz.onrender.com" in stdout
+
+    stdout, text = run({"PROGRESS_PING_URL": relay, "RELAY_HOSTNAME": "devops-path-relay-zz.onrender.com"})
+    assert ping_line(text) == {"url": relay}, "явный PROGRESS_PING_URL важнее RELAY_HOSTNAME"
+
+    gh = "https://api.github.com/hook"
+    stdout, text = run({"PROGRESS_PING_URL": gh, "PROGRESS_PING_BEARER": token})
+    assert ping_line(text) is None, "хост из CSP сам по себе сигнал не включает"
+    assert token not in text
+    stdout, text = run({"PROGRESS_PING_URL": gh, "PROGRESS_PING_ALLOW_HOST": "api.github.com", "PROGRESS_PING_BEARER": token})
+    assert ping_line(text) == {"url": gh}
+    assert token not in text and token not in stdout
+    stdout, text = run({"PROGRESS_PING_URL": gh, "PROGRESS_PING_ALLOW_HOST": "evil.example"})
+    assert ping_line(text) is None
 finally:
     run({})
 
-print("OK: сигнал только для реле курса или api2.cursor.sh, без env выключен, токен не печатается и в браузер не попадает")
+print("OK: реле и wildcard CSP, чужой хост только с ALLOW_HOST, без env выключен, токен не печатается и в браузер не попадает")

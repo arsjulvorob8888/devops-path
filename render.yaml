@@ -1,5 +1,7 @@
-# Render Blueprint: статический сайт курса (бесплатный тариф для static sites).
+# Render Blueprint: статический сайт курса и реле сигналов (relay/).
 # Заголовки безопасности дублируются в nginx/site.conf — их сверяет tools/check_headers.py (M7, урок 7).
+# Автодеплой из main не выключаем. Секреты с sync: false Render спрашивает при создании
+# Blueprint и не затирает у уже живого сервиса. Опущенные переменные платформа не удаляет.
 services:
   - type: web
     runtime: static
@@ -16,13 +18,22 @@ services:
         - charts/**
         - k8s/**
         - monitoring/**
+    envVars:
+      # Хост своего реле. Если в Dashboard уже задан PROGRESS_PING_URL, сборка берёт его.
+      - key: RELAY_HOSTNAME
+        fromService:
+          name: devops-path-relay
+          type: web
+          envVarKey: RENDER_EXTERNAL_HOSTNAME
+      - key: PROGRESS_WRITER_URI
+        sync: false
     headers:
-      # devops-path-relay — реле сигналов прогресса (relay/server.js), оно хранит Bearer и шлёт вебхук наставника.
-      # Запрос уходит только при PROGRESS_PING_URL на сборке:
-      # заголовки Blueprint не подставляют env, поэтому хост в connect-src постоянный.
+      # Реле хранит Bearer и шлёт вебхук наставника. Заголовки Blueprint не подставляют env,
+      # поэтому рядом с точным хостом автора стоит https://*.onrender.com — форк с суффиксом
+      # в имени (devops-path-relay-xxxx) проходит CSP без правки этого файла.
       - path: /*
         name: Content-Security-Policy
-        value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://api.github.com https://ep-dark-lake-bgkobxaa-pooler.c-9.eu-central-1.aws.neon.tech https://devops-path-relay.onrender.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
+        value: "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; connect-src 'self' https://api.github.com https://ep-dark-lake-bgkobxaa-pooler.c-9.eu-central-1.aws.neon.tech https://devops-path-relay.onrender.com https://*.onrender.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'; frame-ancestors 'none'; upgrade-insecure-requests"
       - path: /*
         name: X-Frame-Options
         value: DENY
@@ -38,3 +49,23 @@ services:
       - path: /assets/fonts/*
         name: Cache-Control
         value: public, max-age=604800
+
+  - type: web
+    runtime: node
+    name: devops-path-relay
+    plan: free
+    region: frankfurt
+    rootDir: relay
+    buildCommand: "true"
+    startCommand: node server.js
+    healthCheckPath: /healthz
+    envVars:
+      - key: PROGRESS_PING_URL
+        sync: false
+      - key: PROGRESS_PING_BEARER
+        sync: false
+      - key: ALLOWED_ORIGIN
+        fromService:
+          name: devops-path
+          type: web
+          envVarKey: RENDER_EXTERNAL_URL

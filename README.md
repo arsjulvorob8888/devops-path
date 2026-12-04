@@ -8,6 +8,10 @@
 
 🔗 Сайт: **https://devops-path-f3e3.onrender.com** (Render Static Site, автодеплой из `main`)
 
+[![Deploy to Render](https://render.com/images/deploy-to-render-button.svg)](https://render.com/deploy?repo=https://github.com/arsjulvorob8888/devops-path)
+
+Свой сайт и своего наставника поднимайте из **форка**, по шагам в [SETUP.md](SETUP.md): в Render это **New → Blueprint** и ваш репозиторий, тогда автодеплой идёт из вашей копии. Кнопка выше — быстрый вход в этот репозиторий, а не единственный шаг: с URL апстрима чужой аккаунт не должен получать каждый коммит отсюда.
+
 ## Для работодателя: что здесь сделано
 
 | Слой | Что сделано | Модуль |
@@ -47,12 +51,14 @@ docs/                 уроки (Markdown), главная, прогресс
 docs/assets/js        игровой слой (game.js)
 docs/assets/data      квизы и модули (JSON)
 tools/                проверки контента и данные курса
+relay/                реле сигналов наставнику (Node, без зависимостей)
+SETUP.md              свой сайт, реле и наставник
 .github/workflows/    CI
 architecture/         схемы, ADR, runbook, постмортемы
 infra/ ansible/       Terraform (Cloud.ru) и Ansible
 charts/ k8s/          Helm-чарт и манифесты Kubernetes
 monitoring/           Prometheus, Grafana, Loki, Alertmanager
-render.yaml           хостинг на Render
+render.yaml           хостинг на Render: сайт и реле
 ```
 
 ## Курс
