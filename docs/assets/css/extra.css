@@ -287,6 +287,26 @@ body[data-md-color-scheme="slate"] {
 .md-header .dp-sess .md-button, .md-typeset .dp-sess-choice .md-button {
   margin: 0; padding: .28rem .65rem; font-size: .65rem; font-weight: 700;
   letter-spacing: .04em; text-transform: uppercase; line-height: 1.2;
+  cursor: pointer;
+  transition: background .15s ease, color .15s ease, box-shadow .15s ease, transform .15s ease, filter .15s ease;
+}
+.md-header .dp-sess .md-button:hover,
+.md-header .dp-sess .md-button:focus-visible {
+  background: var(--dp-accent-fill);
+  color: var(--dp-cta-fg);
+  box-shadow: 3px 3px 0 var(--dp-line);
+  transform: translate(-1px, -1px);
+  outline: 2px solid var(--dp-cta-fg);
+  outline-offset: 2px;
+}
+[data-md-color-scheme="slate"] .md-header .dp-sess .md-button:hover,
+[data-md-color-scheme="slate"] .md-header .dp-sess .md-button:focus-visible {
+  box-shadow: 3px 3px 0 #F5E600;
+}
+.md-header .dp-sess .md-button:active {
+  transform: translate(1px, 1px);
+  box-shadow: none;
+  filter: brightness(.95);
 }
 .dp-sess__live { color: var(--md-default-fg-color); opacity: .9; }
 [data-md-color-scheme="slate"] .dp-sess__live { color: #B6FF00; }
