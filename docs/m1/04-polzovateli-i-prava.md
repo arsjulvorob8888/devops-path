@@ -44,7 +44,7 @@ flowchart TD
 
 ```bash
 id                                   # мой UID, GID и группы
-cd ~/lab/m1 && touch secret.txt script.sh
+mkdir -p /tmp/lab/m1 && cd /tmp/lab/m1 && touch secret.txt script.sh
 ls -l secret.txt                     # -rw-r--r-- : владелец rw, группа r, остальные r
 chmod 600 secret.txt                 # только владелец
 chmod +x script.sh                   # добавить исполнение

@@ -108,8 +108,10 @@ ln -sf copy-hard link-soft && cat link-soft   # переключили запи�
 
 ## Практика (3 ч)
 
+Папка для опытов — `/tmp/lab`. `/tmp` идёт от корня диска, это общая папка для временных файлов. `~` — домашний каталог (`/home/ваше-имя`). Не путайте `/tmp/lab` и `~/tmp/lab`: вторая окажется дома, а не во временной папке.
+
 ```bash
-mkdir -p ~/lab/m1 && cd ~/lab/m1
+mkdir -p /tmp/lab/m1 && cd /tmp/lab/m1
 echo "hello" > report.txt
 ls -li report.txt                # первая колонка — номер inode
 ln report.txt copy-hard          # жёсткая ссылка
@@ -122,9 +124,9 @@ cat link-soft                    # ошибка: ссылка «висит»
 df -i ~                          # сколько inode свободно
 
 # Навигация и операции
-cp -r ~/lab ~/lab-backup         # копировать каталог
+cp -r /tmp/lab /tmp/lab-backup     # копировать каталог
 mv copy-hard renamed.txt         # переименование в той же ФС — мгновенно
-rm -r ~/lab-backup               # удалить каталог со всем содержимым (осторожно!)
+rm -r /tmp/lab-backup             # удалить каталог со всем содержимым (осторожно!)
 find ~ -name "*.txt" -mtime -1   # .txt, изменённые за последние сутки
 find / -type f -size +100M 2>/dev/null   # большие файлы
 ```

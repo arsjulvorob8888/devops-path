@@ -40,11 +40,11 @@ cat /etc/fstab
 free -h; swapon --show           # память и swap
 
 # «Удалённый, но открытый» файл — классика инцидента
-cd ~/lab/m1 && dd if=/dev/zero of=big.bin bs=1M count=200 status=none
+mkdir -p /tmp/lab/m1 && cd /tmp/lab/m1 && dd if=/dev/zero of=big.bin bs=1M count=200 status=none
 tail -f big.bin > /dev/null &    # процесс держит файл открытым
-rm big.bin; df -h ~              # место не освободилось!
+rm big.bin; df -h /tmp           # место не освободилось!
 lsof +L1 2>/dev/null | grep big  # удалён (link count 0), но открыт
-kill %1; df -h ~                 # теперь освободилось
+kill %1; df -h /tmp              # теперь освободилось
 
 # Пакеты
 sudo apt update                  # обновить списки из репозиториев
