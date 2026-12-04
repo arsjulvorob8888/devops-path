@@ -282,6 +282,21 @@ body[data-md-color-scheme="slate"] {
 [data-md-color-scheme="slate"] .dp-hud__xp { color: #F5E600; }
 @media (max-width: 44.9375em) { .dp-hud__rank { display: none; } }
 
+/* Учебная сессия: кнопка в шапке рядом с прогрессом */
+.dp-sess { display: flex; gap: .4rem; align-items: center; margin: 0 .5rem 0 0; font-family: var(--md-code-font-family); font-size: .68rem; white-space: nowrap; }
+.md-header .dp-sess .md-button, .md-typeset .dp-sess-choice .md-button {
+  margin: 0; padding: .28rem .65rem; font-size: .65rem; font-weight: 700;
+  letter-spacing: .04em; text-transform: uppercase; line-height: 1.2;
+}
+.dp-sess__live { color: var(--md-default-fg-color); opacity: .9; }
+[data-md-color-scheme="slate"] .dp-sess__live { color: #B6FF00; }
+.dp-sess-choice {
+  margin: .9rem 0 0; padding: .8rem .9rem; border: 1px solid var(--dp-line);
+  background: var(--dp-card); display: flex; flex-wrap: wrap; gap: .6rem; align-items: center;
+}
+.dp-sess-choice__q { margin: 0; flex: 1 1 12rem; font-size: .85rem; }
+@media (max-width: 44.9375em) { .dp-sess__live { display: none; } }
+
 /* Главная: промпт, ступенчатый заголовок, KPI, лог */
 .dp-hero { padding: 1.4rem 0 0.4rem; margin: 0 0 1.2rem; background: transparent; color: var(--md-typeset-color); border-radius: 0; }
 .md-typeset .dp-hero h1, .md-typeset h1.dp-step-title { margin: 0; color: var(--md-typeset-color); }
