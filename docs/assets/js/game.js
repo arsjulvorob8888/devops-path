@@ -1,6 +1,6 @@
 /* devops-path: игровой слой. Прогресс хранится в localStorage браузера (ключ devops-path:v1).
    Если при сборке задан PROGRESS_WRITER_URI, копия прогресса дополнительно уходит в Neon (только INSERT).
-   Если задан PROGRESS_PING_URL, после успешной копии уходит короткий сигнал наставнику.
+   Если задан PROGRESS_PING_URL, короткий сигнал наставнику уходит и без Neon, и если запись в базу не удалась.
    Сбой отправки или сигнала никогда не трогает локальный прогресс. */
 (function () {
   "use strict";
@@ -25,7 +25,7 @@
     try { return Object.assign({ xp: 0, done: {}, quiz: {}, days: [] }, JSON.parse(localStorage.getItem(KEY) || "{}")); }
     catch (e) { return { xp: 0, done: {}, quiz: {}, days: [] }; }
   }
-  /* Сначала всегда localStorage, потом (необязательно) копия в Neon, и только после неё — сигнал. */
+  /* Сначала всегда localStorage. Копия в Neon необязательна и не решает, уйдёт ли сигнал. */
   function save(s, kind, signal) {
     localStorage.setItem(KEY, JSON.stringify(s));
     try { renderHud(); } catch (e) { /* HUD не критичен */ }
@@ -59,17 +59,18 @@
   }
   function sync(kind, s, signal) {
     try {
-      if (!SYNC || !SYNC.url || !SYNC.conn || !s.device || typeof fetch !== "function") return;
+      var canSync = SYNC && SYNC.url && SYNC.conn && s && s.device && typeof fetch === "function";
+      if (!canSync) { ping(signal, s); return; }
       /* Без Content-Type: браузер пошлёт text/plain, Neon принимает JSON-тело и так (CORS без лишних заголовков). */
       var p = fetch(SYNC.url, {
         method: "POST", credentials: "omit",
         headers: { "Neon-Connection-String": SYNC.conn },
         body: JSON.stringify({ query: SQL, params: [s.device, location.pathname, kind, s.xp | 0, JSON.stringify(s)] })
       });
-      if (p && p.then) p.then(function (res) {
-        if (res && res.ok) ping(signal, s);
-      }, function () { /* сеть/5xx: локальный прогресс уже сохранён, сигнал не шлём */ });
-    } catch (e) { /* никогда не ломаем игру */ }
+      var done = function () { ping(signal, s); };
+      if (p && p.then) p.then(done, done);
+      else done();
+    } catch (e) { ping(signal, s); }
   }
   function uuid() {
     if (window.crypto && crypto.randomUUID) return crypto.randomUUID();

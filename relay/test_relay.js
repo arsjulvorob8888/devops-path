@@ -86,8 +86,25 @@ function req(port, method, path, body, headers) {
   for (let i = 0; i < 31; i++) last = await req(lp, "POST", "/signal", good);
   assert.strictEqual(last.code, 429);
 
+  const bareHost = "student-course.onrender.com";
+  const byHost = createServer(Object.assign({}, env, { ALLOWED_ORIGIN: bareHost }));
+  const op = await listen(byHost);
+  r = await req(op, "POST", "/signal", good, { Origin: "https://" + bareHost });
+  assert.strictEqual(r.code, 202, "ALLOWED_ORIGIN без схемы сравнивается как https://хост");
+  assert.strictEqual(r.headers["access-control-allow-origin"], "https://" + bareHost);
+  r = await req(op, "GET", "/healthz", undefined, { Origin: "https://" + bareHost });
+  assert.deepStrictEqual(JSON.parse(r.text), { ok: true, configured: true });
+  assert.strictEqual(r.headers["access-control-allow-origin"], "https://" + bareHost);
+  r = await req(op, "POST", "/signal", good, { Origin: "https://evil.example" });
+  assert.strictEqual(r.code, 403);
+  const slashed = createServer(Object.assign({}, env, { ALLOWED_ORIGIN: "https://" + bareHost + "/" }));
+  const sp = await listen(slashed);
+  r = await req(sp, "POST", "/signal", good, { Origin: "https://" + bareHost });
+  assert.strictEqual(r.code, 202, "хвостовой слэш в ALLOWED_ORIGIN не мешает Origin");
+  assert.strictEqual(r.headers["access-control-allow-origin"], "https://" + bareHost);
+
   console.log = orig;
   assert.ok(!logs.join("\n").includes(SECRET), "секрет попал в лог");
   console.log("OK: реле: поля отфильтрованы, сессии, Bearer только к вебхуку, таймаут 3 с, лимит, секрета в логах нет");
-  [hook, relay, bare, lim].forEach((s) => s.close()); process.exit(0);
+  [hook, relay, bare, lim, byHost, slashed].forEach((s) => s.close()); process.exit(0);
 })().catch((e) => { console.error(e); process.exit(1); });

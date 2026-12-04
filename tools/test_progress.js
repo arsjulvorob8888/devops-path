@@ -122,6 +122,7 @@ function run(opts) {
       }
       if (opts.fetchFails) return Promise.reject(new Error("offline"));
       if (opts.neonFails && u.includes("neon.tech")) return Promise.reject(new Error("neon"));
+      if (opts.neonOk === false && u.includes("neon.tech")) return Promise.resolve({ ok: false });
       if (opts.pingFails && u.includes("devops-path-relay")) return Promise.reject(new Error("ping"));
       return Promise.resolve({ ok: true });
     },
@@ -355,7 +356,7 @@ function pingBodies(calls) {
     run: { id: "m-pass", correct: 3, total: 4, wrong: [4] },
   });
 
-  // 10. Без конфига сигнала запроса нет. Без копии в Neon сигнала тоже нет.
+  // 10. Без конфига сигнала запроса к реле нет. Без Neon сигнал всё равно уходит.
   r = run({ store: [[KEY, fixtureText]], page: "about/", quiz: six, sync });
   await drain();
   answerQuiz(r.quizBox, six);
@@ -366,15 +367,27 @@ function pingBodies(calls) {
   await drain();
   answerQuiz(r.quizBox, six);
   await drain();
-  assert.strictEqual(r.calls.filter((c) => !String(c.url).includes("quizzes")).length, 0, "без Neon нет ни копии, ни сигнала");
+  assert.strictEqual(neonBodies(r.calls).length, 0, "без базы копии нет");
+  pb = pingBodies(r.calls);
+  assert.strictEqual(pb.length, 1, "без Neon сигнал наставнику уходит");
+  assert.strictEqual(pb[0].body.kind, "quiz");
+  assert.strictEqual(pb[0].body.id, "m-six");
+  assert.ok(!JSON.stringify(pb[0].init).includes("Bearer"));
   assert.ok(stateOf(r).quizRun && stateOf(r).quizRun.passed === false);
 
-  // 11. Копия не дошла — сигнала нет. Сигнал упал — локальный прогресс на месте.
+  // 11. Копия не дошла или Neon ответил не ok — сигнал всё равно уходит. Сигнал упал — локальный прогресс на месте.
   r = run({ store: [[KEY, fixtureText]], page: "about/", quiz: six, sync, ping, neonFails: true });
   await drain();
   answerQuiz(r.quizBox, six);
   await drain();
-  assert.strictEqual(pingBodies(r.calls).length, 0);
+  assert.strictEqual(pingBodies(r.calls).length, 1, "ошибка сети Neon не глушит сигнал");
+  assert.strictEqual(neonBodies(r.calls).length, 1);
+  assert.strictEqual(stateOf(r).quizRun.correct, 6);
+  r = run({ store: [[KEY, fixtureText]], page: "about/", quiz: six, sync, ping, neonOk: false });
+  await drain();
+  answerQuiz(r.quizBox, six);
+  await drain();
+  assert.strictEqual(pingBodies(r.calls).length, 1, "ответ Neon не ok не глушит сигнал");
   assert.strictEqual(stateOf(r).quizRun.correct, 6);
   r = run({ store: [[KEY, fixtureText]], page: "about/", quiz: six, sync, ping, pingFails: true });
   await drain();
@@ -486,7 +499,31 @@ function pingBodies(calls) {
   assert.ok(added.some((c) => String(c.url) === "https://devops-path-relay.onrender.com/healthz"));
   assert.ok(!added.some((c) => String(c.url).includes("/signal")));
 
+  // Сигнал «Начал изучение» без Neon и когда запись в Neon не удалась.
+  r = run({ store: [[KEY, fixtureText]], page: "m1/02-fs/", ping });
+  await drain();
+  const startOnly = r.headerInner.querySelectorAll(".dp-sess__start")[0];
+  assert.ok(startOnly, "кнопка «Начал изучение» есть и без базы");
+  startOnly.onclick();
+  await drain();
+  const started = pingBodies(r.calls).filter((c) => c.body.kind === "session_start");
+  assert.strictEqual(started.length, 1, "«Начал изучение» без Neon шлёт session_start");
+  assert.strictEqual(neonBodies(r.calls).length, 0);
+  assert.deepStrictEqual(started[0].body, {
+    kind: "session_start", path: "/m1/02-fs/", device: stateOf(r).device.slice(0, 8), xp: fixture.xp,
+  });
+  assert.ok(pingBodies(r.calls).some((c) => c.body.kind === "open"), "открытие урока тоже будит наставника без базы");
+
+  r = run({ store: [[KEY, fixtureText]], page: "m1/02-fs/", sync, ping, neonFails: true });
+  await drain();
+  r.headerInner.querySelectorAll(".dp-sess__start")[0].onclick();
+  await drain();
+  assert.strictEqual(pingBodies(r.calls).filter((c) => c.body.kind === "session_start").length, 1, "сбой записи в Neon не отменяет «Начал изучение»");
+  assert.ok(neonBodies(r.calls).some((b) => b.params[2] === "session_start"));
+  assert.strictEqual(stateOf(r).xp, fixture.xp);
+
   console.log("OK: старый прогресс читается, xp/done/quiz/days сохранены, device и журнал добавлены, сбой сети не трогает localStorage, импорт проверяется");
+  console.log("OK: ping без Neon и при ошибке записи в Neon");
   console.log("quizRun при ошибке:", shown);
 })().catch((e) => {
   console.error(e);

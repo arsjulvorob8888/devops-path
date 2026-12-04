@@ -66,10 +66,28 @@ function sanitize(b) {
   return out;
 }
 
+/* Origin браузера — схема и хост. fromService иногда отдаёт голый hostname без https://. */
+function normalizeOrigin(value) {
+  let v = String(value || "").trim().replace(/\/+$/, "");
+  if (!v) return "";
+  if (!/^[a-z][a-z0-9+.-]*:\/\//i.test(v)) v = "https://" + v;
+  try {
+    const u = new URL(v);
+    const https = u.protocol === "https:";
+    const http = u.protocol === "http:";
+    if (u.username || u.password || (!https && !http)) return "";
+    const drop = (https && u.port === "443") || (http && u.port === "80");
+    const port = u.port && !drop ? ":" + u.port : "";
+    return u.protocol + "//" + u.hostname.toLowerCase() + port;
+  } catch (e) {
+    return "";
+  }
+}
+
 function createServer(env, fetchImpl) {
   const hookUrl = (env.PROGRESS_PING_URL || "").trim();
   const bearer = (env.PROGRESS_PING_BEARER || "").trim();
-  const origin = (env.ALLOWED_ORIGIN || "https://devops-path-f3e3.onrender.com").trim();
+  const origin = normalizeOrigin(env.ALLOWED_ORIGIN) || "https://devops-path-f3e3.onrender.com";
   const doFetch = fetchImpl || fetch;
   let stamps = [];
 
@@ -100,7 +118,7 @@ function createServer(env, fetchImpl) {
     }
     if (req.method !== "POST" || url !== "/signal") return send(res, 404, { ok: false });
     const o = req.headers.origin;
-    if (o && o !== origin) return send(res, 403, { ok: false, error: "origin" });
+    if (o && normalizeOrigin(o) !== origin) return send(res, 403, { ok: false, error: "origin" });
     let size = 0; const chunks = []; let dead = false;
     req.on("data", (c) => {
       size += c.length;

@@ -1,9 +1,17 @@
-"""Заголовки безопасности в render.yaml (Render) и nginx/site.conf (образ) должны совпадать."""
+"""Заголовки безопасности в render.yaml (Render) и nginx/site.conf (образ) должны совпадать.
+
+Сайт ищется по runtime: static. Реле в том же Blueprint идёт вторым и заголовков сайта не задаёт.
+"""
 import pathlib, re, sys
 import yaml  # PyYAML ставится вместе с mkdocs
 
 root = pathlib.Path(__file__).resolve().parent.parent
-svc = yaml.safe_load((root / "render.yaml").read_text(encoding="utf-8"))["services"][0]
+services = yaml.safe_load((root / "render.yaml").read_text(encoding="utf-8"))["services"]
+static = [s for s in services if s.get("runtime") == "static"]
+if len(static) != 1:
+    print("в render.yaml должен быть ровно один сервис runtime: static")
+    sys.exit(1)
+svc = static[0]
 render = {h["name"].lower(): h["value"] for h in svc.get("headers", []) if h["path"] == "/*"}
 conf = (root / "nginx/site.conf").read_text(encoding="utf-8")
 nginx = {k.lower(): v for k, v in re.findall(r'add_header\s+(\S+)\s+"([^"]*)"\s+always;', conf)}
