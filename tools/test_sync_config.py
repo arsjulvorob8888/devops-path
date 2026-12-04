@@ -1,8 +1,8 @@
 """Сборка sync-config.js: копия в Neon и необязательный сигнал наставнику.
 
-URL и Bearer берутся только из env. В stdout секретов нет. Без PROGRESS_PING_URL
-сигнал выключен. Хост сигнала — только https://api2.cursor.sh, и только если он
-есть в CSP connect-src.
+URL берётся только из env. Bearer в браузерный конфиг не попадает никогда (его знает
+реле), в stdout секретов нет. Без PROGRESS_PING_URL сигнал выключен. Хост сигнала —
+реле devops-path-relay*.onrender.com или api2.cursor.sh, и только если он есть в CSP connect-src.
 
 Запуск: python tools/test_sync_config.py
 """
@@ -17,7 +17,9 @@ import sys
 root = pathlib.Path(__file__).resolve().parent.parent
 out = root / "site/assets/js/sync-config.js"
 token = "ping-test-token"
-good = "https://api2.cursor.sh/mentor/ping?token=" + token
+relay = "https://devops-path-relay.onrender.com/signal"
+good = relay + "?v=1"
+old = "https://api2.cursor.sh/mentor/ping?token=" + token
 
 sys.path.insert(0, str(root / "tools"))
 
@@ -46,16 +48,21 @@ def ping_line(text):
 out.parent.mkdir(parents=True, exist_ok=True)
 w = importlib.import_module("write_sync_config")
 csp_off = "connect-src 'self' https://api.github.com"
-csp_on = csp_off + " https://api2.cursor.sh"
+csp_on = csp_off + " https://api2.cursor.sh https://devops-path-relay.onrender.com"
 assert w.ping_cfg("", "", csp_on) is None
 assert w.ping_cfg("https://api2.cursor.sh/hook", token, csp_off) is None
 assert w.ping_cfg("http://api2.cursor.sh/hook", "", csp_on) is None
 assert w.ping_cfg("https://user:pw@api2.cursor.sh/hook", "", csp_on) is None
 assert w.ping_cfg("https://api2.cursor.sh.evil/hook", "", csp_on) is None
 assert w.ping_cfg("https://evil.example/hook", token, csp_on) is None
-assert w.ping_cfg(good, token, csp_on) == {"url": good, "bearer": token}
+assert w.ping_cfg(old, token, csp_on) == {"url": old}, "bearer в конфиг не попадает"
+assert w.ping_cfg(good, token, csp_on) == {"url": good}
+assert w.ping_cfg(relay, "", csp_on) == {"url": relay}
+assert w.ping_cfg(relay, "", csp_off) is None
+assert w.ping_cfg("https://devops-path-relay.onrender.com.evil/signal", "", csp_on) is None
+assert w.ping_cfg("https://evil-devops-path-relay.onrender.com/signal", "", csp_on) is None
+assert w.ping_cfg("http://devops-path-relay.onrender.com/signal", "", csp_on) is None
 assert w.ping_cfg("https://api2.cursor.sh/hook", "", csp_on) == {"url": "https://api2.cursor.sh/hook"}
-assert w.ping_cfg("https://api2.cursor.sh/hook", "bad\ntoken", csp_on) is None
 assert w.ping_cfg("https://api2.cursor.sh:443:443/hook", "", csp_on) is None
 
 try:
@@ -65,19 +72,23 @@ try:
     assert "выключен" in stdout
 
     stdout, text = run({"PROGRESS_PING_URL": good, "PROGRESS_PING_BEARER": token})
-    assert ping_line(text) == {"url": good, "bearer": token}
+    assert ping_line(text) == {"url": good}
+    assert token not in text, "Bearer попал в публичный конфиг"
     assert "window.DP_SYNC = null;" in text
-    assert "https://api2.cursor.sh" in stdout
+    assert "devops-path-relay.onrender.com" in stdout
+    assert "игнорируется" in stdout
 
-    stdout, text = run({"PROGRESS_PING_URL": "https://api2.cursor.sh/hook"})
-    assert ping_line(text) == {"url": "https://api2.cursor.sh/hook"}
+    stdout, text = run({"PROGRESS_PING_URL": relay})
+    assert ping_line(text) == {"url": relay}
+
 
     for bad in (
         "https://evil.example/hook",
-        "http://api2.cursor.sh/hook",
-        "https://user:pw@" + "api2.cursor.sh/hook",
-        "https://api2.cursor.sh.evil/hook",
-        "https://api2.cursor.sh:443:443/hook",
+        "https://api2.cursor.sh/hook",  # хоста нет в CSP: браузер всё равно не пустит
+        "http://devops-path-relay.onrender.com/signal",
+        "https://user:pw@" + "devops-path-relay.onrender.com/signal",
+        "https://devops-path-relay.onrender.com.evil/signal",
+        "https://devops-path-relay.onrender.com:443:443/signal",
     ):
         stdout, text = run({"PROGRESS_PING_URL": bad, "PROGRESS_PING_BEARER": token})
         assert ping_line(text) is None, bad
@@ -85,4 +96,4 @@ try:
 finally:
     run({})
 
-print("OK: сигнал только для https://api2.cursor.sh, без env выключен, токен не печатается")
+print("OK: сигнал только для реле курса или api2.cursor.sh, без env выключен, токен не печатается и в браузер не попадает")

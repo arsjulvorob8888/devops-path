@@ -7,7 +7,7 @@ const KEY = "devops-path:v1";
 const src = fs.readFileSync(path.join(__dirname, "../docs/assets/js/game.js"), "utf8");
 const fixtureText = fs.readFileSync(path.join(__dirname, "fixtures/progress-v1.json"), "utf8");
 const fixture = JSON.parse(fixtureText);
-const PING_URL = "https://api2.cursor.sh/mentor/ping";
+const PING_URL = "https://devops-path-relay.onrender.com/signal";
 const PING_TOKEN = "ping-test-token";
 
 function element(tag) {
@@ -86,7 +86,7 @@ function run(opts) {
       }
       if (opts.fetchFails) return Promise.reject(new Error("offline"));
       if (opts.neonFails && u.includes("neon.tech")) return Promise.reject(new Error("neon"));
-      if (opts.pingFails && u.includes("api2.cursor.sh")) return Promise.reject(new Error("ping"));
+      if (opts.pingFails && u.includes("devops-path-relay")) return Promise.reject(new Error("ping"));
       return Promise.resolve({ ok: true });
     },
     crypto: win.crypto, URL, console, Uint8Array, Promise, JSON, Math, Date, Array, String, Object, isFinite, parseInt,
@@ -131,7 +131,7 @@ function quizOf(partial) {
 }
 
 const sync = { url: "https://ep-x.neon.tech/sql", conn: "postgresql://progress_writer:x@ep-x.neon.tech/progress" };
-const ping = { url: PING_URL, bearer: PING_TOKEN };
+const ping = { url: PING_URL };
 
 // 1. Старый прогресс без новых полей, страница урока, синхронизация выключена.
 let r = run({ store: [[KEY, fixtureText]], page: "m1/02-fs/" });
@@ -180,7 +180,7 @@ function neonBodies(calls) {
   return calls.filter((c) => String(c.url).includes("neon.tech")).map((c) => JSON.parse(c.init.body));
 }
 function pingBodies(calls) {
-  return calls.filter((c) => String(c.url).includes("api2.cursor.sh")).map((c) => ({ body: JSON.parse(c.init.body), init: c.init }));
+  return calls.filter((c) => String(c.url).includes("devops-path-relay")).map((c) => ({ body: JSON.parse(c.init.body), init: c.init }));
 }
 
 (async () => {
@@ -217,11 +217,16 @@ function pingBodies(calls) {
   assert.deepStrictEqual(JSON.parse(nb[0].params[4]).quizRun, s.quizRun);
   let pb = pingBodies(r.calls);
   assert.strictEqual(pb.length, 1, "сигнал после принятой копии");
-  assert.ok(r.calls.findIndex((c) => String(c.url).includes("neon.tech")) < r.calls.findIndex((c) => String(c.url).includes("api2.cursor.sh")));
-  assert.deepStrictEqual(pb[0].body, { kind: "quiz", path: "/about/", device: s.device.slice(0, 8), pass: false });
-  assert.strictEqual(pb[0].init.headers.Authorization, "Bearer " + PING_TOKEN);
+  assert.ok(r.calls.findIndex((c) => String(c.url).includes("neon.tech")) < r.calls.findIndex((c) => String(c.url).includes("devops-path-relay")));
+  assert.deepStrictEqual(pb[0].body, {
+    kind: "quiz", path: "/about/", device: s.device.slice(0, 8), xp: fixture.xp, id: "m-miss", pass: false,
+    run: { id: "m-miss", correct: 2, total: 3, wrong: [2] },
+  });
+  assert.ok(!pb[0].init.headers || !pb[0].init.headers.Authorization, "Bearer в браузер не попадает");
+  assert.ok(!JSON.stringify(pb[0].init).includes(PING_TOKEN));
   assert.strictEqual(pb[0].init.credentials, "omit");
-  assert.ok(!pb[0].init.headers["Content-Type"]);
+  assert.strictEqual(pb[0].init.keepalive, true);
+  assert.ok(!pb[0].init.headers || !pb[0].init.headers["Content-Type"]);
   assert.ok(!JSON.stringify(pb[0].body).includes("пёс"), "в сигнале нет текста ответов");
   const shown = JSON.stringify(s.quizRun);
 
@@ -309,7 +314,10 @@ function pingBodies(calls) {
   assert.strictEqual(nb[1].params[3], fixture.xp + 20);
   pb = pingBodies(r.calls);
   assert.strictEqual(pb.length, 1);
-  assert.deepStrictEqual(pb[0].body, { kind: "quiz", path: "/about/", device: s.device.slice(0, 8), pass: true });
+  assert.deepStrictEqual(pb[0].body, {
+    kind: "quiz", path: "/about/", device: s.device.slice(0, 8), xp: fixture.xp, id: "m-pass", pass: true,
+    run: { id: "m-pass", correct: 3, total: 4, wrong: [4] },
+  });
 
   // 10. Без конфига сигнала запроса нет. Без копии в Neon сигнала тоже нет.
   r = run({ store: [[KEY, fixtureText]], page: "about/", quiz: six, sync });
@@ -346,7 +354,7 @@ function pingBodies(calls) {
   s = stateOf(r);
   for (const k of ["xp", "done", "quiz", "days"]) assert.deepStrictEqual(s[k], fixture[k]);
   pb = pingBodies(r.calls);
-  assert.deepStrictEqual(pb[0].body, { kind: "open", path: "/m1/02-fs/", device: s.device.slice(0, 8) });
+  assert.deepStrictEqual(pb[0].body, { kind: "open", path: "/m1/02-fs/", device: s.device.slice(0, 8), xp: fixture.xp });
   assert.ok(!("pass" in pb[0].body));
   assert.strictEqual(r.calls[0].init && JSON.parse(r.calls[0].init.body).params[2], "open");
 
@@ -361,7 +369,7 @@ function pingBodies(calls) {
   assert.strictEqual(nb.length, 1);
   assert.strictEqual(nb[0].params[2], "done");
   pb = pingBodies(r.calls);
-  assert.deepStrictEqual(pb[0].body, { kind: "done", path: "/about/", device: s.device.slice(0, 8) });
+  assert.deepStrictEqual(pb[0].body, { kind: "done", path: "/about/", device: s.device.slice(0, 8), xp: fixture.xp + 10, id: "m1-02" });
 
   // Повторная отметка не шлёт ещё один сигнал.
   const before = r.calls.length;
