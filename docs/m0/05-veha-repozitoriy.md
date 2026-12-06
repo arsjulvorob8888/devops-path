@@ -2,6 +2,21 @@
 
 <span class="dp-chip">⏱ 3 ч</span> <span class="dp-chip">🏁 веха проекта · +100 XP</span> <span class="dp-chip">🎤 вопросы: Git, общие</span>
 
+!!! abstract "Цель урока и зачем это в работе"
+    **Цель:** твой публичный репозиторий `DevOps-MyPath` на GitHub (и зеркало в GitLab) с README, `.gitignore`, лицензией и первыми коммитами; ты умеешь работать через ветку и Pull Request.
+    **Зачем:** на работе никто не пишет прямо в `main`. Каждая правка — ветка → коммиты → push → Pull Request → зелёный CI → слияние. А публичный репозиторий — твоё доказательство опыта для работодателя.
+
+| Этап | Что делаем | Новые команды |
+|---|---|---|
+| 1 | Пустой репозиторий на GitHub | — (в браузере) |
+| 2 | Локальный проект | `git init`, `printf`, `.gitignore`, `code .` |
+| 3 | Первый коммит и push | `git add .`, `git remote add`, `git push -u` |
+| 4 | Зеркало в GitLab | `git remote set-url --add --push`, `git remote -v` |
+| 5 | Ветка и Pull Request | `git switch -c`, `git switch`, `git pull` |
+| 6 | Витрина репозитория | — (в браузере) |
+
+Команды из уроков 2 и 3 (`mkdir -p`, `cd`, `git status`, `git add`, `git commit -m`) здесь уже не разбираем — загляни туда, если забыл.
+
 ## Термин
 
 **Портфолио-репозиторий** — публичный репозиторий, по которому работодатель за 2 минуты понимает, что вы умеете. **README** — его витрина: что это, как устроено, как запустить, что сделали лично вы.
@@ -53,6 +68,18 @@ code .
 
     Git и remote от имени папки не зависят.
 
+Что здесь нового:
+
+| Часть | Значение | Объяснение |
+|---|---|---|
+| `git init` | initialize — «завести» | превращает папку в репозиторий (появляется скрытая `.git`) |
+| `mkdir -p docs notes` | две папки сразу | одна команда может создать несколько папок |
+| `printf "...\n..." > .gitignore` | **print f**ormatted — «печать по шаблону» | как `echo`, но понимает `\n` — «перенос строки». Получится файл, где каждое имя на своей строке |
+| `.gitignore` | «git, не замечай» | список файлов и папок, которые Git не будет добавлять: виртуальное окружение, собранный сайт, секреты (`.env`), состояние Terraform |
+| `code .` | открыть VS Code | в текущей папке |
+
+Проверь: `cat .gitignore` покажет 6 строк, первая — `.venv/`.
+
 В VS Code создайте `README.md` по шаблону ниже и `docs/market-notes.md` со списком навыков из урока 1.
 
 ```markdown title="README.md — шаблон"
@@ -89,6 +116,33 @@ git status                     # проверьте, что лишнего не�
 git commit -m "docs: README, .gitignore и заметки о рынке"
 git remote add origin git@github.com:<ваш_логин>/DevOps-MyPath.git
 git push -u origin main
+```
+
+Разберём три новые команды:
+
+| Команда | Что значит | Объяснение |
+|---|---|---|
+| `git add .` | `.` — «текущая папка и всё внутри» | добавить в индекс все изменения **из той папки, где ты стоишь**. Поэтому сначала `pwd`: ты должен быть в корне проекта |
+| `git remote add origin git@github.com:...` | remote — «удалённый», add — «добавить» | запомнить адрес репозитория на GitHub под коротким именем `origin` («источник») |
+| `git push -u origin main` | push — «вытолкнуть, отправить» | отправить ветку `main` на `origin`. `-u` / `--set-upstream` — «запомни связь»: дальше в этой ветке хватит просто `git push` |
+
+<div class="dp-scheme">
+<p class="dp-scheme__title">Куда уходит коммит</p>
+<div class="dp-pipe">
+<div class="dp-step dp-c2"><span class="dp-step__cmd">твой компьютер</span><span class="dp-step__what">ветка main с коммитами</span></div>
+<div class="dp-arrow">→</div>
+<div class="dp-step dp-c3"><span class="dp-step__cmd">git push -u origin main</span><span class="dp-step__what">отправить и запомнить связь</span></div>
+<div class="dp-arrow">→</div>
+<div class="dp-step dp-c1"><span class="dp-step__cmd">GitHub (origin)</span><span class="dp-step__what">та же ветка main на сайте</span></div>
+</div>
+</div>
+
+Ожидаемый вывод `git push` (в конце):
+
+```text
+To github.com:<ваш_логин>/DevOps-MyPath.git
+ * [new branch]      main -> main
+branch 'main' set up to track 'origin/main'.
 ```
 
 Обновите страницу репозитория: файлы на месте.
@@ -336,7 +390,7 @@ GitHub ответил `Everything up-to-date`. GitLab в 18:48 МСК приня
 
 Пока репозиторий свежий, легко запутаться: когда писать просто `git push`, когда добавлять `-u`, и зачем в команде `origin`. Разберём по шагам.
 
-**1. Что такое `origin`.** Это короткое имя для адреса удалённого репозитория, как контакт «Мама» в телефоне вместо номера. Посмотреть, что за ним стоит:
+**1. Что такое `origin`.** Это короткое имя для адреса удалённого репозитория, как ярлык на рабочем столе вместо длинного пути к программе. Посмотреть, что за ним стоит:
 
 ```bash
 git remote -v
@@ -359,11 +413,40 @@ git remote set-url --add --push origin git@gitlab.com:<ваш_логин>/<slug>
 git push -u origin имя_ветки
 ```
 
-Флаг `-u` — это коротко от `--set-upstream`. Он значит «запомни эту пару»: моя локальная ветка теперь связана с одноимённой веткой на `origin`. Как сохранить номер в контакты: один раз набрали полностью, дальше звоните в одно касание.
+Флаг `-u` — это коротко от `--set-upstream`. Он значит «запомни эту пару»: моя локальная ветка теперь связана с одноимённой веткой на `origin`. Один раз сказали полностью, дальше Git помнит сам.
 
 **4. Все следующие push в этой ветке.** Достаточно `git push`. Git помнит, куда отправлять. Если ветка уже в Pull Request, после нового push страница PR обновится сама.
 
 **5. Если забыть `-u` на новой ветке.** Просто `git push` выдаст ошибку вроде `The current branch имя_ветки has no upstream branch` и сам подскажет команду с `--set-upstream`. Это то же самое, что `-u`.
+
+**Ветка и Pull Request — как работают на самом деле.** Ветка — черновик рядом с чистовиком `main`. В черновике можно ошибаться: `main` не пострадает. Pull Request (PR, «просьба забрать изменения») — заявка на сайте: «перенеси мой черновик в чистовик». CI (автоматическая проверка) прогоняет линтеры и тесты, и только потом ветку вливают (Merge).
+
+<div class="dp-scheme">
+<p class="dp-scheme__title">Путь одной правки</p>
+<div class="dp-pipe">
+<div class="dp-step dp-c0"><span class="dp-step__cmd">git switch -c notes/m1-01</span><span class="dp-step__what">создать ветку и перейти в неё</span></div>
+<div class="dp-arrow">→</div>
+<div class="dp-step dp-c2"><span class="dp-step__cmd">git add + git commit</span><span class="dp-step__what">коммиты в ветке</span></div>
+<div class="dp-arrow">→</div>
+<div class="dp-step dp-c3"><span class="dp-step__cmd">git push -u origin notes/m1-01</span><span class="dp-step__what">ветка на GitHub</span></div>
+<div class="dp-arrow">→</div>
+<div class="dp-step dp-c1"><span class="dp-step__cmd">PR → CI ✅ → Merge</span><span class="dp-step__what">на сайте GitHub</span></div>
+<div class="dp-arrow">→</div>
+<div class="dp-step dp-c5"><span class="dp-step__cmd">git switch main && git pull</span><span class="dp-step__what">свежий main у себя</span></div>
+</div>
+</div>
+
+| Команда | Что значит | Объяснение |
+|---|---|---|
+| `git switch -c notes/m1-01` | switch — «переключиться»; `-c` / `--create` — «создать» | создать ветку `notes/m1-01` и сразу перейти в неё |
+| `git switch main` | переключиться | вернуться на ветку `main` |
+| `git switch -` | `-` — «туда, где был до этого» | как кнопка «назад» между двумя ветками |
+| `git branch` | branch — «ветка» | список веток; текущая отмечена `*` |
+| `git pull origin main` | pull — «вытянуть» | забрать новые коммиты `main` с GitHub к себе |
+
+Ожидаемый вывод `git switch -c notes/m1-01`: `Switched to a new branch 'notes/m1-01'`. А `git status` первой строкой покажет `On branch notes/m1-01` — так всегда видно, в какой ты ветке.
+
+PR открывают на сайте: после `git push` GitHub показывает жёлтую плашку **Compare & pull request** — нажми её, проверь заголовок и описание, нажми **Create pull request**. Когда проверки CI зелёные — **Merge pull request**.
 
 **6. `main` после слияния PR.** В `main` напрямую не коммитьте: работу делайте в отдельной ветке и вливайте через PR. Когда PR принят, подтяните обновлённый `main` и отправьте его, чтобы зеркало GitLab догнало GitHub:
 
@@ -402,6 +485,21 @@ git switch main && git pull origin main && git push origin main   # после �
     - **Приватный репозиторий.** Работодатель его не увидит.
 
 <div class="dp-done" data-id="m0-veha1" data-xp="100" data-label="Веха 1 выполнена"></div>
+
+**Мини-тест.** Ты создал ветку `notes/m1-01` и сделал в ней коммит. Какая команда отправит её на GitHub в первый раз и запомнит связь?
+
+- А) `git push`
+- Б) `git push -u origin notes/m1-01`
+- В) `git commit -u origin notes/m1-01`
+
+??? success "Ответ"
+    **Б.** `-u` / `--set-upstream` запоминает связь, `origin` — куда, `notes/m1-01` — какую ветку. Просто `git push` для новой ветки выдаст ошибку `has no upstream branch`. У `git commit` флага `-u` с таким смыслом нет.
+
+!!! tip "Главное запомнить"
+    `git init` — завести репозиторий, `.gitignore` — что не добавлять. `git remote add origin адрес` — запомнить GitHub, `git push -u origin ветка` — первая отправка, дальше `git push`. Работа — в ветке (`git switch -c`), в `main` — только через PR. После слияния: `git switch main && git pull origin main && git push origin main`.
+
+!!! example "Практическое задание из работы (30 мин)"
+    Обнови README так, как это делают на работе — через ветку и PR. Создай ветку `docs/readme-status`, допиши в `README.md` строку «**Сейчас изучаю:** M1 · Linux», закоммить (`docs: статус обучения в README`), отправь с `-u`, открой PR и влей его. Ожидаемый результат: в `main` на GitHub README со строкой статуса, а после `git switch main && git pull origin main && git push origin main` то же видно в GitLab.
 
 ## Квиз
 
