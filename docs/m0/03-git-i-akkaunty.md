@@ -152,7 +152,7 @@ ssh -T git@gitlab.com
 <p class="dp-scheme__note">Ctrl+S сохраняет файл только в рабочей папке. В историю он попадёт после add и commit, на GitHub — после push.</p>
 </div>
 
-**Шаг 5.1. Папка и репозиторий**
+#### Шаг 5.1. Папка и репозиторий
 
 ```bash
 mkdir -p ~/projects/git-sandbox
@@ -162,7 +162,7 @@ git init
 
 `git init` — **init**ialize, «завести репозиторий»: создаёт скрытую папку `.git`, где Git хранит историю. Ожидаемый вывод: `Initialized empty Git repository in /home/ars/projects/git-sandbox/.git/`. Проверь: `ls -a` покажет `.git`.
 
-**Шаг 5.2. Первый файл и `git status`**
+#### Шаг 5.2. Первый файл и `git status`
 
 ```bash
 echo "# Песочница" > README.md
@@ -178,7 +178,7 @@ Untracked files:
 
 `Untracked` — «не отслеживается»: Git видит файл, но в историю его ещё не добавляли.
 
-**Шаг 5.3. `git add` и `git commit`**
+#### Шаг 5.3. `git add` и `git commit`
 
 ```bash
 git add README.md
@@ -193,7 +193,7 @@ git commit -m "docs: добавить README"
 
 Ожидаемый вывод `git commit`: `[main (root-commit) 1a2b3c4] docs: добавить README` и `1 file changed, 1 insertion(+)`. `1a2b3c4` — короткий номер коммита, у тебя он свой.
 
-**Шаг 5.4. История: `git log --oneline`**
+#### Шаг 5.4. История: `git log --oneline`
 
 ```bash
 git log --oneline
@@ -201,7 +201,7 @@ git log --oneline
 
 `log` — «журнал». `--oneline` — «по одной строке на коммит» (только полная форма). Вывод: `1a2b3c4 (HEAD -> main) docs: добавить README`.
 
-**Шаг 5.5. Изменение, `git diff` и отмена `git restore`**
+#### Шаг 5.5. Изменение, `git diff` и отмена `git restore`
 
 ```bash
 echo "вторая строка" >> README.md
