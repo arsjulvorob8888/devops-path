@@ -1,6 +1,10 @@
-# 1. Как устроен Linux
+# 1. Как устроен Linux: ядро, оболочка, каталоги
 
 <span class="dp-chip">⏱ 4 ч</span> <span class="dp-chip">🎤 вопросы: Unix vs Linux, ядро, дистрибутивы, FHS</span>
+
+<div class="dp-lesson-strip" markdown>
+**Урок 1 из 7** · [карта модуля](index.md)
+</div>
 
 !!! abstract "Цель урока и зачем это в работе"
     **Цель:** понять, из каких слоёв состоит Linux (железо → ядро → программы → shell), где что лежит в дереве каталогов, и самому спросить у системы её версию и справку.
@@ -95,7 +99,7 @@ VERSION_ID="24.04"
 echo $SHELL
 ```
 
-`SHELL` — встроенная **переменная**: коробка с надписью `SHELL`, внутри — путь к твоей оболочке. Знак `$` перед именем значит «подставь, что лежит в коробке». Без `$` команда просто напечатает слово `SHELL`. Подробно переменные — в уроке 3c.
+`SHELL` — встроенная **переменная**: коробка с надписью `SHELL`, внутри — путь к твоей оболочке. Знак `$` перед именем значит «подставь, что лежит в коробке». Без `$` команда просто напечатает слово `SHELL`. Подробно переменные — в уроке 3, часть «Потоки, переменные и циклы».
 
 ```text
 /bin/bash
@@ -215,3 +219,8 @@ ls --help
 <div class="dp-done" data-id="m1-01"></div>
 
 **Источники:** `man hier`, `man intro(2)`, [Filesystem Hierarchy Standard 3.0](https://refspecs.linuxfoundation.org/FHS_3.0/fhs/index.html), [kernel.org](https://www.kernel.org/).
+
+<div class="dp-lesson-nav" markdown>
+[← Старт модуля](index.md){ .md-button }
+[Урок 2 →](02-faily-i-inode.md){ .md-button .md-button--primary }
+</div>

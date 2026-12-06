@@ -481,3 +481,11 @@ body[data-md-color-scheme="slate"] {
 }
 
 .md-typeset h1.dp-step-title .headerlink { display: none; }
+
+/* Линейный урок: строка «где я» и кнопки Назад/Далее внизу страницы */
+.dp-lesson-strip { margin: .2rem 0 1.2rem; padding: .45rem .8rem; border: 1px solid var(--dp-line); font-size: .78rem; }
+.dp-lesson-strip p { margin: 0; }
+.dp-lesson-nav { display: flex; flex-wrap: wrap; gap: .6rem; justify-content: space-between; margin: 2rem 0 1rem; padding-top: 1rem; border-top: 1px solid var(--dp-line); }
+.dp-lesson-nav p { display: contents; }
+.dp-lesson-nav .md-button { margin: 0; }
+.dp-lesson-nav .md-button:only-child { margin-left: auto; }
