@@ -15,7 +15,7 @@
 |---|---|---|
 | [1. Как устроен Linux](01-kak-ustroen-linux.md) | объяснить ядро, дистрибутив, оболочку, найти настройки и логи | `uname -r`, `cat /etc/os-release`, `ls /`, `man`, `--help` |
 | [2. Файлы под капотом](02-faily-i-inode.md) | отличить жёсткую ссылку от симлинка, копировать, искать | `ls -li`, `stat`, `ln`, `ln -s`, `cp`, `mv`, `rm`, `find`, `df -i` |
-| [3. Работа с текстом и логами](03-teksty-i-potoki.md) | читать, искать и считать в логе, отделять ошибки от результата | `cat`, `wc`, `head`, `tail`, `less`, `grep`, `awk`, `sort`, `uniq`, конвейер, `>`, `2>` |
+| [3. Работа с текстом и логами](03-teksty-i-potoki/index.md) | читать, искать и считать в логе, отделять ошибки от результата | `cat`, `wc`, `head`, `tail`, `less`, `grep`, `awk`, `sort`, `uniq`, конвейер, `>`, `2>` |
 | [4. Пользователи и права](04-polzovateli-i-prava.md) | читать и менять права, заводить пользователей | `ls -l`, `chmod`, `chown`, `umask`, `useradd`, `usermod -aG` |
 | [5. Процессы и сигналы](05-processy-i-signaly.md) | найти процесс, остановить, прочитать нагрузку | `ps`, `pgrep`, `top`, `kill`, `nice`, `uptime`, `nproc` |
 | [6. Службы и журналы](06-systemd-i-zhurnaly.md) | управлять сервисом, читать журнал | `systemctl`, `journalctl -u`, unit-файл |
