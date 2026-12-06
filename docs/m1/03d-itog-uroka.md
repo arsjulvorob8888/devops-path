@@ -3,7 +3,7 @@
 <span class="dp-chip">🪜 итог урока 3</span> <span class="dp-chip">⏱ ~1,5 ч</span> <span class="dp-chip">🎮 игра «Угадай команду» · +30 XP</span> <span class="dp-chip">🎤 вопросы: stdin/stdout/stderr, пайпы, grep, переменные</span>
 
 <div class="dp-lesson-strip" markdown>
-**Урок 3 · часть 4 из 4** · [Вход](03-teksty-i-potoki.md) → [Читаем файлы и логи](03a-fajly-i-chtenie.md) → [Ищем и разбираем логи](03b-poisk-i-razbor.md) → [Потоки, переменные и циклы](03c-potoki-peremennye-cikly.md) → **Итог урока**
+**Урок 3 · часть 4 из 4** · [Вход](03-teksty-i-potoki/index.md) → [Читаем файлы и логи](03a-fajly-i-chtenie.md) → [Ищем и разбираем логи](03b-poisk-i-razbor.md) → [Потоки, переменные и циклы](03c-potoki-peremennye-cikly.md) → **Итог урока**
 </div>
 
 !!! abstract "Что здесь"

@@ -315,5 +315,5 @@ find / -type f -size +100M 2>/dev/null     # большие файлы по вс
 
 <div class="dp-lesson-nav" markdown>
 [← Урок 1](01-kak-ustroen-linux.md){ .md-button }
-[Урок 3: вход →](03-teksty-i-potoki.md){ .md-button .md-button--primary }
+[Урок 3: вход →](03-teksty-i-potoki/index.md){ .md-button .md-button--primary }
 </div>

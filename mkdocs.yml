@@ -27,6 +27,7 @@ theme:
       toggle: {icon: material/weather-sunny, name: Светлая тема}
   features:
     - navigation.sections
+    - navigation.indexes
     - navigation.top
     - navigation.footer
     - navigation.tracking
@@ -90,7 +91,7 @@ nav:
       - "1. Как устроен Linux: ядро, оболочка, каталоги": m1/01-kak-ustroen-linux.md
       - "2. Файлы под капотом: inode, ссылки, поиск": m1/02-faily-i-inode.md
       - "3. Работа с текстом и логами":
-          - "Вход: что будем делать": m1/03-teksty-i-potoki.md
+          - m1/03-teksty-i-potoki/index.md
           - "Читаем файлы и логи": m1/03a-fajly-i-chtenie.md
           - "Ищем и разбираем логи": m1/03b-poisk-i-razbor.md
           - "Потоки, переменные и циклы": m1/03c-potoki-peremennye-cikly.md

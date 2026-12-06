@@ -3,7 +3,7 @@
 <span class="dp-chip">🪜 часть 2 из 4</span> <span class="dp-chip">⏱ ~2 ч</span> <span class="dp-chip">нужно: часть «Читаем файлы и логи»</span>
 
 <div class="dp-lesson-strip" markdown>
-**Урок 3 · часть 2 из 4** · [Вход](03-teksty-i-potoki.md) → [Читаем файлы и логи](03a-fajly-i-chtenie.md) → **Ищем и разбираем логи** → [Потоки, переменные и циклы](03c-potoki-peremennye-cikly.md) → [Итог урока](03d-itog-uroka.md)
+**Урок 3 · часть 2 из 4** · [Вход](03-teksty-i-potoki/index.md) → [Читаем файлы и логи](03a-fajly-i-chtenie.md) → **Ищем и разбираем логи** → [Потоки, переменные и циклы](03c-potoki-peremennye-cikly.md) → [Итог урока](03d-itog-uroka.md)
 </div>
 
 Продолжаем с того же учебного лога `access.log` из [части «Читаем файлы и логи»](03a-fajly-i-chtenie.md). Если его нет, создай заново:
