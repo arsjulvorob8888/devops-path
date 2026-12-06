@@ -3,10 +3,10 @@
 <span class="dp-chip">🪜 часть 1 из 4</span> <span class="dp-chip">⏱ ~1,5 ч</span> <span class="dp-chip">с нуля: ничего заранее знать не нужно</span>
 
 <div class="dp-lesson-strip" markdown>
-**Урок 3 · часть 1 из 4** · [Вход](03-teksty-i-potoki.md) → **Читаем файлы и логи** → [Ищем и разбираем логи](03b-poisk-i-razbor.md) → [Потоки, переменные и циклы](03c-potoki-peremennye-cikly.md) → [Итог урока](03d-itog-uroka.md)
+**Урок 3 · часть 1 из 4** · [Вход](03-teksty-i-potoki/index.md) → **Читаем файлы и логи** → [Ищем и разбираем логи](03b-poisk-i-razbor.md) → [Потоки, переменные и циклы](03c-potoki-peremennye-cikly.md) → [Итог урока](03d-itog-uroka.md)
 </div>
 
-Это первая часть урока «Тексты и потоки» ([вход и план](03-teksty-i-potoki.md)). Здесь только самое простое: создать папку и файл, посмотреть, что внутри, и посчитать строки. Каждую команду сначала объясняем, потом пробуем. Ничего из следующих частей здесь не нужно.
+Это первая часть урока «Тексты и потоки» ([вход и план](03-teksty-i-potoki/index.md)). Здесь только самое простое: создать папку и файл, посмотреть, что внутри, и посчитать строки. Каждую команду сначала объясняем, потом пробуем. Ничего из следующих частей здесь не нужно.
 
 Как читать любую команду:
 
@@ -425,6 +425,6 @@ $ jobs
 **Источники:** `wc --help`, `head --help`, `tail --help`, `less --help`, `cat --help`, `mkdir --help`, `ls --help` (GNU coreutils), `help jobs`, `help fg` в bash.
 
 <div class="dp-lesson-nav" markdown>
-[← Урок 3: вход](03-teksty-i-potoki.md){ .md-button }
+[← Урок 3: вход](03-teksty-i-potoki/index.md){ .md-button }
 [Ищем и разбираем логи →](03b-poisk-i-razbor.md){ .md-button .md-button--primary }
 </div>
