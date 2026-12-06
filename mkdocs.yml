@@ -43,6 +43,7 @@ plugins:
 extra_css:
   - assets/css/fonts.css
   - assets/css/extra.css
+  - assets/css/lesson-schemas.css
 extra_javascript:
   - assets/js/theme.js
   - assets/js/sync-config.js
@@ -89,6 +90,9 @@ nav:
       - "1. Как устроен Linux": m1/01-kak-ustroen-linux.md
       - "2. Файлы, ссылки и inode": m1/02-faily-i-inode.md
       - "3. Тексты и потоки": m1/03-teksty-i-potoki.md
+      - "3a. Файлы и чтение логов": m1/03a-fajly-i-chtenie.md
+      - "3b. Поиск и разбор логов": m1/03b-poisk-i-razbor.md
+      - "3c. Потоки, переменные, циклы": m1/03c-potoki-peremennye-cikly.md
       - "4. Пользователи и права": m1/04-polzovateli-i-prava.md
       - "5. Процессы и сигналы": m1/05-processy-i-signaly.md
       - "6. systemd и журналы": m1/06-systemd-i-zhurnaly.md
