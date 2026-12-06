@@ -691,14 +691,15 @@
         ["Найти строку error во всех файлах /var/log рекурсивно", [/^grep (-[a-z]*r[a-z]*|-[a-z]*R[a-z]*)( -[a-z]+)* ["']?error["']? \/var\/log\/?$/], "grep -r error /var/log"],
         ["Показать последние 20 строк файла app.log", [/^tail (-n ?20|-20) app\.log$/], "tail -n 20 app.log"],
         ["Следить за app.log в реальном времени", [/^tail (-f|-F|--follow) app\.log$/], "tail -f app.log"],
-        ["Сделать script.sh исполняемым", [/^chmod (\+x|u\+x|a\+x|755|744|700) script\.sh$/], "chmod +x script.sh"],
         ["Показать свободное место на дисках в «человеческих» единицах", [/^df -h$/, /^df -hT$/, /^df -Th$/], "df -h"],
-        ["Узнать, сколько места занимает папка /var/log целиком", [/^du -sh \/var\/log\/?$/, /^du -hs \/var\/log\/?$/], "du -sh /var/log"],
-        ["Найти процессы nginx", [/^pgrep( -a| -l)? nginx$/, /^ps (aux|-ef) ?\| ?grep nginx$/], "pgrep -a nginx"],
-        ["Вежливо попросить процесс с PID 1234 завершиться (SIGTERM)", [/^kill( -15| -TERM| -SIGTERM| -s TERM)? 1234$/], "kill 1234"],
-        ["Посмотреть журнал сервиса nginx через systemd", [/^journalctl (-u|--unit)[ =]nginx(\.service)?( -[a-z]+)*$/], "journalctl -u nginx"],
-        ["Перезапустить сервис nginx", [/^systemctl restart nginx(\.service)?$/], "sudo systemctl restart nginx"],
-        ["Добавить пользователя deploy в группу docker, не удаляя из других", [/^usermod (-aG|-a -G) docker deploy$/, /^gpasswd -a deploy docker$/], "sudo usermod -aG docker deploy"],
+        ["Показать версию ядра Linux", [/^uname (-r|--kernel-release)$/], "uname -r"],
+        ["Показать файлы с номерами inode в подробном виде", [/^ls (-li|-il|-l -i|-i -l|-l --inode|--inode -l)$/], "ls -li"],
+        ["Создать символическую ссылку link на файл report.txt", [/^ln (-s|--symbolic) report\.txt link$/], "ln -s report.txt link"],
+        ["Показать, сколько inode свободно на дисках", [/^df (-i|--inodes)( -h)?$/, /^df -hi$/, /^df -ih$/], "df -i"],
+        ["Найти в домашней папке все файлы с расширением .log", [/^find ~ -name ["']\*\.log["']$/, /^find ~\/? -type f -name ["']\*\.log["']$/], "find ~ -name \"*.log\""],
+        ["Посчитать строки в файле access.log", [/^wc (-l|--lines) access\.log$/], "wc -l access.log"],
+        ["Показать первые 5 строк файла access.log", [/^head (-n ?5|-5|--lines=5) access\.log$/], "head -n 5 access.log"],
+        ["Посчитать строки с кодом 500 в конце в access.log", [/^grep (-c|--count) (["'])( ?)500\$\2 access\.log$/], "grep -c ' 500$' access.log"],
         ["Найти в / файлы больше 100 МБ", [/^find \/ (-type f )?-size \+100M( -type f)?( 2>\/dev\/null)?$/], "find / -type f -size +100M"]
       ];
       var SETS = {
