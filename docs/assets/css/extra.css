@@ -177,6 +177,15 @@ body[data-md-color-scheme="slate"] {
 .md-nav__link:hover, .md-nav__link:focus { color: var(--md-default-fg-color); background: var(--dp-run-bg); }
 .md-nav__link--active { color: var(--md-default-fg-color); background: var(--dp-run-bg); font-weight: 700; }
 .md-sidebar__scrollwrap { background: transparent; }
+/* Подстраницы урока (например, 3a/3b/3c под «3. Тексты и потоки»): сдвиг вправо и линия слева,
+   чтобы было видно, что это части одного урока. Только боковое меню на широком экране:
+   на телефоне вложенный раздел открывается отдельной панелью. Оглавление страницы (--secondary) не трогаем. */
+@media screen and (min-width: 76.25em) {
+  .md-nav--primary .md-nav[data-md-level="2"]:not(.md-nav--secondary) > .md-nav__list {
+    margin-left: .9rem;
+    border-left: 2px solid var(--dp-line);
+  }
+}
 .md-footer { border-top: 1px solid var(--dp-line); color: var(--dp-muted); }
 .md-footer-meta { background: transparent; border-top: 1px solid var(--dp-line); }
 .md-copyright, .md-social { color: var(--dp-muted); }
