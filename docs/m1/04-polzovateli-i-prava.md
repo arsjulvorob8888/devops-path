@@ -44,7 +44,7 @@ flowchart TD
 
 ```bash
 id                                   # мой UID, GID и группы
-mkdir -p /tmp/lab/m1 && cd /tmp/lab/m1 && touch secret.txt script.sh
+mkdir -p ~/tmp/lab/m1 && cd ~/tmp/lab/m1 && touch secret.txt script.sh
 ls -l secret.txt                     # -rw-r--r-- : владелец rw, группа r, остальные r
 chmod 600 secret.txt                 # только владелец
 chmod +x script.sh                   # добавить исполнение
@@ -67,6 +67,13 @@ sudo userdel -r demo                 # прибраться (вместе с д�
 <div class="dp-game" data-game="chmod"></div>
 
 Ещё практика: [Bandit](https://overthewire.org/wargames/bandit/), уровни 5–20. Права, SUID-файлы, `find -user -group`.
+
+### Доп. практика (после основной)
+
+Порядок: урок → своя практика в WSL → одна лаба LabEx → квиз. Вход делаешь сам, берём только бесплатное (на странице лабы — Free Lab; замок или Pro — пропусти). Главы ChaiCode Labs по этой теме платные, их не берём.
+
+- **LabEx, «Permissions of Files»** — [labex.io/labs/linux-permissions-of-files-270252](https://labex.io/labs/linux-permissions-of-files-270252): `chmod`, `chown`, `touch`.
+- **LabEx, «User Account Management»** — [labex.io/labs/linux-user-account-management-49](https://labex.io/labs/linux-user-account-management-49): создать, изменить и удалить пользователя.
 
 !!! warning "Частые ошибки"
     - **`chmod -R 777`, «чтобы заработало».** Это открывает файлы всем, а SSH и многие сервисы после такого откажутся работать. Ищите, *кому* именно не хватает права.

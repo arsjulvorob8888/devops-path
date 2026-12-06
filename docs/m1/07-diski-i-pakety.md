@@ -40,7 +40,7 @@ cat /etc/fstab
 free -h; swapon --show           # память и swap
 
 # «Удалённый, но открытый» файл — классика инцидента
-mkdir -p /tmp/lab/m1 && cd /tmp/lab/m1 && dd if=/dev/zero of=big.bin bs=1M count=200 status=none
+mkdir -p ~/tmp/lab/m1 && cd ~/tmp/lab/m1 && dd if=/dev/zero of=big.bin bs=1M count=200 status=none
 tail -f big.bin > /dev/null &    # процесс держит файл открытым
 rm big.bin; df -h /tmp           # место не освободилось!
 lsof +L1 2>/dev/null | grep big  # удалён (link count 0), но открыт
@@ -56,6 +56,12 @@ apt-cache policy nginx           # версия-кандидат и откуда
 sudo apt remove -y tree          # удалить (конфиги останутся); purge — вместе с конфигами
 ncdu ~                           # интерактивный «кто съел диск»
 ```
+
+### Доп. практика (после основной)
+
+Порядок: урок → своя практика в WSL → одна лаба LabEx → квиз. Вход делаешь сам, берём только бесплатное (на странице лабы — Free Lab; замок или Pro — пропусти). Главы ChaiCode Labs по этой теме платные, их не берём.
+
+- **LabEx, курс «Linux Commands Practice Online»** — [labex.io/courses/linux-basic-commands-practice-online](https://labex.io/courses/linux-basic-commands-practice-online): выбери одну бесплатную лабу по команде из этого урока. Общий каталог — [labex.io/learn](https://labex.io/learn).
 
 !!! warning "Частые ошибки"
     - **`df` показывает 100 %, а `du` — мало.** Ищите удалённые, но открытые файлы (`lsof +L1`) и перезапускайте процесс. Обычно это логи, которые удалили вместо ротации.

@@ -76,6 +76,12 @@ sudo systemctl disable --now hello && sudo rm /etc/systemd/system/hello.service 
 
 Задание со звёздочкой: сделайте `hello.timer`, который раз в минуту запускает `oneshot`-сервис. Сравните с `crontab -e`.
 
+### Доп. практика (после основной)
+
+Порядок: урок → своя практика в WSL → одна лаба LabEx → квиз. Вход делаешь сам, берём только бесплатное (на странице лабы — Free Lab; замок или Pro — пропусти). Главы ChaiCode Labs по этой теме платные, их не берём.
+
+- **LabEx, курс «Linux Commands Practice Online»** — [labex.io/courses/linux-basic-commands-practice-online](https://labex.io/courses/linux-basic-commands-practice-online): выбери одну бесплатную лабу по команде из этого урока. Общий каталог — [labex.io/learn](https://labex.io/learn).
+
 !!! warning "Частые ошибки"
     - **Забыли `daemon-reload`** после правки unit-файла. systemd работает со старой версией.
     - **`Type=forking` для программы, которая не форкается.** systemd ждёт и падает по таймауту. Для обычной программы подходит `simple` или `exec`.
