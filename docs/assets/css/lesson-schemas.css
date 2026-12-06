@@ -1,0 +1,167 @@
+/* Цветные учебные схемы уроков (M1-03 и дальше). Работают в светлой и тёмной теме, на телефоне блоки встают в столбик. */
+
+.dp-scheme {
+  margin: 1em 0 1.4em;
+  padding: .8em;
+  border: 2px solid var(--dp-line, #111);
+  background: var(--dp-card, #FFFEFA);
+  font-size: .78rem;
+  line-height: 1.35;
+}
+.dp-scheme__title {
+  margin: 0 0 .6em;
+  font-weight: 700;
+}
+.dp-scheme__note {
+  margin: .6em 0 0;
+  color: var(--md-default-fg-color--light, #4A4A4A);
+}
+.dp-scheme code {
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  font-size: 1em;
+}
+
+/* Цвета блоков: тёмный текст на светлой заливке читается в обеих темах */
+.dp-c1 { --dp-fill: #FFE98A; }
+.dp-c2 { --dp-fill: #B9E4C9; }
+.dp-c3 { --dp-fill: #BFD7FF; }
+.dp-c4 { --dp-fill: #F8C7C7; }
+.dp-c5 { --dp-fill: #E3D1FF; }
+.dp-c0 { --dp-fill: #E6E4DD; }
+
+/* Поля awk: строка, разрезанная на $1 $2 $3 */
+.dp-fields {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .4em;
+  align-items: stretch;
+}
+.dp-field {
+  flex: 1 1 5em;
+  min-width: 3.6em;
+  border: 2px solid #111;
+  background: var(--dp-fill, #E6E4DD);
+  color: #111;
+  text-align: center;
+  padding: .45em .3em;
+}
+.dp-field__val {
+  display: block;
+  font-family: var(--md-code-font-family, monospace);
+  font-weight: 600;
+  word-break: break-all;
+}
+.dp-field__lab {
+  display: block;
+  margin-top: .25em;
+  font-size: .85em;
+}
+.dp-field--sep {
+  flex: 0 0 auto;
+  min-width: 0;
+  border-style: dashed;
+  background: transparent;
+  color: inherit;
+  border-color: var(--dp-line, #111);
+}
+
+/* Конвейер: шаги со стрелками; на узком экране — сверху вниз */
+.dp-pipe {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .35em;
+  align-items: center;
+}
+.dp-step {
+  flex: 1 1 8.5em;
+  border: 2px solid #111;
+  background: var(--dp-fill, #E6E4DD);
+  color: #111;
+  padding: .45em .5em;
+}
+.dp-step__cmd {
+  display: block;
+  font-family: var(--md-code-font-family, monospace);
+  font-weight: 700;
+}
+.dp-step__out {
+  display: block;
+  margin-top: .3em;
+  font-family: var(--md-code-font-family, monospace);
+  font-size: .9em;
+  white-space: pre;
+  overflow-x: auto;
+}
+.dp-step__what {
+  display: block;
+  margin-top: .3em;
+  font-size: .9em;
+}
+.dp-arrow {
+  flex: 0 0 auto;
+  font-weight: 700;
+  font-size: 1.2em;
+}
+@media (max-width: 44em) {
+  .dp-pipe { flex-direction: column; align-items: stretch; }
+  .dp-arrow { text-align: center; transform: rotate(90deg); }
+}
+
+/* Три потока как трубы */
+.dp-streams {
+  display: grid;
+  grid-template-columns: minmax(5em, auto) 1fr;
+  gap: .45em .6em;
+  align-items: center;
+}
+.dp-prog {
+  grid-row: 1 / span 3;
+  border: 2px solid #111;
+  background: #F5E600;
+  color: #111;
+  text-align: center;
+  font-weight: 700;
+  padding: 1.2em .4em;
+}
+.dp-tube {
+  border: 2px solid #111;
+  border-radius: 999px;
+  background: var(--dp-fill, #E6E4DD);
+  color: #111;
+  padding: .4em .9em;
+}
+.dp-tube b { font-family: var(--md-code-font-family, monospace); }
+@media (max-width: 30em) {
+  .dp-streams { grid-template-columns: 1fr; }
+  .dp-prog { grid-row: auto; padding: .5em; }
+}
+
+/* > против >> : два столбца «было → стало» */
+.dp-compare {
+  display: flex;
+  flex-wrap: wrap;
+  gap: .6em;
+}
+.dp-compare__col {
+  flex: 1 1 14em;
+  border: 2px solid #111;
+  background: var(--dp-fill, #E6E4DD);
+  color: #111;
+  padding: .5em .6em;
+}
+.dp-compare__col h4 {
+  margin: 0 0 .35em;
+  font-size: 1em;
+}
+.dp-file {
+  display: block;
+  margin-top: .35em;
+  border: 1px dashed #111;
+  background: #FFFFFF;
+  padding: .3em .5em;
+  font-family: var(--md-code-font-family, monospace);
+  white-space: pre;
+  overflow-x: auto;
+}
