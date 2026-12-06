@@ -86,20 +86,27 @@ nav:
       - "4. Как учиться и пользоваться ИИ": m0/04-kak-uchitsya.md
       - "5. Веха 1: свой репозиторий": m0/05-veha-repozitoriy.md
   - "M1 · Linux":
-      - "О модуле": m1/index.md
-      - "1. Как устроен Linux": m1/01-kak-ustroen-linux.md
-      - "2. Файлы, ссылки и inode": m1/02-faily-i-inode.md
-      - "3. Тексты и потоки":
-          - "Обзор урока 3": m1/03-teksty-i-potoki.md
-          - "3a. Файлы и чтение логов": m1/03a-fajly-i-chtenie.md
-          - "3b. Поиск и разбор логов": m1/03b-poisk-i-razbor.md
-          - "3c. Потоки, переменные, циклы": m1/03c-potoki-peremennye-cikly.md
-      - "4. Пользователи и права": m1/04-polzovateli-i-prava.md
-      - "5. Процессы и сигналы": m1/05-processy-i-signaly.md
-      - "6. systemd и журналы": m1/06-systemd-i-zhurnaly.md
-      - "7. Диски и пакеты": m1/07-diski-i-pakety.md
-      - "8. Лаба: ВМ в Cloud.ru": m1/08-laba-vm-cloudru.md
-      - "9. Квест-инцидент": m1/09-kvest-incident.md
+      - "Старт: зачем модуль и карта уроков": m1/index.md
+      - "1. Как устроен Linux: ядро, оболочка, каталоги": m1/01-kak-ustroen-linux.md
+      - "2. Файлы под капотом: inode, ссылки, поиск": m1/02-faily-i-inode.md
+      - "3. Работа с текстом и логами":
+          - "Вход: что будем делать": m1/03-teksty-i-potoki.md
+          - "Читаем файлы и логи": m1/03a-fajly-i-chtenie.md
+          - "Ищем и разбираем логи": m1/03b-poisk-i-razbor.md
+          - "Потоки, переменные и циклы": m1/03c-potoki-peremennye-cikly.md
+          - "Итог урока 3": m1/03d-itog-uroka.md
+      - "4. Кто что может: пользователи и права": m1/04-polzovateli-i-prava.md
+      - "5. Что запущено: процессы и сигналы": m1/05-processy-i-signaly.md
+      - "6. Службы и журналы: systemd": m1/06-systemd-i-zhurnaly.md
+      - "7. Место и программы: диски и пакеты": m1/07-diski-i-pakety.md
+      - "Завершение модуля":
+          - "Повторение модуля": m1/povtorenie-modulya.md
+          - "Итоговый тест модуля": m1/itogovyj-test.md
+          - "Вопросы с собеседования": m1/voprosy-sobesedovaniya.md
+          - "Мини-игры и тренажёры": m1/igry-i-trenazhery.md
+          - "8. Практика: своя ВМ в облаке": m1/08-laba-vm-cloudru.md
+          - "9. Практика: квест «Ночной вызов»": m1/09-kvest-incident.md
+          - "Итог модуля: чек-лист и что дальше": m1/itog-modulya.md
   - "M2 · Bash и Python":
       - "О модуле": m2/index.md
       - "1. Первый скрипт Bash": m2/01-pervyi-skript.md
