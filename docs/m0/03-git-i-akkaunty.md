@@ -2,6 +2,28 @@
 
 <span class="dp-chip">⏱ 4 ч</span> <span class="dp-chip">💸 0 ₽</span> <span class="dp-chip">🎤 вопросы: Git</span>
 
+!!! abstract "Цель урока и зачем это в работе"
+    **Цель:** Git установлен и подписывает коммиты твоим именем, аккаунты GitHub и GitLab защищены, SSH-ключ пускает тебя без пароля, и ты сделал первые коммиты в песочнице.
+    **Зачем DevOps-инженеру:** код, конфиги серверов, пайплайны и Terraform живут в Git. Любая правка на работе — это коммит, ветка и Pull Request.
+
+| Этап | Что делаем | Результат |
+|---|---|---|
+| 1 | Ставим и настраиваем Git | `git config --list --global` показывает твоё имя и почту |
+| 2 | Аккаунт GitHub с 2FA | вход защищён вторым фактором |
+| 3 | SSH-ключ | `ssh -T git@github.com` здоровается по имени |
+| 4 | Аккаунт GitLab | `ssh -T git@gitlab.com` здоровается по имени |
+| 5 | Первые команды Git по одной | песочница с 5 осмысленными коммитами |
+
+!!! example "Как читать любую команду Git"
+    ```text
+    git   commit   -m  "docs: добавить README"
+    │     │        │   └── значение флага: текст сообщения
+    │     │        └── флаг: -m / --message — «сообщение»
+    │     └── подкоманда: что сделать (сохранить снимок)
+    └── программа
+    ```
+    У Git всегда сначала `git`, потом подкоманда (`add`, `commit`, `push`...). Без слова `git` будет `command not found` (код 127).
+
 ## Термин
 
 **Git** — это распределённая система контроля версий. Она хранит историю изменений проекта как цепочку снимков (коммитов), и у каждого участника есть полная копия истории.
@@ -41,6 +63,29 @@ git config --global core.autocrlf input              # в репозиторий
 git config --list --global
 ```
 
+Разберём по строкам. `config` — «настройка», `--global` — «для всех репозиториев на этом компьютере» (у флага нет короткой формы). Без `--global` настройка действует только в текущем репозитории.
+
+| Строка | Что делает |
+|---|---|
+| `sudo apt install -y git` | поставить Git (`install` — «установить», `-y` / `--yes` — сразу «да») |
+| `git --version` | показать версию, например `git version 2.43.0` — значит, Git есть |
+| `user.name "Имя Фамилия"` | подпись автора в каждом коммите |
+| `user.email "you@example.com"` | почта автора; та же, что в GitHub, иначе GitHub не свяжет коммиты с аккаунтом |
+| `init.defaultBranch main` | новые репозитории начинаются с ветки `main` (а не `master`) |
+| `core.autocrlf input` | конец строки в репозитории — как в Linux (LF), чтобы скрипты не ломались от Windows-переносов (CRLF) |
+| `--list` (короткая форма `-l`) | показать все настройки |
+
+Ожидаемый вывод последней команды (данные твои):
+
+```text
+user.name=Имя Фамилия
+user.email=you@example.com
+init.defaultbranch=main
+core.autocrlf=input
+```
+
+Проверить одну настройку: `git config user.name`.
+
 ### Шаг 2. Аккаунт GitHub и защита (30 мин)
 
 1. Зарегистрируйтесь на [github.com](https://github.com/). Имя аккаунта — часть вашего портфолио, поэтому выбирайте нейтральное.
@@ -56,12 +101,25 @@ ssh-keygen -t ed25519 -C "you@example.com"   # Enter — путь по умол�
 cat ~/.ssh/id_ed25519.pub                    # это ОТКРЫТЫЙ ключ, его можно показывать
 ```
 
+| Часть | Значение | Объяснение |
+|---|---|---|
+| `ssh-keygen` | **SSH key gen**erator — «генератор ключей SSH» | создаёт пару файлов: закрытый и открытый ключ |
+| `-t ed25519` | **t**ype — «тип» | тип ключа; ed25519 — современный, короткий и надёжный |
+| `-C "you@example.com"` | **C**omment — «комментарий» | подпись в конце открытого ключа, чтобы потом понять, чей он |
+| `cat ~/.ssh/id_ed25519.pub` | показать файл | `.pub` — **pub**lic, открытый ключ |
+
+У флагов `ssh-keygen` и `ssh` нет полных форм — только короткие (проверено по `man ssh-keygen`). Большая `-C` и маленькая `-c` — разные флаги.
+
+На вопросы `ssh-keygen` отвечай так: путь — просто Enter; passphrase — придумай фразу-пароль (символы не видны) и повтори. Ожидаемый вывод `cat`: одна строка вида `ssh-ed25519 AAAAC3Nza... you@example.com`.
+
 Скопируйте вывод и добавьте его в GitHub: **Settings → SSH and GPG keys → New SSH key**. Проверьте подключение:
 
 ```bash
 ssh -T git@github.com
 # Hi <имя>! You've successfully authenticated, but GitHub does not provide shell access.
 ```
+
+`ssh` — **S**ecure **Sh**ell, защищённое подключение. `-T` — «не открывать терминал»: нам нужна только проверка входа, а не командная строка на сервере GitHub. `git@github.com` — пользователь `git` на сервере `github.com`. Фраза `does not provide shell access` — не ошибка, а нормальный ответ.
 
 !!! danger "Закрытый ключ никому не показывайте"
     Файл `~/.ssh/id_ed25519` без `.pub` — это ваш закрытый ключ. Его нельзя пересылать, коммитить и вставлять в чат, в том числе в чат с ИИ.
@@ -80,20 +138,105 @@ ssh -T git@gitlab.com
 
 ### Шаг 5. Первые команды (1,5 ч)
 
+Здесь по одной команде. После каждой смотри на вывод: Git почти всегда сам подсказывает, что делать дальше.
+
+<div class="dp-scheme">
+<p class="dp-scheme__title">Путь файла в Git: три места</p>
+<div class="dp-pipe">
+<div class="dp-step dp-c1"><span class="dp-step__cmd">рабочая папка</span><span class="dp-step__what">тут ты правишь файлы</span></div>
+<div class="dp-arrow">→</div>
+<div class="dp-step dp-c2"><span class="dp-step__cmd">индекс (staging)</span><span class="dp-step__what">git add кладёт сюда: «корзина» следующего снимка</span></div>
+<div class="dp-arrow">→</div>
+<div class="dp-step dp-c3"><span class="dp-step__cmd">история</span><span class="dp-step__what">git commit делает снимок: история коммитов</span></div>
+</div>
+<p class="dp-scheme__note">Ctrl+S сохраняет файл только в рабочей папке. В историю он попадёт после add и commit, на GitHub — после push.</p>
+</div>
+
+**Шаг 5.1. Папка и репозиторий**
+
 ```bash
-mkdir -p ~/projects/git-sandbox && cd ~/projects/git-sandbox
+mkdir -p ~/projects/git-sandbox
+cd ~/projects/git-sandbox
 git init
-echo "# Песочница" > README.md
-git status                  # файл неотслеживаемый (untracked)
-git add README.md
-git commit -m "docs: добавить README"
-git log --oneline
-echo "вторая строка" >> README.md
-git diff                    # что изменилось
-git restore README.md       # отменить изменение в рабочей папке
 ```
 
-Повторите цикл «изменить → `git diff` → `git add` → `git commit`» пять раз с осмысленными сообщениями.
+`git init` — **init**ialize, «завести репозиторий»: создаёт скрытую папку `.git`, где Git хранит историю. Ожидаемый вывод: `Initialized empty Git repository in /home/ars/projects/git-sandbox/.git/`. Проверь: `ls -a` покажет `.git`.
+
+**Шаг 5.2. Первый файл и `git status`**
+
+```bash
+echo "# Песочница" > README.md
+git status
+```
+
+`git status` — «состояние»: что изменилось и что готово к коммиту. Ожидаемый вывод (главное):
+
+```text
+Untracked files:
+        README.md
+```
+
+`Untracked` — «не отслеживается»: Git видит файл, но в историю его ещё не добавляли.
+
+**Шаг 5.3. `git add` и `git commit`**
+
+```bash
+git add README.md
+git commit -m "docs: добавить README"
+```
+
+| Часть | Значение | Объяснение |
+|---|---|---|
+| `git add README.md` | add — «добавить» | положить файл в индекс, в «корзину» следующего снимка |
+| `git commit` | commit — «зафиксировать» | сделать снимок того, что в индексе |
+| `-m "..."` | `--message` — «сообщение» | подпись снимка: что и зачем изменилось |
+
+Ожидаемый вывод `git commit`: `[main (root-commit) 1a2b3c4] docs: добавить README` и `1 file changed, 1 insertion(+)`. `1a2b3c4` — короткий номер коммита, у тебя он свой.
+
+**Шаг 5.4. История: `git log --oneline`**
+
+```bash
+git log --oneline
+```
+
+`log` — «журнал». `--oneline` — «по одной строке на коммит» (только полная форма). Вывод: `1a2b3c4 (HEAD -> main) docs: добавить README`.
+
+**Шаг 5.5. Изменение, `git diff` и отмена `git restore`**
+
+```bash
+echo "вторая строка" >> README.md
+git diff
+git restore README.md
+```
+
+- `>>` — дописать в конец файла (одна `>` стёрла бы файл).
+- `git diff` — **diff**erence, «разница»: что изменилось с последнего снимка. Строка с `+` — добавлено, с `-` — удалено. Выход из длинного вывода — клавиша `q`.
+- `git restore README.md` — «восстановить»: вернуть файл к последнему снимку, правка пропадёт. Это необратимо для несохранённой в коммит правки, поэтому сначала смотри `git diff`.
+
+Ожидаемый вывод `git diff`:
+
+```text
+@@ -1 +1,2 @@
+ # Песочница
++вторая строка
+```
+
+**Тренировка.** Повторите цикл «изменить → `git diff` → `git add` → `git commit`» пять раз с осмысленными сообщениями. Ожидаемый результат: `git log --oneline` показывает 6 строк.
+
+**Мини-тест.** Ты сохранил файл через Ctrl+S, но не сделал `git add` и `git commit`. Где файл есть?
+
+- А) на диске, в истории Git и на GitHub
+- Б) только на диске (в рабочей папке)
+- В) в истории Git, но не на GitHub
+
+??? success "Ответ"
+    **Б.** Ctrl+S пишет файл на диск. В историю он попадёт после `git add` + `git commit`, на GitHub — после `git push` (урок 5).
+
+!!! tip "Главное запомнить"
+    `git init` — завести репозиторий, `git status` — что изменилось, `git add` — в индекс, `git commit -m` / `--message` — снимок, `git log --oneline` — история, `git diff` — разница, `git restore` — отменить правку. Перед каждым коммитом — `git status`.
+
+!!! example "Практическое задание из работы (15 мин)"
+    На работе каждая правка конфига идёт отдельным коммитом с понятным сообщением. В песочнице создай файл `nginx.conf` с одной строкой `worker_processes 1;`, закоммить его (`feat: добавить nginx.conf`), потом поменяй `1` на `2` и закоммить снова (`fix: два рабочих процесса nginx`). Ожидаемый результат: `git log --oneline` показывает оба коммита, а `git diff HEAD~1` — замену `1` на `2` (`HEAD~1` — «один коммит назад»).
 
 !!! warning "Частые ошибки"
     - **Сообщения «fix», «123», «update».** Пишите, *что* и *зачем* изменилось. Подойдёт формат Conventional Commits: `feat:`, `fix:`, `docs:`.
