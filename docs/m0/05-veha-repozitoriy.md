@@ -40,7 +40,7 @@ flowchart LR
 
 ### Шаг 1. Создайте репозиторий на GitHub (15 мин)
 
-Сайт курса живёт в репозитории [arsjulvorob8888/devops-path](https://github.com/arsjulvorob8888/devops-path), адрес сайта — https://devops-path-f3e3.onrender.com. Ваш репозиторий практики — `DevOps-MyPath`: в него вы коммитите работу по модулям. Не называйте проект на GitHub и GitLab `devops-path` и не кладите файлы практики в репозиторий курса. Правило: курс — `devops-path`, ваша практика и локальная папка — `DevOps-MyPath`.
+Сайт курса живёт в репозитории [arsjulvorob8888/devops-path](https://github.com/arsjulvorob8888/devops-path), адрес сайта — <https://devops-path-f3e3.onrender.com>. Ваш репозиторий практики — `DevOps-MyPath`: в него вы коммитите работу по модулям. Не называйте проект на GitHub и GitLab `devops-path` и не кладите файлы практики в репозиторий курса. Правило: курс — `devops-path`, ваша практика и локальная папка — `DevOps-MyPath`.
 
 На GitHub: **New repository** → имя `DevOps-MyPath` → **Public** → *не* ставьте галочки README, .gitignore и license, мы создадим их сами → **Create repository**.
 
@@ -456,7 +456,7 @@ git switch main && git pull origin main && git push origin main
 
 Здесь `origin` пишем явно, чтобы было видно, откуда забираем и куда отправляем. Первый раз ветку `main` вы уже отправили в шаге 3, когда репозиторий только создавался.
 
-**Шпаргалка**
+#### Шпаргалка
 
 ```bash
 git push -u origin имя_ветки          # новая ветка, первый раз
