@@ -237,6 +237,22 @@ body[data-md-color-scheme="slate"] {
 .md-typeset table:not([class]) { border: 1px solid var(--dp-line); border-radius: 0; font-size: .78rem; }
 .md-typeset table:not([class]) th { background: var(--dp-run-bg); font-family: var(--md-code-font-family); text-transform: uppercase; letter-spacing: .04em; font-size: .68rem; font-weight: 700; }
 .md-typeset table:not([class]) td, .md-typeset table:not([class]) th { border: 1px solid var(--dp-line); }
+/* Урок 4, только таблица .dp-octal-combos.
+   Буквы, сумма и цифра не рвутся; «Что можно» переносится.
+   min-width: 0 снимает общий порог 5rem у заголовков этой таблицы,
+   иначе колонка из одной цифры не даёт таблице сузиться на телефоне. */
+.md-typeset .dp-octal-combos table:not([class]) th {
+  min-width: 0;
+}
+.md-typeset .dp-octal-combos table :is(th, td):nth-child(-n+3) {
+  white-space: nowrap;
+}
+@media screen and (max-width: 40rem) {
+  .md-typeset .dp-octal-combos table :is(th, td) {
+    padding-right: .45em;
+    padding-left: .45em;
+  }
+}
 .md-typeset .admonition, .md-typeset details {
   border-radius: 0;
   border: 1px solid var(--dp-line) !important;
