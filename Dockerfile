@@ -1,6 +1,6 @@
 # syntax=docker/dockerfile:1
 # Этап 1: сборка сайта
-FROM python:3.12-slim AS build
+FROM python:3.15-slim AS build
 WORKDIR /src
 COPY requirements.txt .
 RUN pip install --no-cache-dir -r requirements.txt
