@@ -8,7 +8,7 @@ COPY . .
 RUN python tools/gen_stubs.py && mkdocs build --strict
 
 # Этап 2: только nginx и готовая статика
-FROM alpine:3.24
+FROM alpine:3.25
 # nginx не пинуем: каждая сборка берёт свежий пакет.
 # Пакеты базы один apk add nginx не поднимает.
 # CVE-2026-107494 закрыт в libssl3 и libcrypto3 3.5.10-r0,
